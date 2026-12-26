@@ -1,0 +1,482 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The Squeezebox Jukebox</title>
+<meta name="description" content="A free, searchable collection of about 172,000 recordings of accordion, bandoneon, bayan, melodeon, concertina, sanfona, harmonica, melodica, harmonium, sheng and khaen, with pipe organ and hurdy-gurdy. Search by title, performer, composer or arranger, filter by style, ensemble, dance or instrument, compare versions of the same tune, play on YouTube, and look up instrument names in 16 languages.">
+<meta property="og:title" content="The Squeezebox Jukebox"><meta property="og:type" content="website"><meta property="og:description" content="Accordion, bandoneon, bayan, melodeon and their relatives: 172,000 recordings to search and play, in 12 languages."><meta property="og:image" content="thumb.png"><meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="fonts/fonts.css">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#190a0d);--ink:light-dark(#21090e,#fbecee);--soft:light-dark(#6d4a51,#cfa9b0);--line:light-dark(#ecd5d9,#47222a);--red:light-dark(#b80f2e,#9c0d27);--pearl:#a5ebdc;--deep:#1d0a0e;--link:light-dark(#a10c27,#ff9dac)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:"Oleo Script",Georgia,serif;font-weight:700;line-height:1.05;margin:0;text-wrap:balance}
+h2{font-size:clamp(30px,5vw,40px)}p{margin:0}a{color:var(--link)}
+.w{max-width:1120px;margin:auto;padding-inline:16px}
+button,select,input,.btn{font:inherit;min-height:44px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:8px 14px}
+button,.btn{cursor:pointer;font-weight:600}
+.btn{display:inline-flex;align-items:center;justify-content:center;text-decoration:none}
+.go{background:var(--pearl);color:var(--deep);border-color:var(--pearl)}
+[hidden]{display:none!important}
+:focus-visible{outline:3px solid var(--link);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.lang{background:var(--red);color:#fff}.lang .w{display:flex;justify-content:flex-end;align-items:center;gap:10px;padding-block:10px 0}.lang select{color-scheme:light;background:#fff;color:#21090e;border-color:#fff;max-width:60vw}.lang :focus-visible{outline-color:#fff}
+:lang(ru) :is(h1,h2),:lang(zh) :is(h1,h2),:lang(ja) :is(h1,h2),:lang(ko) :is(h1,h2){font-family:Figtree,system-ui,sans-serif;line-height:1.2}:lang(zh) :is(h1,h2,.lead),:lang(ja) :is(h1,h2,.lead){word-break:auto-phrase}#folds button{white-space:nowrap}@media(max-width:700px){#home .box{height:290px}}#folds button span:is(:lang(zh),:lang(ja),:lang(ko)){transform:none;writing-mode:vertical-rl;text-orientation:upright;letter-spacing:.04em;font-size:clamp(15px,2.2vw,20px)}body:lang(ko){word-break:keep-all}:lang(ja) h1{font-size:clamp(26px,7vw,48px)}
+@media(max-width:480px){.now .w>button,.now .btn{padding-inline:10px}#prev,#next{min-width:38px}.now .w{gap:6px}.now button,.now .btn{font-size:15px;padding-inline:8px}}
+</style></head><body>
+<div class="lang"><div class="w"><label for="lang">Language</label><select id="lang"></select></div></div>
+
+<style>
+.hero{background:var(--red);color:#fff;padding:32px 0 36px}
+.hero :focus-visible{outline-color:#fff}
+.hero h1{font-size:clamp(36px,7vw,52px)}
+.hero p{max-width:62ch;margin-top:10px}
+.hero .lead{font-size:clamp(20px,2.6vw,25px);line-height:1.35;font-weight:600;max-width:42ch;text-wrap:balance}.jump2{display:flex;flex-wrap:wrap;gap:4px 22px;margin-top:12px}.jump2 a{color:#fff;font-weight:600;text-underline-offset:4px;display:inline-flex;align-items:center;min-height:44px}
+.box{display:flex;height:clamp(230px,36vw,310px);margin-top:26px;filter:drop-shadow(0 14px 18px #0006)}
+.case{flex:0 0 clamp(46px,14vw,150px);background:linear-gradient(100deg,#f7fffc,#b9e9de 40%,#f3fbf9 60%,#c9d9ee);border:3px solid var(--deep);display:flex;align-items:center;justify-content:center;overflow:hidden}
+.l{border-radius:26px 6px 6px 26px}.r{border-radius:6px 26px 26px 6px;justify-content:flex-end}
+.case svg{height:100%;width:100%}
+#folds{flex:1;display:flex;margin-block:9px}
+#folds button{flex:1 1 0;padding:0;border:0;border-radius:0;color:#fff;min-width:0;overflow:hidden;transition:flex-grow .35s;background:linear-gradient(90deg,#000,#4a1a24 45%,#6b2834 50%,#4a1a24 55%,#000);border-block:7px solid #e6dfe0;clip-path:polygon(0 4%,50% 0,100% 4%,100% 96%,50% 100%,0 96%)}
+#folds button span{writing-mode:vertical-rl;transform:rotate(180deg);font-size:clamp(13px,1.9vw,17px);white-space:nowrap}
+.bar{display:flex;flex-wrap:wrap;gap:8px;margin-top:22px}.bar input{flex:1 1 260px;color-scheme:light;background:#fff;color:#21090e;border-color:#fff}.bar button{background:transparent;color:#fff;border-color:#fff}#every{display:inline-flex;align-items:center;gap:0}#every span{margin-right:10px;color:#fff}#every button:first-of-type{border-radius:8px 0 0 8px}#every button:last-of-type{border-radius:0 8px 8px 0;margin-left:-1px}.bar #every button[aria-pressed=true]{background:var(--pearl);color:var(--deep);border-color:var(--pearl)}.hero .try{max-width:none;display:flex;flex-wrap:wrap;gap:2px 18px;align-items:center}.try button{background:none;border:0;padding:0;color:#fff;text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1px}#subs{display:grid;gap:14px;margin-top:16px}#subs:empty{margin:0}#subs div{display:flex;flex-wrap:wrap;gap:8px;align-items:center}#subs b{flex:0 0 170px}#subs .z{opacity:.6}@media(max-width:700px){#subs b{flex-basis:100%}}
+#subs button{background:#0004;color:#fff;border-color:#fff9}#subs span{font-weight:400;opacity:.85}#subs button[aria-pressed=true]{background:var(--pearl);color:var(--deep);border-color:var(--pearl)}
+#roles{display:flex;flex-wrap:wrap;gap:8px;padding:12px 0 4px}#roles[hidden]{display:none}.intro{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:4px;max-width:78ch}
+#folds button:hover{flex-grow:1.35}
+#folds button[aria-pressed=true]{flex-grow:2;background:linear-gradient(90deg,#6fc9b6,var(--pearl) 50%,#6fc9b6);color:var(--deep)}
+</style>
+<div id="home"><header class="hero"><div class="w">
+<h1>The Squeezebox Jukebox</h1>
+<p class="lead">Bach on a bayan. Forró on a sanfona. A Lao khaen, a Breton hurdy‑gurdy, an eight‑piece tango band.</p>
+<p><span id="tot">172,189</span> recordings for everyone who loves music made with air, bellows and reeds, and for everyone about to.</p>
+<ul class="intro">
+<li><b>Instruments:</b> piano and button accordion, bayan, bandoneon, melodeon and other diatonic accordions, sanfona, concertina, harmonica, melodica, accordina, harmonium, sheng and khaen. Pipe organ and hurdy‑gurdy join in as relatives.</li>
+<li><b>Music:</b> medieval, baroque, classical and modern concert works, musette, tango, forró, Celtic, Nordic, Alpine, Balkan, klezmer, zydeco, African and Asian music, jazz, blues, reggae, pop, film music, punk and metal.</li>
+<li><b>Line-ups:</b> solo players, duos to nonets, accordion orchestras, and accordion with strings, orchestra or band.</li></ul>
+<p>Do YouTube and Spotify keep serving you the same few tunes? Their suggestions tend to circle around what you already played. Here nothing is chosen for you. Pull open a fold, or type a tune, a player or the name of an instrument in your own language. Or let chance take you to a corner you have never heard.</p>
+<p><button class="go" id="wow">Surprise me</button></p>
+<nav class="jump2" aria-label="On this page"><a href="#inside">What’s inside</a><a href="#search">How to search</a><a href="#keep">Make your own playlist</a></nav>
+<div class="box">
+<div class="case l" aria-hidden="true"><svg viewBox="0 0 100 220" id="btns" preserveAspectRatio="xMidYMid slice"></svg></div>
+<div id="folds" role="group" aria-label="Styles"></div>
+<div class="case r" aria-hidden="true"><svg viewBox="0 0 100 220" id="keys" preserveAspectRatio="xMaxYMid slice"></svg></div>
+</div>
+<div class="bar"><input id="q" type="search" aria-label="Search title, performer, composer, style or instrument" placeholder="Search title, performer, composer, arranger…"><button id="wide" aria-expanded="false">Show all periods and styles</button><span id="every" role="group" aria-label="How to combine labels" hidden><span>Match</span><button data-e="0">Any label</button><button data-e="1">All labels</button></span><button id="nosty" disabled>Clear styles</button><button id="tonames">Instrument names in 16 languages</button><button id="tocomp">Composers by period</button><button id="toforms">Dances and forms explained</button></div>
+<p id="try" class="try"></p><div id="subs" role="group" aria-label="Periods and styles"></div></div></header>
+
+<style>
+.tools{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;padding-block:22px 14px}
+.fh{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px;align-items:center}.fh strong{margin-right:8px}.fh strong{font-size:20px}
+.fd{display:grid;gap:4px;align-content:end;min-width:0}.fd>div{display:flex;justify-content:space-between;align-items:end;min-height:26px;font-size:14px;color:var(--soft)}.fd button{border:0;background:none;min-height:26px;padding:0 4px;font-size:14px;color:var(--link);text-decoration:underline;text-underline-offset:3px}.fd select{width:100%}
+.now{position:sticky;top:0;z-index:2;background:var(--bg);border-block:1px solid var(--line)}
+.now .w{display:flex;flex-wrap:wrap;gap:8px 10px;align-items:center;padding-block:10px}
+.now strong{flex:1 1 190px}
+#miss{padding:28px 0;display:flex;flex-wrap:wrap;gap:12px 18px;align-items:center}
+#list{list-style:none;margin:0;padding:0}
+#list li{display:grid;grid-template-columns:62px minmax(0,1fr) 170px 44px;gap:4px 14px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+#list b{font-size:18px;font-variant-numeric:tabular-nums;color:var(--link);text-align:right}
+#list a{color:var(--ink);font-weight:600;text-decoration:none;overflow-wrap:anywhere}#list a:hover{text-decoration:underline}
+#list i{font-style:normal;font-size:13px;font-weight:600;margin-left:8px;padding:1px 8px;border-radius:9px;background:var(--pearl);color:var(--deep);white-space:nowrap}
+#list small{display:block;font-size:14px;color:var(--soft)}
+#list button[data-x]{padding:0;border-color:transparent;font-size:20px;color:var(--soft)}
+#list dl{margin:2px 0 0;display:grid;grid-template-columns:auto minmax(0,1fr);gap:0 10px;font-size:15px}#list dt{color:var(--soft)}#list dd{margin:0;overflow-wrap:anywhere}#list em{font-style:normal;color:var(--soft)}
+#list button[data-w]{border:0;background:none;padding:0;color:var(--link);font-size:15px;text-align:start;text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1px}
+#list li{grid-template-columns:minmax(0,1fr) 44px}#list li{align-items:start}#list b{line-height:1.35}#list button[data-x]{margin-top:-8px}#info{border:0;background:none;padding:0;color:var(--soft);font-size:15px;font-weight:400;text-decoration:underline;text-underline-offset:4px}#vnote{color:var(--soft);padding-bottom:8px;max-width:70ch}
+#msg{padding-block:12px;color:var(--soft);display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+@media(max-width:480px){.oy{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}.now .w{gap:8px}}
+@media(max-width:700px){#folds{overflow-x:auto;scrollbar-width:none}#folds::-webkit-scrollbar{display:none}#folds button{flex:1 0 24px}#folds button[aria-pressed=true]{flex-basis:32px}.tools{grid-template-columns:1fr 1fr}}
+</style>
+<main>
+<div class="w tools" role="group" aria-labelledby="fh">
+<div class="fh"><strong id="fh">Filters</strong><button id="nofil" disabled>Clear filters</button><button id="prevs" hidden>Previous search</button></div>
+<div class="fd"><div><label for="dan">Dance or form</label><button data-c="dan" aria-label="Clear Dance or form" hidden>Clear</button></div><select id="dan"><option value="">All dances and forms</option></select></div>
+<div class="fd"><div><label for="com">Composer</label><button data-c="com" aria-label="Clear Composer" hidden>Clear</button></div><select id="com"><option value="">All composers</option><option value="any">Any well-known composer</option></select></div>
+<div class="fd"><div><label for="arr">Arrangements</label><button data-c="arr" aria-label="Clear Arrangements" hidden>Clear</button></div><select id="arr"><option value="">Originals and arrangements</option><option value="all">Arrangements only</option><option value="named">Arrangements with a named arranger</option></select></div>
+<div class="fd"><div><label for="ins">Instrument</label><button data-c="ins" aria-label="Clear Instrument" hidden>Clear</button></div><select id="ins"><option value="">All instruments</option><option value="sure">All confirmed instruments</option></select></div>
+<div class="fd"><div><label for="ord">Sort by</label></div><select id="ord"><option value="">Mixed</option><option value="t">Title</option><option value="f">Performer</option><option value="m">Composer</option></select></div>
+<div class="fd"><div><label for="typ">Where it plays</label><button data-c="typ" aria-label="Clear Where it plays" hidden>Clear</button></div><select id="typ"><option value="">Everywhere</option><option value="0">YouTube performance videos</option><option value="1">YouTube album tracks</option><option value="2">Spotify only</option></select></div>
+</div>
+<div><div class="now"><div class="w"><strong id="where" tabindex="-1" aria-live="polite">Loading tracks…</strong>
+<button id="none" disabled>Clear all</button>
+<button id="prev" aria-label="Previous 50">‹</button><button id="next" aria-label="Next 50">›</button>
+<button id="all" hidden>Back to the list</button><button id="mix">Shuffle</button><a class="btn go" id="play" target="_blank" rel="noopener" href="https://www.youtube.com/">Play on YouTube</a></div></div>
+<div class="w"><p id="vnote" hidden>Matched by title, and by composer where known. Some can be a different piece with the same name.</p><div id="roles" hidden></div><div id="miss" hidden></div><ol id="list"></ol><div id="msg"></div></div></div>
+
+<style>
+.keep{background:var(--deep);color:#fff;margin-top:34px;padding:44px 0}
+.keep .g{display:grid;grid-template-columns:1fr 1fr;gap:28px 48px;margin-top:22px}
+.keep a{color:var(--pearl)}.keep :focus-visible{outline-color:#fff}
+.keep ol{margin:0;padding-left:22px}.keep li{margin-bottom:12px}
+.size{border:0;margin:0 0 16px;padding:0}.size legend{padding:0;margin-bottom:8px;font-weight:600}
+.size label{display:flex;gap:12px;align-items:center;min-height:48px;border-top:1px solid #56303a;cursor:pointer}
+.size label>span:last-child{margin-left:auto;color:#e5c3ca}.size input{min-height:0;width:20px;height:20px;accent-color:var(--pearl)}
+.note{font-size:15px;color:#e5c3ca;margin-top:14px}
+#out{width:100%;height:110px;margin-top:12px;font:13px/1.4 ui-monospace,monospace;background:#2c1218;color:#fff;border-color:#56303a}
+@media(max-width:760px){.keep .g{grid-template-columns:1fr}}
+.shelf{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,235px),1fr));gap:28px 36px;margin-top:14px}.how h3{font:700 19px/1.25 Figtree,system-ui,sans-serif;margin:0 0 6px}.shelf .wide{grid-column:1/-1}.shelf .wide ul{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,235px),1fr));column-gap:36px}.shelf ul{list-style:none;margin:0;padding:0}.shelf ul.x{list-style:none;margin:0;padding:0}.shelf li{display:flex;justify-content:space-between;gap:12px;align-items:center;border-top:1px solid var(--line)}.shelf li button{flex:0 1 auto;padding-block:6px}.shelf li span{flex:none;color:var(--soft);font-variant-numeric:tabular-nums}
+.how button{border:0;background:none;padding:0;color:var(--link);text-align:start;text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1px}.how dd button{min-height:0;display:inline}.tips{margin:8px 0 0;display:grid;gap:0}.tips div{display:grid;grid-template-columns:200px minmax(0,1fr);gap:4px 28px;border-top:1px solid var(--line);padding:14px 0}.tips dt{font-weight:700}.tips dd{margin:0;max-width:66ch}@media(max-width:640px){.tips div{grid-template-columns:1fr}}
+.how{scroll-margin-top:8px;padding-block:40px 8px;display:grid;gap:12px}.how p{max-width:70ch}
+</style>
+<section class="keep" id="keep"><div class="w"><h2>Turn your find into a YouTube playlist</h2>
+<p style="margin-top:10px;max-width:66ch">Search or filter first. The Play button then opens 50 tracks at a time as a temporary queue. For a permanent playlist you can share, let a small Google script fill one in your own YouTube account. There is nothing to install.</p>
+<div class="g"><div>
+<fieldset class="size"><legend>How much of your current selection? <span id="cur"></span></legend>
+<label><input type="radio" name="n" id="n150" value="150" checked><span>The first 150</span><span>same day</span></label>
+<label><input type="radio" name="n" id="n1000" value="1000"><span>The first 1,000</span><span>about 6 days</span></label>
+<label><input type="radio" name="n" id="n5000" value="5000"><span>The first 5,000</span><span>about 26 days</span></label></fieldset>
+<button class="go" id="script">Copy the script</button> <button id="links">Copy links only</button>
+<p class="note" id="copied" role="status"></p><textarea id="out" readonly hidden aria-label="Text to copy"></textarea>
+</div><ol>
+<li>Open <a href="https://script.google.com/home/projects/create" target="_blank" rel="noopener">script.google.com</a>, signed in with your YouTube account.</li>
+<li>Beside <b>Services</b>, press +, choose <b>YouTube Data API v3</b>, then Add.</li>
+<li>Delete the sample code, paste the script and save.</li>
+<li>Press <b>Run</b>. Google asks permission and may warn that the app is unverified, because the script is your own.</li>
+<li>The log shows the playlist link. The list starts unlisted, so anyone with the link can open it.</li></ol></div>
+<p class="note">Google allows roughly 200 additions a day, so longer lists continue by themselves until they are complete. YouTube holds at most 5,000 videos in one playlist. Spotify-only tracks are left out.</p>
+</div></section>
+
+<section class="w how" id="inside"><h2>What’s inside</h2>
+<p>Everything below is a shortcut: click a name to see and play its recordings.</p>
+<div class="shelf"><div><h3>Instruments</h3><ul id="sIns"></ul></div><div><h3>Duos to orchestras</h3><ul id="sEns"></ul></div><div><h3>Arranged for these instruments</h3><ul id="sArr"></ul></div><div><h3>Most recorded pieces</h3><ul id="sVer"></ul></div><div class="wide"><h3>Recommended by others</h3><ul id="sRec"></ul></div></div>
+<p>The folds of the accordion at the top hold more than 50 styles, from medieval dances to metal. There are 33 dances and 15 concert forms as well, such as waltz, polka, csárdás, fugue and étude.</p></section>
+<section class="w how" id="search"><h2>How to search</h2>
+<dl class="tips">
+<div><dt>Type anything</dt><dd>The search bar looks through titles, performers, composers, arrangers, styles and instruments at once. Words can be in any order: <button data-go='{"q":"piazzolla barradas"}'>piazzolla barradas</button></dd></div>
+<div><dt>Use your own language</dt><dd>Instrument names work in 16 languages and many dialects: <button data-go='{"q":"trekzak"}'>trekzak</button>, <button data-go='{"q":"fisarmonica bach"}'>fisarmonica bach</button>, <button data-go='{"q":"口琴"}'>口琴</button>, <button data-go='{"q":"Ziach"}'>Ziach</button>. <button id="names2">Compare all the names</button></dd></div>
+<div><dt>Browse composers</dt><dd>A separate page lists more than 4,000 composers by period, as a list or a timeline, and links to the recordings. <button id="comp2">Open the composers</button></dd></div>
+<div><dt>Learn the dances and forms</dt><dd>What is the difference between a bourrée and a branle, or a xote and a baião? A separate page explains them and links to the recordings. <button id="form2">Open the dances and forms</button></dd></div>
+<div><dt>Pull open the folds</dt><dd>Each fold opens a group of styles. Several styles together show tracks with any of them; switch Match to All labels to find crossovers, such as <button data-go='{"sel":["Baroque","Tango nuevo"],"every":true}'>baroque and tango nuevo at once</button>.</dd></div>
+<div><dt>Combine filters</dt><dd>Dance, composer, arrangements, instrument and style all work together: <button data-go='{"com":"Johann Sebastian Bach","ins":"1"}'>Bach on bandoneon</button>, <button data-go='{"sel":["Klezmer","Trio"]}'>klezmer trios</button>, <button data-go='{"sel":["Metal & hard rock"],"ins":"12"}'>hurdy-gurdy metal</button>.</dd></div>
+<div><dt>Start again, in part or completely</dt><dd><b>Clear</b> above a list resets that one list. <b>Clear filters</b> resets all the lists. <b>Clear styles</b>, beside the search bar, switches off every style. <b>Clear all</b>, in the bar that stays on screen while you scroll, does all of this and empties the search bar. Your sort order, shuffle and hidden tracks stay as they are.</dd></div>
+<div><dt>Go back to a search</dt><dd>Cleared too much? <b>Previous search</b> appears beside Clear filters and brings back your words, styles, filters and page. Click again to go further back, up to 20 cleared searches. It remembers them until you reload the page, and skips words you only typed over.</dd></div>
+<div><dt>Follow a name</dt><dd>Click the performer, composer or arranger under a track to see everything by that person. Back to the list returns you to your search.</dd></div>
+<div><dt>Compare versions</dt><dd>“Other versions” under a track lists the same piece by other performers, often on another instrument. Try <button data-ver="Libertango">Libertango</button> or <button data-ver="La cumparsita">La cumparsita</button>.</dd></div>
+<div><dt>Let chance decide</dt><dd>Shuffle mixes whatever you have selected. <button data-go='{"seed":1}'>Shuffle everything</button> Surprise me, at the top, picks one style at random. Rare styles get the same chance as popular ones.</dd></div>
+</dl></section>
+<section class="w how"><h2>Reading a track</h2>
+<p><b>Performer and composer.</b> For album tracks these come from the credits YouTube shows with the release. For videos they come from the title, the channel and sometimes the description, so an uploader can be listed as the performer. A dash means unknown. “Likely” means the composer was taken over from other recordings with the same title.</p>
+<p><b>Arranger.</b> Shown when a track is an arrangement; a dash means the name is not given. A piece counts as an arrangement when its title or credits say so, or when a classical composer did not write it for the instrument, such as Bach or Chopin on accordion.</p>
+<p><b>Dance or form.</b> Shown when the title names one, or when the piece is a well-known one, such as La cumparsita. Click it for a short explanation. If a piece was deliberately recast, such as La paloma as a tango, you see the form of this version first and the original form after it. No label only means that it could not be told from the title.</p>
+<p><b>Styles and instrument.</b> These labels come from titles, albums, artists and channels, not from listening to every track. Some are wrong and some tracks have none. In bands, the instrument may not play in every track. “Accordion not confirmed” means nothing in the title or album proves that one plays; choose All confirmed instruments to leave those out.</p>
+<p><b>Other versions.</b> Matched by title, and by composer where known. A different piece with the same name can slip in.</p>
+<p><b>Recommended.</b> The last fold gathers music that other people picked: works and players from the Modern Accordion Perspectives books (MAP), artists covered by World Music Central, the accordion works listed by IRCAM in Paris, commissions of the American Accordionists’ Association (AAA), scores on IMSLP, prize winners and test pieces of the Coupe Mondiale, winners at Castelfidardo (2025) and Klingenthal (2014 and 2023), playlists of Accordion Noir Radio in Vancouver, the Transglobal World Music Chart, the Songlines awards, the Free Reed Records label and the reviews of the Free-Reed Review. Winners are matched by name, so a namesake can slip in.</p>
+<p>This is a collection of links, gathered by one enthusiast. The music stays on YouTube and Spotify, so tracks can disappear or be blocked in your country. The × hides a track for you only, in this browser.</p></section>
+</main></div>
+<style>
+.nm h2{margin-top:44px}.nm h3{font:700 22px/1.2 Figtree,system-ui,sans-serif;margin:0}.nm .w>p{max-width:68ch;margin-top:8px}
+.jump{display:flex;flex-wrap:wrap;gap:8px;margin-top:20px}.jump a{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border:1px solid #fff9;border-radius:8px;color:#fff;text-decoration:none;font-weight:600}
+.ins{border-top:1px solid var(--line);padding-block:26px;scroll-margin-top:8px}.ins:first-child{border:0}.ins p{max-width:68ch;color:var(--soft);margin-top:4px}
+.ins dl{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,200px),1fr));gap:12px 20px;margin:14px 0 0}.ins dt{font-size:14px;color:var(--soft)}.ins dd{margin:0}
+.nm main button{border:0;background:none;padding:0;min-height:44px;color:var(--link);text-align:start;text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1px;font-size:17px;overflow-wrap:anywhere;display:block}
+.nm small{display:block;font-size:14px;color:var(--soft);margin-top:-8px}
+.nm table{width:100%;border-collapse:collapse;margin-top:14px}.nm th{text-align:start;font-weight:600}.nm td,.nm th{border-top:1px solid var(--line);padding:10px 12px 10px 0;vertical-align:top}.nm thead th{border:0;color:var(--soft);font-size:14px}.nm td button{min-height:32px}
+.same{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:26px 32px;margin-top:18px}.same dl{margin:6px 0 0}.same dl div{display:flex;justify-content:space-between;gap:16px;border-top:1px solid var(--line);padding:8px 0}.same dt{color:var(--soft)}.same dd{margin:0;text-align:end;font-weight:600}
+@media(max-width:560px){.nm thead{display:none}.nm tr{display:block;border-top:1px solid var(--line);padding-block:8px}.nm td,.nm tbody th{display:block;border:0;padding:2px 0}}
+</style>
+<div id="names" class="nm" hidden>
+<header class="hero"><div class="w"><button class="go back">Back to the music</button>
+<h1 style="margin-top:20px" tabindex="-1">One family, a hundred names</h1>
+<p>What accordions and their relatives are called in 16 languages, what they are used for, and where the same word means something else. Click a name to hear the instrument.</p>
+<nav class="jump" aria-label="Go to"></nav></div></header>
+<main class="w" style="padding-bottom:56px"><div id="nlist"></div>
+<h2 id="streek">Regional names and nicknames</h2>
+<table><thead><tr><th>Region</th><th>Name</th><th>What it is</th></tr></thead><tbody id="nreg"></tbody></table>
+<h2 id="zelfde">Same word, other instrument</h2><p>This is where a YouTube search most often goes wrong.</p><div class="same" id="nsame"></div>
+<h2>Good to know</h2>
+<p>Taiwan and Hong Kong write 手風琴 and 管風琴, mainland China 手风琴 and 管风琴. YouTube gives different results for each. The search bar here knows both.</p>
+<p>Piano accordion and button accordion have no label of their own in this collection. Their names show all accordions, with the bayans added for button accordion.</p>
+<p>The Chinese names for bandoneon and hurdy-gurdy are not fixed; other spellings exist. The harmonéon has no settled Asian name that we know of. The list of regional names is a selection: Brazil alone has dozens.</p>
+<p>Checked with <a href="https://www.kirstein.de/Ratgeber-Akkordeon-Harmonika-II-Bezeichnungen/">Kirstein</a>, <a href="https://austria-forum.org/af/AustriaWiki/Steirische_Harmonika">Austria-Forum</a>, <a href="https://www.discoverteramo.it/en/Themes/The-diatonic-accordion-from-Abruzzo-ddu-botte/205-69-1.html">Discover Teramo</a>, <a href="https://www.redalyc.org/journal/7876/787682987004/787682987004.pdf">Marcipar on the verdulera</a>, <a href="https://www.rae.es/dhle/acordeona">Real Academia Española</a>, <a href="https://www.mtg.org.br/wp-content/uploads/2020/06/Caderno-do-Pia-Novembro-de-2019.pdf">MTG Rio Grande do Sul</a>, <a href="https://snl.no/durspill">Store norske leksikon</a>, <a href="https://lex.dk/harmonika">Lex.dk</a> and <a href="https://en.wikipedia.org/wiki/Harmoneon">Wikipedia on the harmonéon</a>. The other names were not checked separately.</p>
+<p style="margin-top:24px"><button class="back">Back to the music</button></p></main></div>
+<style>
+.cp h2{margin-top:36px;scroll-margin-top:8px}.cp .rng{color:var(--soft);margin-top:4px}.cp h3{font:700 18px/1.3 Figtree,system-ui,sans-serif;margin:26px 0 4px}
+.cp .row{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.cp .hero input{width:100%;max-width:560px;margin-top:20px;color-scheme:light;background:#fff;color:#21090e;border-color:#fff}
+.cp .hero .row button{background:#0004;color:#fff;border-color:#fff9}.cp .hero .row button[aria-pressed=true]{background:var(--pearl);color:var(--deep);border-color:var(--pearl)}.cp .hero .row span{font-weight:400;opacity:.85}
+.cp .now strong{font-size:16px}
+.cl{list-style:none;margin:10px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));column-gap:32px}
+.cl li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 12px;border-top:1px solid var(--line);padding:7px 0;overflow-wrap:anywhere}.cl li>span:last-child{color:var(--soft);font-variant-numeric:tabular-nums;white-space:nowrap}
+.cp main .on{border:0;background:none;padding:0;min-height:0;color:var(--link);text-align:start;text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1px;font-weight:600}.cp small{color:var(--soft);font-size:14px}
+.cp table{width:100%;border-collapse:collapse;margin-top:8px}.cp td,.cp th{border-top:1px solid var(--line);padding:9px 12px 9px 0;text-align:start;vertical-align:top}.cp thead th{border:0;color:var(--soft);font-size:14px;font-weight:600}.cp .wt{overflow-x:auto}
+.tl{--lw:210px;margin-top:12px}.ax,.tr{display:grid;grid-template-columns:var(--lw) minmax(0,1fr)}.ax{color:var(--soft);font-size:13px;height:22px;position:sticky;top:64px;background:var(--bg);z-index:1}.ax div{position:relative}.ax span{position:absolute;transform:translateX(-50%);font-variant-numeric:tabular-nums}
+.tr{min-height:24px;align-items:center;content-visibility:auto;contain-intrinsic-size:auto 24px}.tr:hover{background:light-dark(#fbeef0,#2a1217)}.tr>:first-child{font-size:15px;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-right:10px}.tr>div:last-child{position:relative;height:24px;background:repeating-linear-gradient(90deg,var(--line) 0 1px,#0000 1px var(--g))}
+.tr i{position:absolute;top:8px;height:8px;min-width:3px;border-radius:4px;background:light-dark(#c98a97,#8a4a57)}.tr i.r{background:light-dark(#a10c27,#ff9dac)}.tr i.u{border-radius:4px 0 0 4px}
+@media(max-width:640px){.tl{--lw:128px}.tr>:first-child{font-size:14px}.ax{position:static}.ax span:nth-child(even){display:none}}
+</style>
+<div id="comps" class="cp" hidden>
+<header class="hero"><div class="w"><button class="go cback">Back to the music</button>
+<h1 style="margin-top:20px" tabindex="-1">Composers by period</h1><p>4,087 composers from 840 to now, whether or not anyone has played them on a squeezebox yet. An underlined name has recordings here: click it to hear them.</p>
+<input id="cq" type="search" aria-label="Search a name, work or place" placeholder="Search a name, work or place…">
+<div class="row" id="cper"></div><div class="row"><button data-cv="list">List</button><button data-cv="bars">Timeline</button><button id="conly" aria-pressed="false">Only with recordings</button></div></div></header>
+<main><div class="now"><div class="w"><strong id="cwhere" aria-live="polite"></strong></div></div><div class="w" id="cout" style="padding-bottom:56px"></div></main></div>
+<style>
+#list dd .fm{border:0;background:none;padding:0;min-height:0;font:inherit;color:var(--link);text-align:start;text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:1px;cursor:pointer}
+.fl{list-style:none;margin:8px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));column-gap:36px}.fl li{border-top:1px solid var(--line);padding:12px 0 14px;overflow-wrap:anywhere}.fl p{margin:2px 0 0;line-height:1.5}.fl .m{color:var(--soft);font-size:15px}.fl b{font-size:17px}
+</style>
+<div id="forms" class="cp" hidden>
+<header class="hero"><div class="w"><button class="go fback">Back to the music</button>
+<h1 style="margin-top:20px" tabindex="-1">Dances and forms</h1><p>274 dances, song types, musical forms and genres, with their metre, origin and character. An underlined name has recordings here.</p>
+<input id="fq" type="search" aria-label="Search a name, country, metre or feature" placeholder="Search a name, country, metre or feature…">
+<div class="row" id="fkind"></div><div class="row"><button id="fonly" aria-pressed="false">Only with recordings</button></div></div></header>
+<main><div class="now"><div class="w"><strong id="fwhere" aria-live="polite"></strong></div></div><div class="w" style="padding-bottom:56px"><ul class="fl" id="fout"></ul></div></main></div>
+<script>
+{
+const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>`&#${c.charCodeAt(0)};`)
+let TR={},LG='en'
+const T=(k,o)=>{let v=TR[k]??k;if(o)for(const i in o)v=v.replaceAll(`{${i}}`,o[i]);return v},TA=a=>a.map(x=>T(x)),RL=[]
+const LANGS=[['en','English (UK)','en-GB'],['nl','Nederlands','nl'],['fr','Français','fr'],['de','Deutsch','de'],['it','Italiano','it'],['es','Español','es'],['pt','Português (Portugal)','pt-PT'],['br','Português (Brasil)','pt-BR'],['ru','Русский','ru'],['zh','简体中文','zh-Hans'],['tw','繁體中文','zh-Hant'],['ja','日本語','ja'],['ko','한국어','ko']]
+const loc=()=>LANGS.find(x=>x[0]==LG)[2]
+// Every piece of fixed text on the page, with child elements numbered so translations can move them
+const UN=[];(function walk(el){for(const a of ['aria-label','placeholder'])if(el.getAttribute(a))UN.push({el,a,k:el.getAttribute(a)})
+  const n=[...el.childNodes];if(n.some(x=>x.nodeType==3&&/[A-Za-z]/.test(x.data))){const c=[...el.children];UN.push({el,c,o:c.map(x=>x.textContent),k:n.map(x=>x.nodeType==3?x.data:x.nodeType!=1?'':/^(tot|cur)$/.test(x.id)?`<${c.indexOf(x)}/>`:`<${c.indexOf(x)}>${x.textContent}</${c.indexOf(x)}>`).join('')})}
+  else for(const x of el.children)if(!/^(STYLE|SCRIPT|SVG)$/i.test(x.tagName))walk(x)})(document.body)
+const paint=()=>{document.documentElement.lang=loc();document.title=T('The Squeezebox Jukebox')
+  for(const u of UN){const v=T(u.k);if(u.a){u.el.setAttribute(u.a,v);continue}
+    const p=v.split(/(<\d+(?:\/>|>[^<]*<\/\d+>))/).map(x=>{const m=x.match(/^<(\d+)(?:\/>|>([^<]*)<)/);if(!m)return x;const e=u.c[m[1]];if(!/^(tot|cur)$/.test(e.id))e.textContent=m[2]??u.o[m[1]];return e});u.el.replaceChildren(...p)}
+  RL.forEach(f=>f())}
+const INS=['Accordion','Bandoneon','Bayan','Diatonic & melodeon','Sanfona','Harmonica','Accordina & melodica','Harmonium & reed organ','Accordion not confirmed','Concertina','Pipe organ','Sheng, shō & khaen','Hurdy-gurdy','Harmonéon (French concert accordion)']
+const GRP=[["Early & baroque", ["Ancient & medieval", "Renaissance", "Baroque"]], ["Classical & romantic", ["Classical era", "Romantic", "Concert accordion"]], ["Modern & minimal", ["Modern & contemporary", "Minimal & neoclassical"]], ["French", ["French musette", "Gypsy swing", "Chanson", "Bal folk & Breton"]], ["Mediterranean", ["Italian", "Fado & Iberian"]], ["Celtic & zydeco", ["Irish", "Scottish & English", "Zydeco, Cajun & Tex-Mex"]], ["Nordic & Alpine", ["Scandinavian", "Alpine", "Schlager & Volksmusik", "Low Countries"]], ["Russian & Balkan", ["Russian & Ukrainian", "Balkan", "Klezmer", "Polish & Hungarian"]], ["Africa & Mideast", ["African", "Middle East & Caucasus"]], ["Asia", ["Chinese & Taiwanese", "Japanese", "Korean", "Mongolian & steppe", "Indian", "Other Asian"]], ["Brazil & Latin", ["Forró & nordestino", "Choro", "Gaúcho", "Sertanejo", "Samba & bossa nova", "Latin & Caribbean"]], ["Tango", ["Classic tango", "Tango nuevo", "Argentine folk & chamamé"]], ["Jazz, blues & reggae", ["Jazz", "Blues", "Reggae & dub"]], ["Pop & screen", ["Film & TV", "Games & anime", "Pop & rock", "Christmas & sacred"]], ["Punk, metal & dance", ["Punk & folk punk", "Ska", "Metal & hard rock", "Techno & electronic"]], ["Ensembles", ["Duo", "Trio", "Quartet", "Quintet", "Sextet", "Septet", "Octet", "Nonet", "Accordion orchestra & ensemble", "With orchestra or strings", "Accordions only", "With other instruments"]], ["Recommended", ["World Music Central picks", "MAP recommended works", "MAP players & composers", "IRCAM accordion works", "AAA commissions", "Scores on IMSLP", "Coupe Mondiale winners", "Coupe Mondiale test pieces", "Castelfidardo & Klingenthal winners", "Accordion Noir Radio", "Transglobal World Music Chart", "Songlines awards", "Free Reed Records", "Free-Reed Review"]]]
+const STY=["Ancient & medieval", "Renaissance", "Baroque", "Classical era", "Romantic", "Concert accordion", "Modern & contemporary", "Minimal & neoclassical", "French musette", "Gypsy swing", "Chanson", "Bal folk & Breton", "Classic tango", "Tango nuevo", "Argentine folk & chamamé", "Forró & nordestino", "Choro", "Gaúcho", "Sertanejo", "Samba & bossa nova", "Latin & Caribbean", "Italian", "Fado & Iberian", "Scandinavian", "Alpine", "Schlager & Volksmusik", "Low Countries", "Irish", "Scottish & English", "Zydeco, Cajun & Tex-Mex", "Russian & Ukrainian", "Balkan", "Klezmer", "Polish & Hungarian", "Jazz", "Film & TV", "Games & anime", "Pop & rock", "Christmas & sacred", "Blues", "Reggae & dub", "Indian", "Chinese & Taiwanese", "Japanese", "Korean", "Mongolian & steppe", "Other Asian", "MAP recommended works", "MAP players & composers", "African", "Middle East & Caucasus", "World Music Central picks", "Ska", "Punk & folk punk", "Techno & electronic", "Metal & hard rock", "Duo", "Trio", "Quartet", "Quintet", "Sextet", "Septet", "Octet", "Nonet", "Accordion orchestra & ensemble", "Accordions only", "With other instruments", "With orchestra or strings", "IRCAM accordion works", "AAA commissions", "Scores on IMSLP", "Coupe Mondiale winners", "Coupe Mondiale test pieces", "Castelfidardo & Klingenthal winners", "Accordion Noir Radio", "Transglobal World Music Chart", "Songlines awards", "Free Reed Records", "Free-Reed Review"]
+const DAN=[["Dances",["Waltz","Mazurka","Polka","Schottische & xote","Tango","Milonga","Bourrée","Musette & java","March","Tarantella","Reel","Jig","Hornpipe & strathspey","Kolo & horo","Csárdás","Hambo & polska","Ländler & Boarischer","Breton & circle dances","Baião","Choro","Samba & bossa","Vaneira & chamamé","Bolero, rumba & cha-cha","Paso doble & habanera","Foxtrot & swing","Minuet","Gavotte","Sarabande","Gigue","Allemande & courante","Pavane & galliard","Polonaise","Chaconne & passacaglia"]],["Concert forms & songs",["Prelude","Fugue","Toccata","Invention & sinfonia","Chorale","Suite & partita","Sonata","Concerto","Variations","Étude","Nocturne & lullaby","Fantasia & rhapsody","Caprice, scherzo & humoresque","Overture & opera","Ballad & song"]],["European folk & ballroom",["Musette waltz","Java","Liscio","Paso doble","Foxtrot","Charleston","Schottische","Reinlender","Hambo","Polska","Springar","Halling","Humppa","Jenkka","Finnish tango","Quadrille","Galop","Ländler","Boarischer","Zwiefacher","Pizzica","Saltarello","Jota","Fandango","Arin-arin","Sevillanas","Corridinho","An dro","Hanter dro","Slip jig","Bal-musette","Celtic fusion","Laridé","Chapelloise","Cercle circassien","Rondeau","Hornpipe","Strathspey","Morris dance"]],["Latin America & Caribbean",["Tango vals","Forró","Xote","Arrasta-pé","Samba","Bossa nova","Pagode","Frevo","Maracatu","Vaneira","Bugio","Chamamé","Chacarera","Zamba","Candombe","Murga","Cueca","Guarania","Polca paraguaya","Huayno","Bolero","Son cubano","Rumba","Paseo","Puya","Tonada","Tamborito","Zapateado","Mariachi","Reggaeton","Batucada","Lundu","Mambo","Cha-cha-chá","Salsa","Danzón","Habanera","Cumbia","Vallenato","Merengue","Bachata","Joropo","Bambuco","Pasillo","Sanjuanito","Ranchera","Corrido","Huapango","Son jarocho","Norteño","Calypso","Soca","Zouk"]],["Balkan, Slavic & Jewish",["Kolo","Horo","Rachenitsa","Kopanitsa","Hora","Sârba","Čoček","Sirtaki","Doina","Freylekhs","Bulgar","Nigun","Chastushka","Hopak","Kolomyjka","Troika","Oberek","Kujawiak","Krakowiak","Mazur","Lassú & friss","Bylina"]],["Renaissance & baroque dances",["Allemande","Courante","Pavane","Galliard","Passepied","Rigaudon","Loure","Musette (baroque)","Contredanse","Anglaise","Écossaise","Volta","Basse danse","Estampie","Branle","Canario","Bergamasca","Españoleta","Ballo"]],["Africa, Asia & USA",["Blues","Ragtime","Boogie-woogie","Swing","Zydeco","Two-step","Reggae","Ska","Rocksteady","Dub","Gnawa","Ghazal","Tala","Keherwa","Maqam","Morna","Funaná","Séga","Highlife","Raga","Bhajan","Qawwali","Joik"]],["More concert forms",["Invention","Sinfonia","Suite","Partita","Fantasia","Rhapsody","Caprice","Scherzo","Humoresque","Overture","Nocturne","Impromptu","Intermezzo","Rondo","Divertimento","Symphony","Canon","Ricercar","Canzona","Tiento","Tombeau","Romanesca","Folia","Chaconne","Passacaglia","Passacalle","Diferencias","Organum","Medley"]],["Songs & sacred",["Fado","Flamenco","Aria","Romance","Serenade","Barcarolle","Ballade","Lullaby","Madrigal","Motet","Mass","Cantata","Hymn","Psalm","Cantiga","Villancico","Lament","Gregorian chant","Virelai","Ballata"]]]
+const TYP=DAN.flatMap(g=>g[1]),KID={"11":[77],"1":[159],"14":[160],"187":[190,189],"109":[],"125":[110,111],"3":[54,89],"7":[48,49,169],"12":[84,85],"13":[140,141,142,143,144,145,146,147],"15":[56,57,58],"16":[65,66,67],"17":[75,76,80,81,82],"20":[91,92,93,94],"21":[96,97,98,99,100,104],"22":[107,109,120,119,121,124,126,127,122,125],"23":[51,123],"24":[52,184,53,183],"29":[162,163],"30":[164,165],"32":[227,228],"36":[204,205],"38":[206,207],"43":[214,240],"44":[208,209],"45":[210,211,212],"46":[213,235],"47":[239],"0":[48,87],"4":[62,87]},XPL=new Set([162,75,171,235,72,90,127,18,78,239,252,180,129,238,174,117,178,201,181,66,107,183,92,6,176,97,150,161,137,177,101,220,244,247,222,210,79,82,120,99,227,98,81,53,152,37,19,146,40,170,74,133,163,14,103,124,122,230,218,148,190,172,179,175,42,233,71,208,62,234,226,88,52,94,149,34,197,165,64,26,192,28,191,250,104,123,59,56,76,199,153,144,84,141,134,106,212,60,245,215,216,204,49,61,11,203,128,70,194,140,154,143,158,157,249,65,80,160,50,168,240,118,241,119,195,95,8,115,243,159,1,232,126,5,25,196,86,242,102,169,48,151,214,136,156,231,213,93,207,110,130,51,228,229,166,164,68,105,2,31,57,33,246,111,202,63,142,200,182,132,10,187,116,55,209,221,167,189,236,225,83,217,109,121,69,91,131,27,145,211,54,198,237,73,205,147,188,77,138,108,135,39,58,85,206,184,219,193,113,4,87,9,223,35,224,112,155,186,125,96,41,248,251,173,0,89,100,114,139,67,185])
+const frm=y=>y.filter(x=>!KID[x]||!KID[x].some(k=>y.includes(k))),fbt=y=>frm(y).map(x=>XPL.has(x)?`<button class="fm" data-f="${esc(TYP[x])}">${esc(T(TYP[x]))}</button>`:esc(T(TYP[x]))).join(", ");
+const nf=n=>n.toLocaleString(loc())
+let KC=new Set(),all=[],view=[],page=0,WK=[],BY=new Map(),ver=-1,who=null,from=0,sel=new Set(),wide=false,every=false,seed=0,gone=new Set(),last=null
+try{gone=new Set(JSON.parse(localStorage.getItem('gone')||'[]'))}catch{}
+const save=()=>{try{localStorage.setItem('gone',JSON.stringify([...gone]))}catch{}}
+const st=()=>({q:$('q').value,ins:$('ins').value,ord:$('ord').value,typ:$('typ').value,dan:$('dan').value,com:$('com').value,arr:$('arr').value,sel:[...sel],wide,every,page,seed,ver,who,from,n:document.querySelector('[name=n]:checked').id,lang:LG})
+$('btns').innerHTML=Array.from({length:44},(_,i)=>`<circle cx="${20+i%4*20}" cy="${12+Math.floor(i/4)*19.5+(i%2?5:0)}" r="6.5" fill="#fff" stroke="#1d0a0e" stroke-width="1.6"/>`).join('')
+$('keys').innerHTML=Array.from({length:13},(_,i)=>`<rect x="34" y="${i*17}" width="66" height="17" fill="#fff" stroke="#1d0a0e"/>`).join('')+[0,1,3,4,5,7,8,10,11].map(i=>`<rect x="34" y="${i*17+11.5}" width="40" height="10" fill="#1d0a0e"/>`).join('')
+$('ins').insertAdjacentHTML('beforeend',[0,1,2,13,3,9,4,5,6,7,11,10,12,8].map(i=>`<option value="${i}">${esc(INS[i])}</option>`).join(''))
+$('dan').insertAdjacentHTML('beforeend',DAN.map(([g,v])=>`<optgroup label="${esc(g)}">${v.map(n=>`<option value="${TYP.indexOf(n)}">${esc(n)}</option>`).join('')}</optgroup>`).join(''))
+$('folds').innerHTML=GRP.map(([n],i)=>`<button data-s="${i}" aria-pressed="false"><span>${esc(n)}</span></button>`).join('')
+RL.push(()=>{document.querySelectorAll('#ins option').forEach(o=>{if(/^\d+$/.test(o.value))o.textContent=T(INS[o.value])});document.querySelectorAll('#dan optgroup').forEach((g,i)=>{g.label=T(DAN[i][0]);g.querySelectorAll('option').forEach(o=>o.textContent=T(TYP[o.value]))});document.querySelectorAll('#folds button').forEach((b,i)=>b.firstChild.textContent=T(GRP[i][0]));fitF()})
+// Long names on the folds get slightly smaller letters
+const fitF=()=>document.querySelectorAll('#folds button').forEach(b=>{const x=b.firstChild;x.style.fontSize='';const r=(b.clientHeight-22)/x.offsetHeight;if(r<1&&r>0)x.style.fontSize=parseFloat(getComputedStyle(x).fontSize)*r+'px'});addEventListener('resize',fitF)
+let cnt=[],base=[]
+const ids=g=>GRP[g][1].map(n=>STY.indexOf(n)),SZ0=STY.indexOf('Duo'),LN0=STY.indexOf('Accordions only'),isMap=x=>x>=SZ0||/^(MAP|World Music) /.test(STY[x]),dim=x=>x>=68?0:x==LN0||x==LN0+1?2:x>=SZ0?1:isMap(x)?0:3
+const norm=s=>s.normalize('NFKD').replace(/[\u0300-\u036f]/g,'').toLowerCase()
+// Instrument names in other languages: [instruments, names, styles it is limited to]
+const plain=s=>norm(s).replace(/[^\p{L}\p{N}\p{M}]+/gu,' ').trim()
+const NAMES=new Map();for(const [i,n,s] of [[[0],"accordeon|accordeons|accordéon|accordéons|akkordeon|akkordeons|akkordion|fisarmonica|fisarmoniche|acordeón|acordeones|akordeon|akordeón|akordion|dragspel|trekkspill|harmonikka|haitari|hanuri|аккордеон|акордеон|手风琴|手風琴|アコーディオン|아코디언|손풍금|akodieon|sonpunggeum|shoufengqin|tefukin|akodion|schifferklavier|quetschkommode|riemenklavier|piano à bretelles|pianoaccordeon|piano accordeon|klavieraccordeon|pianoakkordeon|accordéon piano|fisarmonica a pianoforte|acordeón piano|键盘式手风琴|피아노 아코디언|ピアノアコーディオン"],[[0,4],"acordeão|acordeões|acordeão de teclas|acordeon de teclas"],[[0,4],"sanfona|sanfonas|sanfoneiro|fole",[15,18]],[[0,3,4],"gaita|gaitas|gaiteiro",[17]],[[0,3],"acordeona|cordeona",[14]],[[0,3],"harmonika|harmonikas",[23,24,31]],[[0,3],"handorgel",[24]],[[0,2],"knopaccordeon|knopfakkordeon|accordéon chromatique|fisarmonica a bottoni|acordeón cromático|acordeón cromático de botones|acordeão de botões|acordeon de botões|chromatic button accordion|键钮式手风琴|버튼 아코디언|ボタンアコーディオン"],[[2],"bajan|bajans|bayán|bayans|баян|巴扬|巴揚|bayang|바얀|バヤン"],[[3],"trekzak|trekzakken|trekharmonica|trekharmonika|diatonische accordeon|diatonisch accordeon|diato|diatos|accordéon diatonique|diatonisches akkordeon|handharmonika|organetto|organetti|acordeón diatónico|acordeão diatónico|acordeão diatônico|concertina portuguesa|concertina minhota|gaita ponto|gaita de ponto|gaita botoneira|gaita de botão|botoneira|sanfona de oito baixos|sanfona de 8 baixos|fole de oito baixos|fole de 8 baixos|oito baixos|8 baixos|pé de bode|durspel|einrader|toradern|гармонь|гармошка|гармоника|garmon|garmoshka|全音阶手风琴|다이아토닉 아코디언|ダイアトニックアコーディオン"],[[3],"ddu botte|du botte|ddù botte",[21]],[[3],"verdulera|verduleras",[14]],[[3],"trikitixa|trikitixas|trikiti|eskusoinu",[22]],[[3],"ziach|ziacha|zugin|quetschn|quetsche|faltenradio|knöpferlharmonika|ziehharmonika|steirische|steirische harmonika|harmonica styrienne|schwyzerörgeli|örgeli",[24]],[[1],"bandonion|bandonéon|bandoneón|bandoneons|bandoneones|bandoneão|bandônion|fueye|бандонеон|班多钮|班多鈕|班多纽|班多尼翁|班多内翁|반도네온|バンドネオン"],[[9],"konzertina|concertine|concertinas|concertina inglesa|концертина|六角手风琴|六角手風琴|콘서티나|コンサーティーナ|コンサティーナ|コンチェルティーナ"],[[5],"mondharmonica|mondharmonicas|mundharmonika|mundharmonikas|harmonicas|armonica|armoniche|armonicas|armónica|armonica a bocca|harmónica|harmónica de boca|gaita de boca|gaita de beiços|mouth organ|blues harp|french harp|moothie|musique à bouche|ruine babines|губная гармошка|губная гармоника|口琴|kouqin|하모니카|hamonika|ハーモニカ"],[[6],"mélodica|melódica|melodicas|diamonica|escaleta|melodion|pianica|口风琴|口風琴|멜로디언|melodieon|鍵盤ハーモニカ|鍵盤 ハーモニカ|ピアニカ|メロディオン|アコーディナ"],[[7],"traporgel|reed organ|pump organ|parlor organ|parlour organ|armonium|armonio|harmónio|harmônio|orgue expressif|фисгармония|簧风琴|簧風琴|脚踏风琴|풍금|punggeum|リードオルガン|足踏みオルガン|足踏オルガン|ハルモニウム"],[[10],"orgel|pijporgel|pijporgels|kerkorgel|pfeifenorgel|kirchenorgel|orgue|orgues|orgue à tuyaux|organo a canne|órgano|órgano de tubos|órgão|órgão de tubos|орган|管风琴|管風琴|파이프 오르간|파이프오르간|パイプオルガン|パイプ オルガン"],[[11],"sho|sheng|mondorgel|mundorgel|orgue à bouche|organo a bocca|órgano de boca|órgão de boca|笙|생황|saenghwang|khene|khen"],[[12],"vielle à roue|vielle|vielles à roue|drehleier|drehleiern|draailieren|ghironda|zanfona|zanfoña|viela de roda|sanfona de roda|sanfona portuguesa|колесная лира|колёсная лира|手摇琴|手摇弦琴|手搖弦琴|허디거디|ハーディガーディ|ハーディ ガーディ"],[[13],"harmoneon|harmonéons|concertaccordeon|accordéon de concert"],[[0],"trekkspel|trekkspell|pianodragspel|pianotrekkspill|pianotrekkspel|pianoharmonika|klaverharmonika|pianoaccordion|handklaver|dragharmonika|trækharmonika"],[[0,2],"knappdragspel|knappetrekkspill|knappetrekkspel|knapharmonika|kromatiskt dragspel"],[[3],"durspill|diatonisk harmonika|diatoniskt dragspel|torader|enrader",[23]],[[9],"konsertina|koncertina"],[[5],"munspel|munnspill|munnspel"],[[6],"melodika"],[[7],"tramporgel|trøorgel|husorgel|pumpeorgel|stueorgel"],[[10],"piporgel|kyrkorgel|pipeorgel|kirkeorgel|kyrkjeorgel|pibeorgel"],[[11],"munorgel|munnorgel"],[[12],"vevlira|dreielire|drejelire"]])for(const x of n.split('|'))NAMES.set(plain(x),{i,s})
+// Splits the query into words, taking the longest known instrument name as one term
+const cut=x=>{if(NAMES.has(x)||!/[\u3040-\u30ff\u3400-\u9fff\uac00-\ud7af]/.test(x))return [x];const o=[];let r='';for(let a=0;a<x.length;){let n=Math.min(12,x.length-a);while(n>1&&!NAMES.has(x.slice(a,a+n)))n--;if(n>1){if(r)o.push(r);r='';o.push(x.slice(a,a+n));a+=n}else r+=x[a++]}if(r)o.push(r);return o}
+const terms=q=>{const w=plain(q).split(' ').filter(Boolean).flatMap(cut),o=[];for(let a=0;a<w.length;){let n=Math.min(5,w.length-a);while(n>1&&!NAMES.has(w.slice(a,a+n).join(' ')))n--;const p=w.slice(a,a+n);o.push({w:p,m:NAMES.get(p.join(' '))});a+=n}return o}
+// Words from every language that stand for a style, dance, form or composer
+const more=X=>{for(const [w,s,y,c] of X){const o=NAMES.get(w)||{i:[]};NAMES.set(w,{...o,g:{s,y,c}})}}
+const fits=(t,x)=>(x.m?.i.length&&/[a-zа-я]/.test(x.w)?` ${t.k} `.includes(` ${x.w.join(' ')} `):x.w.every(y=>t.k.includes(y)))||!!x.m&&x.m.i.includes(t.i)&&(!x.m.s||x.m.s.some(y=>t.s.includes(y)))||!!x.m?.g&&(x.m.g.s.some(y=>t.s.includes(y))||x.m.g.y.some(y=>t.y.includes(y))||x.m.g.c.some(y=>t.m.includes(y)))
+const PK=new Map(),pk=n=>{let k=PK.get(n);if(k==null)PK.set(n,k=plain(n)||n);return k}
+const by=r=>{const k=pk(who.n);return all.filter(t=>!gone.has(t.id)&&t[r].some(n=>pk(n)==k))},ROLE={f:'Performer',m:'Composer',g:'Arranger'}
+const ppl=(r,v)=>v.map(n=>`<button class="fm" data-p="${r}" data-n="${esc(n)}">${esc(n)}</button>`).join(', ')
+function calc(){
+  const flat=plain($('q').value),w=terms($('q').value),known=w.some(x=>x.m?.i.length&&/[a-zа-я]/.test(x.w)),z=flat.replaceAll(' ',''),i=$('ins').value,y=$('typ').value,d=$('dan').value,co=$('com').value,ar=$('arr').value,G=[...sel]
+  base=all.filter(t=>!gone.has(t.id)&&(d===''||t.y.includes(+d))&&(!co||(co=='any'?t.m.some(x=>KC.has(x)):t.m.includes(co)))&&(!ar||t.b&&(ar=='all'||t.g.length))&&(i===''||(i=='sure'?t.i!=8:t.i==i))&&(y===''||t.c==y)&&(w.every(x=>fits(t,x))||z.length>2&&!known&&t.z.includes(z)))
+  const D=[0,1,2,3].map(k=>G.filter(x=>dim(x)==k)),ok=(t,k)=>!D[k].length||(every&&k!=1?D[k].every(x=>t.s.includes(x)):D[k].some(x=>t.s.includes(x)))
+  cnt=STY.map(()=>0);view=[]
+  for(const t of base){const f=[0,1,2,3].filter(k=>!ok(t,k));if(!f.length)view.push(t);if(f.length<2)for(const x of t.s)if(!f.length||dim(x)==f[0])cnt[x]++}
+  if(ver>=0)view=(BY.get(ver)||[]).filter(t=>!gone.has(t.id))
+  if(who)view=by(who.r)
+  if(seed){let r=seed;view=view.slice();for(let a=view.length-1;a>0;a--){r=(r*48271)%2147483647;const b=r%(a+1);[view[a],view[b]]=[view[b],view[a]]}}
+}
+const yt=t=>t.c<2,url=t=>yt(t)?'https://www.youtube.com/watch?v='+t.id:'https://open.spotify.com/track/'+t.id
+const sty=()=>{const G=[...sel].filter(x=>!isMap(x)),m=[0,1,2].map(k=>{const v=[...sel].filter(x=>dim(x)==k).sort((a,b)=>a-b),g=GRP.findIndex((_,g)=>ids(g).some(x=>dim(x)==k)),full=ids(g).filter(x=>dim(x)==k).length;return (k==1||k==0&&!every)&&v.length==full&&v.length?T(GRP[g][0]):v.map(x=>T(STY[x])).join(every&&k!=1?' + ':T(' or '))}).filter(Boolean).join(', ')
+  const w=GRP.findIndex((_,g)=>ids(g).length==G.length&&ids(g).every(x=>sel.has(x)))
+  const s=!G.length?'':w>=0&&!isMap(ids(w)[0])?T(GRP[w][0]):G.length>3?T('{n} styles',{n:G.length}):G.map(x=>T(STY[x])).join(every?' + ':T(' or '));return [m,s].filter(Boolean).join(', ')}
+const others=t=>t.w<0?0:BY.get(t.w).filter(x=>x.v!=t.v&&!gone.has(x.id)).length
+const label=()=>who?`${who.n} (${T(ROLE[who.r])})`:ver>=0?T('Versions of “{x}”',{x:WK[ver]}):[sty(),$('dan').value!==''&&T(TYP[$('dan').value]),$('com').value&&($('com').value=='any'?T('Well-known composers'):$('com').value),$('arr').value&&($('arr').value=='all'?T('arrangements'):T('named arrangers')),$('ins').value!==''&&T(INS[$('ins').value]||'Confirmed instruments'),$('q').value.trim()+[...new Set(terms($('q').value).flatMap(x=>x.m?x.m.i:[]))].map((x,n)=>(n?T(' or '):' = ')+T(INS[x]).replace(/ ?[(（].*/,'')).join('')].filter(Boolean).join(', ')
+function draw(){
+  calc();page=Math.max(0,Math.min(page,Math.ceil(view.length/50)-1))
+  const a=page*50,cut=view.slice(a,a+50)
+  $('where').textContent=view.length?T('{x}: {a}–{b} of {n}',{a:nf(a+1),b:nf(a+cut.length),n:nf(view.length),x:label()||T('All tracks')}):T('No tracks match')
+  $('list').innerHTML=cut.map(t=>`<li><div><a target="_blank" rel="noopener" href="${url(t)}">${esc(t.t)}</a>${yt(t)?'':`<i>${T('Spotify only')}</i>`}<dl><dt>${T('Performer')}</dt><dd>${ppl('f',t.f.filter(Boolean))||'-'}</dd><dt>${T('Composer')}</dt><dd>${ppl('m',t.m)||'-'}${t.l?` <em>${T('(likely)')}</em>`:''}</dd>${t.b||t.g.length?`<dt>${T('Arranger')}</dt><dd>${ppl('g',t.g)||'-'}</dd>`:''}${t.y.length?`<dt>${T('Dance or form')}</dt><dd>${t.x?`${fbt(t.x[0])} <small>${T('(originally {x})',{x:fbt(t.x[1])})}</small>`:fbt(t.y)}</dd>`:''}</dl><small>${T(INS[t.i])}${t.a&&t.f[0]!=t.a&&t.c==0?', '+T('channel: {x}',{x:esc(t.a)}):''}</small><small class="t">${esc([...t.s.map(x=>T(STY[x]))].join(', '))}</small>${(ver<0||who)&&others(t)?`<button data-w="${t.w}">${T(others(t)>1?'{n} other versions':'{n} other version',{n:nf(others(t))})}</button>`:''}</div><button data-x="${t.id}" aria-label="${T('Hide {x}',{x:esc(t.t)})}">×</button></li>`).join('')
+  $('all').hidden=ver<0&&!who;$('vnote').hidden=ver<0||!!who;$('roles').hidden=true;if(who){const o=['f','m','g'].filter(r=>r!=who.r).map(r=>[r,by(r).length]).filter(x=>x[1]);$('roles').hidden=!o.length;$('roles').innerHTML=o.map(([r,c])=>`<button data-p="${r}" data-n="${esc(who.n)}">${T(ROLE[r])}: ${T('({n} tracks)',{n:nf(c)}).replace(/[()（）]/g,'')}</button>`).join('')}
+  const q=ver<0&&!who?$('q').value.trim():'';$('miss').hidden=!q||!!view.length
+  if(q&&!view.length){const o=['ins','dan','typ','com','arr'].map(i=>$(i).value),S=sel;['ins','dan','typ','com','arr'].forEach(i=>$(i).value='');sel=new Set();const v=view,b=base,c=cnt;calc();const n=view.length;view=v;base=b;cnt=c;sel=S;['ins','dan','typ','com','arr'].forEach((i,k)=>$(i).value=o[k])
+    $('miss').innerHTML=n?`<p>${T(n>1?'Your filters hide {n} matches for this search.':'Your filters hide {n} match for this search.',{n:nf(n)})}</p><button class="go" id="open">${T('Search everything')}</button>`:`<p>${T('Nothing on the page matches this search.')}</p>`}
+  $('prev').disabled=!page;$('next').disabled=a+50>=view.length
+  const pl=cut.filter(yt);$('play').hidden=!pl.length
+  $('play').innerHTML=T(pl.length<cut.length?'Play {n}<s>on YouTube</s>':'Play these {n}<s>on YouTube</s>',{n:pl.length}).replace('<s>','<span class="oy">&nbsp;').replace('</s>','</span>')
+  $('play').href='https://www.youtube.com/watch_videos?video_ids='+pl.map(t=>t.id).join(',')+'&title='+encodeURIComponent(`Squeezebox Jukebox: ${label()||T('mixed')} ${a+1}-${a+cut.length}`)
+  $('mix').textContent=T(seed?'Stop shuffle':'Shuffle')
+  document.querySelectorAll('#folds button').forEach(b=>b.setAttribute('aria-pressed',ids(+b.dataset.s).some(x=>sel.has(x))))
+  const show=GRP.map((_,g)=>g).filter(g=>wide||ids(g).some(x=>sel.has(x)))
+  $('subs').innerHTML=show.map(g=>`<div><b>${esc(T(GRP[g][0]))}</b>${ids(g).map(i=>`<button data-v="${i}" aria-pressed="${sel.has(i)}"${cnt[i]?'':' class="z"'}>${esc(T(STY[i]))} <span>${nf(cnt[i])}</span></button>`).join('')}</div>`).join('')
+  $('wide').textContent=T(wide?'Hide the overview':'Show all periods and styles');$('wide').setAttribute('aria-expanded',wide)
+  $('every').hidden=!wide&&!sel.size;$('every').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',(b.dataset.e=='1')==every))
+  $('nofil').disabled=!['ins','typ','dan','com','arr'].some(i=>$(i).value);document.querySelectorAll('[data-c]').forEach(b=>b.hidden=!$(b.dataset.c).value);$('nosty').disabled=!sel.size;$('none').disabled=!sel.size&&ver<0&&!who&&!['q','ins','typ','dan','com','arr'].some(i=>$(i)?.value)
+  $('tot').textContent=nf(all.length);$('cur').textContent=T('({n} tracks)',{n:nf(view.length)})
+  $('msg').innerHTML=gone.size?`<span>${T('{n} hidden.',{n:nf(gone.size)})}</span>${last?`<button id="undo">${T('Undo last')}</button>`:''}<button id="back">${T('Restore all')}</button>`:''
+}
+const reset=()=>{ver=-1;who=null;page=0;draw()}
+$('q').oninput=$('ins').onchange=$('typ').onchange=$('dan').onchange=$('com').onchange=$('arr').onchange=reset
+$('folds').onclick=e=>{const b=e.target.closest('button');if(b){const g=ids(+b.dataset.s),on=g.some(x=>sel.has(x));g.forEach(x=>on?sel.delete(x):dim(x)!=2&&sel.add(x));reset()}}
+$('subs').onclick=e=>{const b=e.target.closest('button');if(b){const v=+b.dataset.v;sel.has(v)?sel.delete(v):sel.add(v);reset();$('subs').querySelector(`[data-v="${v}"]`)?.focus()}}
+$('wide').onclick=()=>{wide=!wide;draw()}
+$('every').onclick=e=>{const v=e.target.dataset?.e;if(v){every=v=='1';reset()}}
+const past=[],FL=['ins','typ','dan','com','arr'],keep=(q=$('q').value)=>{const o={q,f:FL.map(i=>$(i).value),s:[...sel],every,ver,who,from,page,n:label()};if(o.q||o.s.length||o.ver>=0||o.who||o.f.some(x=>x)){past.push(o);if(past.length>20)past.shift()}showPast()}
+const showPast=()=>{const o=past.at(-1);$('prevs').hidden=!o;$('prevs').title=o?.n||''}
+document.addEventListener('click',e=>{if(e.target.closest?.('#none,#nosty,#nofil,#open,[data-c]'))keep()},true)
+{let was='';$('q').addEventListener('input',()=>{const v=$('q').value;if(!v&&was.length>1)keep(was);was=v})}
+$('prevs').onclick=()=>{const o=past.pop();if(!o)return;$('q').value=o.q;FL.forEach((i,k)=>$(i).value=o.f[k]);sel=new Set(o.s);({every,ver,who,from,page}=o);draw();showPast();$('where').focus({preventScroll:true})}
+$('nofil').onclick=()=>{['ins','typ','dan','com','arr'].forEach(i=>$(i).value='');reset();$('dan').focus({preventScroll:true})}
+document.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{const c=$(b.dataset.c);c.value='';reset();c.focus({preventScroll:true})})
+$('nosty').onclick=()=>{sel.clear();every=false;reset();$('q').focus({preventScroll:true})}
+$('none').onclick=()=>{['q','ins','typ','dan','com','arr'].forEach(i=>$(i)&&($(i).value=''));sel.clear();every=false;reset();const t=document.querySelector('.tools');if(t.getBoundingClientRect().top<0)t.scrollIntoView();$('where').focus({preventScroll:true})}
+const turn=n=>{page+=n;draw();document.querySelector('.tools').scrollIntoView()}
+$('prev').onclick=()=>turn(-1);$('next').onclick=()=>turn(1)
+$('mix').onclick=()=>{seed=seed?0:1+Math.floor(Math.random()*2e9);page=0;draw()}
+$('all').onclick=()=>{const w=ver,p=who;ver=-1;who=null;page=from;draw();const b=p?p.id&&$('list').querySelector(`[data-x="${p.id}"]`)?.closest('li').querySelector(`[data-p="${p.r0}"]`):$('list').querySelector(`[data-w="${w}"]`);b?b.focus():$('q').focus();(b?b.closest('li'):document.querySelector('.tools')).scrollIntoView({block:'center'})}
+$('list').onclick=e=>{const w=e.target.dataset?.w,x=e.target.dataset?.x;if(w!=null){if(!who&&ver<0)from=page;who=null;ver=+w;page=0;draw();document.querySelector('.tools').scrollIntoView();$('all').focus({preventScroll:true})}if(x){gone.add(last=x);save();draw()}}
+const open=(d,li)=>{const f=who||ver>=0;who={r:d.p,n:d.n,id:f?who?.id:li?.querySelector('[data-x]').dataset.x,r0:f?who?.r0:d.p};if(!f)from=page;ver=-1;page=0;draw();document.querySelector('.tools').scrollIntoView();$('all').focus({preventScroll:true})}
+$('list').addEventListener('click',e=>{const b=e.target.closest('[data-p]');if(b)open(b.dataset,b.closest('li'))})
+$('roles').onclick=e=>{const b=e.target.closest('[data-p]');if(b)open(b.dataset)}
+$('miss').onclick=e=>{if(e.target.id=='open'){['ins','dan','typ','com','arr'].forEach(i=>$(i).value='');sel.clear();every=false;reset()}}
+$('msg').onclick=e=>{if(e.target.id=='undo')gone.delete(last);else if(e.target.id=='back')gone.clear();else return;last=null;save();draw()}
+const pick=()=>view.filter(yt).slice(0,+document.querySelector('[name=n]:checked').value)
+const order=()=>{const o=$('ord').value;for(const t of all)t.q=o=='t'?t.k:o=='f'?(t.f[0]?plain(t.f[0]):'\uffff')+' '+t.k:o=='m'?(t.m[0]?plain(t.m[0]).split(' ').at(-1)+' '+plain(t.m[0]):'\uffff')+' '+t.k:'';all.sort(o?(a,b)=>a.q<b.q?-1:a.q>b.q?1:0:(a,b)=>a.r-b.r)}
+$('ord').onchange=()=>{order();seed=0;page=0;draw()}
+function code(ids,name){return `// Fills one YouTube playlist in your account, then removes its own timer.
+const TITLE = ${JSON.stringify(name)};
+const IDS = '${ids.join(',')}'.split(',');
+
+function buildPlaylist() {
+  const store = PropertiesService.getScriptProperties();
+  const start = Date.now();
+  let list = store.getProperty('list');
+  let at = Number(store.getProperty('at') || 0);
+  try {
+    if (!list) {
+      list = YouTube.Playlists.insert({snippet: {title: TITLE}, status: {privacyStatus: 'unlisted'}}, 'snippet,status').id;
+      store.setProperty('list', list);
+    }
+    while (at < IDS.length && Date.now() - start < 270000) {
+      try {
+        YouTube.PlaylistItems.insert({snippet: {playlistId: list, resourceId: {kind: 'youtube#video', videoId: IDS[at]}}}, 'snippet');
+      } catch (e) {
+        if (!/not ?found|forbidden video|cannot be added|invalid video/i.test(String(e))) throw e; // skip only missing videos
+      }
+      at++;
+      store.setProperty('at', String(at));
+    }
+  } catch (e) {
+    console.log('Paused, will retry by itself: ' + e);
+  }
+  const timers = ScriptApp.getProjectTriggers();
+  if (at >= IDS.length) timers.forEach(t => ScriptApp.deleteTrigger(t));
+  else if (!timers.length) ScriptApp.newTrigger('buildPlaylist').timeBased().everyHours(6).create();
+  console.log(at + ' of ' + IDS.length + ' done. ' + (list ? 'https://www.youtube.com/playlist?list=' + list : ''));
+}
+`}
+async function copy(text,done){
+  $('out').hidden=true
+  try{await navigator.clipboard.writeText(text);$('copied').textContent=done}
+  catch{$('out').hidden=false;$('out').value=text;$('out').select();$('copied').textContent=T('Copying was blocked. The text is selected below, so copy it from there.')}
+}
+$('script').onclick=()=>{const p=pick();p.length?copy(code(p.map(t=>t.id),T('The Squeezebox Jukebox')+(label()?': '+label():'')),T('Script with {n} tracks copied.',{n:nf(p.length)})):$('copied').textContent=T('There are no YouTube tracks in this selection.')}
+$('links').onclick=()=>{const p=view.slice(0,+document.querySelector('[name=n]:checked').value);copy(p.map(url).join('\n'),T('{n} links copied.',{n:nf(p.length)}))}
+const go=d=>{for(const i of ['ins','typ','dan','com','arr'])$(i).value=d[i]||'';$('q').value=d.q||'';sel=new Set((d.sel||[]).map(n=>STY.indexOf(n)));every=!!d.every;seed=d.seed?1+Math.floor(Math.random()*2e9):0;ver=-1;who=null;page=0;draw();document.querySelector('.tools').scrollIntoView();$('where').focus({preventScroll:true})}
+const versions=n=>{go({});ver=WK.indexOf(n);from=0;draw()}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-go],[data-ver]');if(b)b.dataset.go?go(JSON.parse(b.dataset.go)):versions(b.dataset.ver);const a=e.target.closest('.jump2 a');if(a){e.preventDefault();$(a.hash.slice(1)).scrollIntoView()}})
+$('wow').onclick=()=>{const c={};for(const t of all)for(const x of t.s)c[x]=(c[x]||0)+1;const p=Object.keys(c).filter(x=>dim(+x)==3&&c[x]>=60&&!sel.has(+x));go({sel:[STY[p[Math.floor(Math.random()*p.length)]]],seed:1})}
+const link=(o,n,c)=>`<li><button data-go="${esc(JSON.stringify(o))}">${esc(n)}</button><span>${nf(c)}</span></li>`
+function shelves(){
+  const I={},S={},A={};for(const t of all){I[t.i]=(I[t.i]||0)+1;for(const x of t.s)S[x]=(S[x]||0)+1;if(t.b)for(const x of t.m)if(KC.has(x))A[x]=(A[x]||0)+1}
+  $('sIns').innerHTML=Object.keys(I).filter(i=>i!=8).sort((a,b)=>I[b]-I[a]).map(i=>link({ins:i},T(INS[i]),I[i])).join('')
+  $('sEns').innerHTML=STY.map((n,i)=>i).filter(i=>i>=SZ0&&i<68&&S[i]).map(i=>link({sel:[STY[i]]},T(STY[i]),S[i])).join('')
+  $('sRec').innerHTML=STY.map((n,i)=>i).filter(i=>dim(i)==0&&S[i]).sort((a,b)=>S[b]-S[a]).map(i=>link({sel:[STY[i]]},T(STY[i]),S[i])).join('')
+  $('sArr').innerHTML=Object.keys(A).sort((a,b)=>A[b]-A[a]).slice(0,13).map(n=>link({com:n,arr:'all'},n,A[n])).join('')+link({arr:'named'},T('With a named arranger'),all.filter(t=>t.b&&t.g.length).length)
+  $('sVer').innerHTML=[...BY].sort((a,b)=>b[1].length-a[1].length).slice(0,14).map(([w,v])=>`<li><button data-ver="${esc(WK[w])}">${esc(WK[w])}</button><span>${nf(v.length)}</span></li>`).join('')
+  const v=WK.indexOf('Libertango');$('try').innerHTML=T('Try')+' '+[['Bach on bandoneon',{com:'Johann Sebastian Bach',ins:'1'}],['accordion quartets',{sel:['Quartet','Accordions only']}],['forró on sanfona',{ins:'4',sel:['Forró & nordestino']}],['sheng and khaen',{ins:'11'}]].map(([n,o])=>`<button data-go="${esc(JSON.stringify(o))}">${T(n)}</button>`).join('')+(v<0?'':`<button data-ver="Libertango">${T('{n} Libertangos',{n:nf(BY.get(v).length)})}</button>`)
+}
+RL.push(()=>{if(all.length){shelves();draw();showPast()}})
+$('lang').innerHTML=LANGS.map(([c,n])=>`<option value="${c}">${n}</option>`).join('')
+let LQ=0
+const setLang=async c=>{const n=++LQ;let d={};if(c!='en')try{const r=await fetch(`lang/${c}.json`);if(!r.ok)throw 0;d=await r.json()}catch{c='en'}
+  if(n!=LQ)return;TR=d;LG=c;$('lang').value=c;paint()}
+$('lang').onchange=()=>{const c=$('lang').value;try{localStorage.setItem('lang',c)}catch{}history.replaceState(null,'','?lang='+c);setLang(c)}
+const first=()=>{let c=new URLSearchParams(location.search).get('lang')||'';if(LANGS.some(x=>x[0]==c))return c;try{c=localStorage.getItem('lang')||''}catch{}if(LANGS.some(x=>x[0]==c))return c
+  for(const l of navigator.languages||[navigator.language||'en']){const x=l.toLowerCase(),k=/^zh-(tw|hk|mo|hant)/.test(x)?'tw':x=='pt-br'?'br':x.slice(0,2);if(LANGS.some(y=>y[0]==k))return k}return 'en'}
+const start=async(d={})=>{
+  const LP=setLang(d.lang||first())
+  fetch('lang/search.json').then(r=>r.json()).then(x=>{more(x);if(all.length&&$('q').value)draw()}).catch(()=>{})
+  try{
+    const [r,u]=await Promise.all([fetch('tracks.json'),fetch('people.json')]);if(!r.ok||!u.ok)throw 0
+    const H=await u.json();WK=H.w;KC=new Set(H.c.map(x=>H.n[x]))
+    if($('com').length<3)$('com').insertAdjacentHTML('beforeend',[...KC].map(n=>`<option>${esc(n)}</option>`).join(''))
+    all=(await r.json()).map(([id,t,a,i,s,c,y],n)=>{const [f0,m0,l,w,g0,b]=H.r[n],f=f0?f0.map(x=>H.n[x]):[a],m=m0.map(x=>H.n[x]),g=g0.map(x=>H.n[x]);return {x:H.v?.[n],g,b,id,t,a,i,s,c,y,f,m,l,w,v:norm(f[0]||a),r:n+1,k:plain([t,a,...f,...m,...g,INS[i],...s.map(x=>STY[x]),...y.map(x=>TYP[x])].join(' ')),z:plain(a+' '+t).replaceAll(' ','')}})
+    for(const t of all)if(t.w>=0)BY.has(t.w)?BY.get(t.w).push(t):BY.set(t.w,[t])
+    if(d.q)$('q').value=d.q;if(d.ins)$('ins').value=d.ins;if(d.ord){$('ord').value=d.ord;order()};if(d.typ)$('typ').value=d.typ;if(d.dan)$('dan').value=d.dan;if(d.com)$('com').value=d.com;if(d.arr)$('arr').value=d.arr
+    sel=new Set(d.sel||[]);wide=!!d.wide;every=!!d.every;page=d.page||0;seed=d.seed||0;ver=d.ver??-1;from=d.from||0;if(!BY.has(ver))ver=-1;who=d.who||null;if(d.n&&$(d.n))$(d.n).checked=true
+    await LP;shelves();draw()
+  }catch{$('where').textContent=T('The track list did not load. Reload the page to try again.')}
+}
+start({})
+{const D=[["Accordion","Bellows with buttons or keys for the right hand and fixed chords on the left. From musette and schlager to forró and folk.",["accordeon","accordion","accordéon","Akkordeon","dragspel","trekkspill","trekkspel","harmonika;akkordeon","fisarmonica","acordeón","acordeão","acordeon;sanfona;gaita","手风琴=shǒufēngqín","아코디언=akodieon;손풍금=sonpunggeum, older","アコーディオン=akōdion;手風琴=tefūkin, older","аккордеон=akkordeon;гармоника=garmonika"]],["Piano accordion","Accordion with piano keys on the right. The usual model in Italy, Scotland, Germany and northeastern Brazil.",["pianoaccordeon","piano accordion","accordéon-piano","Pianoakkordeon","pianodragspel","pianotrekkspill","pianotrekkspel","pianoharmonika;klaverharmonika","fisarmonica a pianoforte","acordeón piano","acordeão de teclas","acordeon de teclas","键盘式手风琴=jiànpánshì shǒufēngqín","피아노 아코디언=piano akodieon","ピアノアコーディオン=piano akōdion","фортепианный аккордеон=fortepiannyy akkordeon"]],["Chromatic button accordion","Each button gives the same note on push and pull. Mainly musette, Scandinavian and classical music.",["knopaccordeon","chromatic button accordion","accordéon chromatique","Knopfakkordeon","knappdragspel","knappetrekkspill","knappetrekkspel","knapharmonika","fisarmonica a bottoni","acordeón cromático de botones","acordeão de botões","acordeon de botões","键钮式手风琴=jiànniǔshì shǒufēngqín","버튼 아코디언=beoteun akodieon","ボタンアコーディオン=botan akōdion","кнопочный аккордеон=knopochnyy akkordeon"]],["Bayan","Russian and Ukrainian button accordion with a full, dark sound. Folk music and the concert hall.",["bajan","bayan","bayan","Bajan","bajan","bajan","bajan","bajan","bayan","bayán","bayan","bayan","巴扬=bāyáng","바얀=bayan","バヤン=bayan","баян=bayan"]],["Diatonic accordion","Push and pull give different notes on the same button. The classic instrument for country dances.",["trekzak;diatonische accordeon","melodeon;button accordion","accordéon diatonique;diato","diatonisches Akkordeon;Handharmonika","durspel","durspill;torader","durspel;torader","diatonisk harmonika","organetto","acordeón diatónico","concertina portuguesa","gaita-ponto;sanfona de oito baixos","全音阶手风琴=quányīnjiē shǒufēngqín","다이아토닉 아코디언=daiatonik akodieon","ダイアトニックアコーディオン=daiatonikku akōdion","гармонь=garmon;гармошка=garmoshka"]],["Bandoneon","Square, with buttons on both sides and no fixed chords. Born in Germany, made famous by tango.",["bandoneon","bandoneon","bandonéon","Bandoneon;Bandonion","bandoneon","bandoneon","bandoneon","bandoneon","bandoneon","bandoneón;fueye","bandoneon","bandoneon","班多钮=bānduōniǔ","반도네온=bandoneon","バンドネオン=bandoneon","бандонеон=bandoneon"]],["Harmonéon","French concert accordion by Pierre Monichon, from 1948. Built for classical music.",["harmonéon","harmoneon","harmonéon;accordéon de concert","Harmoneon","harmonéon","harmonéon","harmonéon","harmonéon","harmoneon","harmoneon","harmoneon","harmoneon","","","","гармонеон=garmoneon"]],["Concertina","Small and usually hexagonal, with single notes on both sides. Irish dance music, English folk and sea shanties.",["concertina","concertina","concertina","Konzertina","concertina","konsertina","konsertina","concertina","concertina","concertina","concertina inglesa","concertina","六角手风琴=liùjiǎo shǒufēngqín","콘서티나=konseotina","コンサーティーナ=konsātīna","концертина=kontsertina"]],["Harmonica","The same kind of reeds, blown by mouth. Blues, jazz, country and a lot of pop from Hong Kong and Taiwan.",["mondharmonica","harmonica;mouth organ","harmonica","Mundharmonika","munspel","munnspill","munnspel","mundharmonika","armonica a bocca","armónica","harmónica","gaita de boca;harmônica","口琴=kǒuqín","하모니카=hamonika","ハーモニカ=hāmonika","губная гармоника=gubnaya garmonika;губная гармошка"]],["Melodica","Wind instrument with piano keys. A school instrument in Japan and Korea, a reggae sound in Jamaica.",["melodica","melodica","mélodica","Melodica","melodika","melodika","melodika","melodika","melodica;diamonica","melódica","melódica","escaleta","口风琴=kǒufēngqín","멜로디언=mellodieon","鍵盤ハーモニカ=kenban hāmonika;ピアニカ=pianika, brand name","мелодика=melodika"]],["Harmonium","Cabinet with a keyboard and foot or hand bellows. Parlour and church in Europe, singing accompaniment in India.",["harmonium;traporgel","harmonium;reed organ;pump organ","harmonium","Harmonium","harmonium;tramporgel","harmonium;trøorgel;husorgel","harmonium;trøorgel","harmonium;stueorgel","armonium;armonio","armonio","harmónio","harmônio","簧风琴=huángfēngqín","풍금=punggeum","リードオルガン=rīdo orugan;足踏みオルガン=ashibumi orugan","фисгармония=fisgarmoniya"]],["Pipe organ","Air through pipes instead of past reeds alone. Mostly church music.",["pijporgel","pipe organ","orgue","Orgel;Pfeifenorgel","piporgel;kyrkorgel","pipeorgel;kirkeorgel","pipeorgel;kyrkjeorgel","pibeorgel;kirkeorgel","organo a canne","órgano de tubos","órgão de tubos","órgão de tubos","管风琴=guǎnfēngqín","파이프 오르간=paipeu oreugan","パイプオルガン=paipu orugan","орган=organ"]],["Mouth organ","A bundle of bamboo pipes with free reeds. The Asian ancestor of the whole family.",["mondorgel","sheng;sho","orgue à bouche","Mundorgel","munorgel","munnorgel","munnorgel","mundorgel","organo a bocca","órgano de boca","órgão de boca","órgão de boca","笙=shēng","생황=saenghwang","笙=shō","губной орган=gubnoy organ"]],["Hurdy-gurdy","A string instrument, so not a wind instrument at all: a wheel rubs the strings. Included because its drone fits this family so well.",["draailier","hurdy-gurdy","vielle à roue","Drehleier","vevlira","dreielire","dreielire","drejelire","ghironda","zanfona","sanfona portuguesa","viela de roda","手摇弦琴=shǒuyáo xiánqín","허디거디=heodigeodi","ハーディ・ガーディ=hādi gādi","колёсная лира=kolyosnaya lira"]]],R=[["Bavaria and Austria","Ziach;Zugin;Quetschn;Faltenradio","Steirische harmonika, a diatonic accordion"],["Germany, colloquial","Schifferklavier;Quetschkommode","accordion"],["Switzerland","Schwyzerörgeli;Handorgel","small diatonic model; accordion"],["France","piano à bretelles","accordion, literally “piano with braces”"],["Quebec","musique à bouche;ruine-babines","harmonica"],["Scotland","moothie","harmonica"],["United States","blues harp;French harp","harmonica"],["English-speaking countries","squeezebox","nickname for accordion, melodeon and concertina"],["Abruzzo","du' botte","organetto with two basses"],["Basque Country","trikitixa","diatonic accordion"],["Northeastern Argentina","verdulera","diatonic, two rows and eight basses"],["Argentina and Uruguay","acordeona;cordeona","accordion, folk form"],["Buenos Aires","fueye","bandoneon, in tango slang: “bellows”"],["Rio Grande do Sul","gaita;gaita-ponto;botoneira","accordion; diatonic accordion"],["Northeastern Brazil","pé de bode;fole de oito baixos","diatonic, eight basses"],["Russia","гармонь;гармошка","diatonic accordion (garmon, garmoshka)"],["Sweden","handklaver;dragharmonika","older names and nicknames for dragspel"],["Norway","torader;enrader","diatonic with two rows; with one row"],["Denmark","trækharmonika","accordion, literally “pull harmonica”"],["Finland","haitari;hanuri","accordion"]],L=["Dutch", "English", "French", "German", "Swedish", "Norwegian (Bokmål)", "Norwegian (Nynorsk)", "Danish", "Italian", "Spanish", "Portuguese", "Brazilian Portuguese", "Chinese", "Korean", "Japanese", "Russian"],C=["nl", "en", "fr", "de", "sv", "nb", "nn", "da", "it", "es", "pt-PT", "pt-BR", "zh", "ko", "ja", "ru"],F=[["gaita",[["Southern Brazil","accordion"],["Rest of Brazil","harmonica"],["Northern Spain, Portugal","bagpipes"],["Colombia","flute"]]],["sanfona",[["Brazil","accordion"],["Portugal","hurdy-gurdy"]]],["concertina",[["English, Dutch","hexagonal concertina"],["Portugal","diatonic accordion"],["Northeastern Brazil","sometimes the eight-bass accordion"]]],["harmonika / harmonica",[["Austria, Balkans, Denmark","accordion"],["English, French","harmonica"]]],["melodeon / melodion",[["England","diatonic accordion"],["Ireland","one-row accordion"],["America, 19th century","harmonium"],["Japan, Korea","melodica"]]],["organetto",[["Italian folk music","diatonic accordion"],["Medieval music","small portable pipe organ"]]],["realejo",[["Portugal","barrel organ"],["Northeastern Brazil","harmonica"]]],["笙",[["China: shēng","mouth organ with a wide range, often solo"],["Japan: shō","court music, soft chords"]]]]
+const nb=(s,c)=>s.split(';').map(x=>{const [n,p]=x.split('=');return `<button data-n="${esc(n)}"${c?` lang="${c}"`:''}>${esc(n)}</button>${p?`<small>${esc(p.replace(', older',', '+T('older')))}</small>`:''}`}).join('')
+const HM={en:1,nl:0,fr:2,de:3,it:8,es:9,pt:10,br:11,zh:12,tw:12,ko:13,ja:14,ru:15}
+const LNM=(c,n)=>{if(LG=='en')return n;try{const s=new Intl.DisplayNames([loc()],{type:'language'}).of(c);return s[0].toLocaleUpperCase(loc())+s.slice(1)}catch{return n}}
+RL.push(()=>{const h=HM[LG],o=[h,...L.map((_,k)=>k)].filter((k,n)=>!n||k!=h)
+document.querySelector('.jump').innerHTML=D.map((d,i)=>`<a href="#i${i}">${T(d[0])}</a>`).join('')+`<a href="#streek">${T('Regional names')}</a><a href="#zelfde">${T('Same word, other instrument')}</a>`
+$('nlist').innerHTML=D.map((d,i)=>`<section class="ins" id="i${i}"><h3>${T(d[0])}</h3><p>${T(d[1])}</p><dl>${o.map(k=>d[2][k]?`<div><dt>${LNM(C[k],L[k])}</dt><dd>${nb(d[2][k],C[k])}</dd></div>`:'').join('')}</dl></section>`).join('')
+$('nreg').innerHTML=R.map(([a,b,c])=>`<tr><th scope="row">${T(a)}</th><td>${nb(b)}</td><td>${T(c)}</td></tr>`).join('')
+$('nsame').innerHTML=F.map(([w,v])=>`<section><h3>${w}</h3><dl>${v.map(([a,b])=>`<div><dt>${T(a)}</dt><dd>${T(b)}</dd></div>`).join('')}</dl></section>`).join('')})
+const show=n=>{$('names').hidden=!n;$('home').hidden=n;scrollTo(0,0)}
+$('tonames').onclick=()=>{show(true);document.querySelector('#names h1').focus({preventScroll:true})}
+$('names2').onclick=$('tonames').onclick
+$('form2').onclick=()=>$('toforms').onclick()
+$('comp2').onclick=()=>$('tocomp').onclick()
+document.querySelectorAll('.back').forEach(b=>b.onclick=()=>{show(false);$('tonames').focus()})
+document.querySelector('.jump').onclick=e=>{const a=e.target.closest('a');if(a){e.preventDefault();$(a.hash.slice(1)).scrollIntoView()}}
+$('names').addEventListener('click',e=>{const b=e.target.closest('[data-n]');if(!b)return;show(false);for(const i of ['ins','typ','dan','com','arr'])$(i).value='';sel.clear();every=false;$('q').value=b.dataset.n;reset();$('where').scrollIntoView({block:'center'})})}
+{const X={"born":"b. ","dec":"Born in the ","des":"s","c":"composers","f":"with recordings","wk":"Works, treatises and collections","wh":["Work or collection","Date","Type","Place","Composer"],"none":"Nothing found.","unk":"abbreviated name or uncertain dates","ty":{"H":"manuscript","D":"print","T":"treatise or theory","A":"anonymous repertoire","V":"collection"},"rec":"recordings","rec1":"recording","err":"The composers did not load. Reload the page to try again.","vs":"to","noy":"without a usable birth year are only in the list."},num=n=>nf(n)
+let C=null,per='',cv='list',only=false;const cnt=new Map()
+const NOW=new Date().getFullYear(),yr=c=>c[2]==-1?T('b. {y}',{y:c[1]}):`${c[1]||'?'}–${c[2]||'?'}`,name=c=>c[4]&&cnt.get(c[4])?`<button class="on" data-cn="${esc(c[4])}">${esc(c[0])}</button>`:esc(c[0]),flag=c=>c[3]=='1'?` <small title="${T(X.unk)}">?</small>`:''
+const tab=(H,R)=>`<div class="wt"><table><thead><tr>${H.map(x=>`<th scope="col">${x}</th>`).join('')}</tr></thead><tbody>${R.map(r=>`<tr>${r.map(x=>`<td>${esc(x||'–')}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`
+function comps(){
+  document.querySelectorAll('[data-cv]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.cv==cv));$('conly').setAttribute('aria-pressed',only);$('conly').hidden=$('cper').hidden=cv=='ref'||cv=='audit'
+  $('cper').innerHTML=[['',T('All'),,C.p.flatMap(p=>p[3])],...C.p.map(p=>[p[0],T(p[1]),p[2],p[3]])].map(p=>`<button data-cp="${p[0]}" aria-pressed="${per==p[0]}">${esc(p[1])} <span>${num(p[3].length)}</span></button>`).join('')
+  const q=plain($('cq').value),hit=x=>!q||plain(x).includes(q);let n=0,m=0,o=''
+  if(extra[cv]){o=extra[cv](hit);$('cwhere').textContent=document.querySelector(`[data-cv="${cv}"]`).textContent;$('cout').innerHTML=o;return}
+  for(const [k,l,s,L] of C.p){if(per&&per!=k)continue
+    const v=L.filter(c=>hit(c[0])&&(!only||c[4]&&cnt.get(c[4]))),w=only?[]:C.w.filter(x=>x[0]==k&&hit(x.slice(1).join(' ')));n+=v.length;m+=v.filter(c=>c[4]&&cnt.get(c[4])).length
+    if(!v.length&&!w.length)continue
+    o+=`<h2>${esc(T(l))}</h2><p class="rng">${s.replace('now',T('now'))}, ${T('{n} composers',{n:num(v.length)})}</p>`
+    const E=c=>c[2]==-1?NOW:+c[2],G=k=='HE'?[...new Set(v.map(c=>Math.floor(c[1]/10)*10))].map(d=>[d,v.filter(c=>Math.floor(c[1]/10)*10==d)]):[[0,v]]
+    for(const [d,V] of G){if(d)o+=`<h3>${T('Born in the {d}s',{d})} <small>${num(V.length)}</small></h3>`
+    if(cv=='bars'){
+      const y=V.filter(c=>+c[1]);if(y.length){const a=Math.floor(Math.min(...y.map(c=>c[1]))/50)*50,b=Math.ceil(Math.max(...y.map(c=>E(c)||c[1]))/50)*50,P=x=>(x-a)/(b-a)*100
+      o+=`<div class="tl" style="--g:${5000/(b-a)}%"><div class="ax" aria-hidden="true"><b></b><div>${Array.from({length:(b-a)/50+1},(_,i)=>`<span style="left:${P(a+i*50)}%">${a+i*50}</span>`).join('')}</div></div>`+y.map(c=>`<div class="tr" title="${esc(c[0])}, ${yr(c)}"><div>${name(c)}</div><div role="img" aria-label="${yr(c)}"><i class="${c[4]&&cnt.get(c[4])?'r':''}${c[2]>0?'':' u'}" style="left:${P(c[1])}%;width:${E(c)?Math.max(0,P(E(c))-P(c[1])):0}%"></i></div></div>`).join('')+'</div>'}
+      if(y.length<V.length)o+=`<p class="rng">${T('{n} without a usable birth year are only in the list.',{n:V.length-y.length})}</p>`
+    }else if(V.length)o+=`<ul class="cl">${V.map(c=>{const r=c[4]&&cnt.get(c[4]);return `<li><span>${name(c)}${flag(c)}${r?` <small>${T(r>1?'{n} recordings':'{n} recording',{n:num(r)})}</small>`:''}</span><span>${yr(c)}</span></li>`}).join('')}</ul>`}
+    if(cv!='bars'){
+      if(w.length)o+=`<h3>${T(X.wk)}</h3>`+tab(TA(X.wh),w.map(x=>[x[1],x[2],T(X.ty[x[3]]||x[3]),T(x[4]),x[5],x[6]].slice(0,X.wh.length)))
+    }}
+  $('cwhere').textContent=T('{n} composers, {m} with recordings',{n:num(n),m:num(m)});$('cout').innerHTML=o||`<p style="padding-top:28px">${T(X.none)}</p>`}
+const extra={}
+RL.push(()=>C&&comps());const cshow=n=>{$('comps').hidden=!n;$('home').hidden=n;scrollTo(0,0)}
+$('tocomp').onclick=async()=>{cshow(true);document.querySelector('#comps h1').focus({preventScroll:true})
+  cnt.clear();for(const t of all)if(!gone.has(t.id))for(const x of t.m)cnt.set(x,(cnt.get(x)||0)+1)
+  try{C??=await(await fetch('composers.json')).json();comps()}catch{$('cwhere').textContent=T(X.err)}}
+document.querySelector('.cback').onclick=()=>{cshow(false);$('tocomp').focus()}
+$('cq').oninput=()=>C&&comps()
+$('comps').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!C)return;const d=b.dataset
+  if('cp' in d){per=d.cp;comps();document.querySelector(`[data-cp="${per}"]`).focus()}else if(d.cv){cv=d.cv;comps()}else if(b.id=='conly'){only=!only;comps()}
+  else if(d.cn){cshow(false);for(const i of ['ins','typ','dan','arr'])$(i).value='';$('q').value='';sel.clear();every=false;seed=0;if(![...$('com').options].some(o=>o.value==d.cn))$('com').insertAdjacentHTML('beforeend',`<option>${esc(d.cn)}</option>`);$('com').value=d.cn;reset();$('where').scrollIntoView({block:'center'})}})}
+{const X={"k":{"d":"Dances","s":"Songs","f":"Forms","g":"Genres"},"one":{"d":"dance","s":"song","f":"form","g":"genre"},"all":"All","only":"Only with recordings","rec":"recordings","rec1":"recording","of":"kinds","none":"Nothing found.","err":"The explanations did not load. Reload the page to try again.","loc":"en"};let F=null,kind='',only=false;const cnt=new Map(),num=n=>nf(n),reg=x=>x.split(/( and (?:the )?|; also | \(|\))/).map((p,i)=>i%2?({' (':' (',')':')'})[p]??T(p.startsWith(' and')?' and ':p):T(p)).join(''),met=x=>x.replace(/ or | and |changing|free|varies/g,w=>T(w)),als=x=>x.replace(/^also /,()=>T('also')+' ').replace(' or ',()=>T(' or '))
+function forms(){
+  $('fkind').innerHTML=[['','All'],...Object.entries(X.k)].map(([k,l])=>`<button data-fk="${k}" aria-pressed="${kind==k}">${T(l)} <span>${F.filter(x=>!k||x[2]==k).length}</span></button>`).join('');$('fonly').setAttribute('aria-pressed',only)
+  const q=norm($('fq').value).trim(),v=F.filter(x=>(!kind||x[2]==kind)&&(!only||cnt.get(x[6]))&&(!q||norm([...x.slice(0,6),T(x[0]),reg(x[3]),met(x[4]),T(x[5])].join(' ')).includes(q)||NAMES.get(plain(q))?.g?.y.includes(x[6]))).sort((a,b)=>!q?0:(norm(b[0])==q||norm(T(b[0]))==q)-(norm(a[0])==q||norm(T(a[0]))==q))
+  $('fwhere').textContent=T('{n} kinds',{n:num(v.length)})
+  $('fout').innerHTML=v.map(x=>{const c=cnt.get(x[6]);return `<li><b>${c?`<button class="on" data-ff="${x[6]}">${esc(T(x[0]))}</button>`:esc(T(x[0]))}</b>${x[1]?` <small>${esc(als(x[1]))}</small>`:''}${c?` <small>${T(c>1?'{n} recordings':'{n} recording',{n:num(c)})}</small>`:''}<p class="m">${T(X.one[x[2]])}, ${esc(reg(x[3]))}, ${esc(met(x[4]))}</p><p>${esc(T(x[5]))}${/^(zh|ja)/.test(loc())?'。':'.'}</p></li>`}).join('')||`<li>${T(X.none)}</li>`}
+let at=0;const fshow=n=>{$('forms').hidden=!n;$('home').hidden=n;scrollTo(0,n?0:at)}
+RL.push(()=>F&&forms());async function fopen(q){at=scrollY;$('fq').value=q?T(q):'';if(q){kind='';only=false}fshow(true);document.querySelector('#forms h1').focus({preventScroll:true})
+  cnt.clear();for(const t of all)if(!gone.has(t.id))for(const x of t.y)cnt.set(x,(cnt.get(x)||0)+1)
+  try{F??=await(await fetch('forms.json')).json();forms()}catch{$('fwhere').textContent=T(X.err)}}
+$('toforms').onclick=()=>fopen()
+document.querySelector('.fback').onclick=()=>fshow(false)
+$('fq').oninput=()=>F&&forms()
+$('list').addEventListener('click',e=>{const f=e.target.dataset?.f;if(f)fopen(f)})
+$('forms').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!F)return;const d=b.dataset
+  if('fk' in d){kind=d.fk;forms();document.querySelector(`[data-fk="${kind}"]`).focus()}else if(b.id=='fonly'){only=!only;forms()}
+  else if(d.ff){fshow(false);for(const i of ['ins','typ','com','arr'])$(i).value='';$('q').value='';sel.clear();every=false;seed=0;$('dan').value=d.ff;reset();$('where').scrollIntoView({block:'center'})}})}
+}</script></body></html>
