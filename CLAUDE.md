@@ -1,6 +1,6 @@
 # The Squeezebox Jukebox
 
-Static website with about 174,000 links to accordion and free-reed music, in 13 language versions.
+Static website with about 176,000 links to accordion and free-reed music, in 13 language versions.
 Live: https://squeezebox-jukebox.gtschlckx.be/ (GitHub Pages, branch `main`, folder `/`). A push to `main` is live within minutes.
 The file `CNAME` holds the site's own address: do not remove it. The old address, kevindc89.github.io/squeezebox-jukebox, redirects to it.
 
