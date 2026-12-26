@@ -39,7 +39,7 @@ Exact formats: [docs/data-format.md](docs/data-format.md).
 
 ## Visitor counter
 
-The last script in `index.html` loads GoatCounter from `stats.gtschlckx.be`, the maintainer's own server. Keep it when you edit the page. If that server is down, the site still works, only without counting. The `canonical` link in the head makes it count all languages (`?lang=nl`) as one page. It is the only outside script; do not add others unasked.
+The last script in `index.html` loads GoatCounter from `stats.gtschlckx.be`, the maintainer's own server. Keep it when you edit the page. If that server is down, the site still works, only without counting. `setLang()` sets the `canonical` link to `/?lang=xx`, so each language is counted as its own page, by the language in which the visitor opens the site. It is the only outside script; do not add others unasked.
 
 ## Licences
 

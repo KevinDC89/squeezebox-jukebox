@@ -15,8 +15,8 @@
 <title>The Squeezebox Jukebox</title>
 <meta name="description" content="A free, searchable collection of about 172,000 recordings of accordion, bandoneon, bayan, melodeon, concertina, sanfona, harmonica, melodica, harmonium, sheng and khaen, with pipe organ and hurdy-gurdy. Search by title, performer, composer or arranger, filter by style, ensemble, dance or instrument, compare versions of the same tune, play on YouTube, and look up instrument names in 16 languages.">
 <meta property="og:title" content="The Squeezebox Jukebox"><meta property="og:type" content="website"><meta property="og:description" content="Accordion, bandoneon, bayan, melodeon and their relatives: 172,000 recordings to search and play, in 12 languages."><meta property="og:url" content="https://squeezebox-jukebox.gtschlckx.be/"><meta property="og:image" content="https://squeezebox-jukebox.gtschlckx.be/preview.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="The Squeezebox Jukebox"><meta name="twitter:card" content="summary_large_image">
-<!-- One address for all languages, so that the visitor counter counts ?lang=nl and so on as the same page -->
-<link rel="canonical" href="https://squeezebox-jukebox.gtschlckx.be/">
+<!-- setLang() fills in one address per language; the visitor counter uses it -->
+<link rel="canonical" id="canon">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="fonts/fonts.css">
 <style>
@@ -449,7 +449,8 @@ RL.push(()=>{if(all.length){shelves();draw();showPast()}})
 $('lang').innerHTML=LANGS.map(([c,n])=>`<option value="${c}">${n}</option>`).join('')
 let LQ=0
 // The "await 0" lets the rest of this script run first; without it the English start skipped parts of the page
-const setLang=async c=>{const n=++LQ;let d={};if(c!='en')try{const r=await fetch(`lang/${c}.json`);if(!r.ok)throw 0;d=await r.json()}catch{c='en'}
+// The canonical address makes the visitor counter count every language as its own page, also when it was chosen automatically
+const setLang=async c=>{const n=++LQ;$('canon').href='https://squeezebox-jukebox.gtschlckx.be/?lang='+c;let d={};if(c!='en')try{const r=await fetch(`lang/${c}.json`);if(!r.ok)throw 0;d=await r.json()}catch{c='en'}
   await 0;if(n!=LQ)return;TR=d;LG=c;$('lang').value=c;paint()}
 $('lang').onchange=()=>{const c=$('lang').value;try{localStorage.setItem('lang',c)}catch{}history.replaceState(null,'','?lang='+c);setLang(c)}
 const first=()=>{let c=new URLSearchParams(location.search).get('lang')||'';if(LANGS.some(x=>x[0]==c))return c;try{c=localStorage.getItem('lang')||''}catch{}if(LANGS.some(x=>x[0]==c))return c
