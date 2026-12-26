@@ -1,0 +1,59 @@
+#!/usr/bin/env python3
+"""Opens the site in a real browser and tries every language at desktop and phone width.
+
+  python3 tools/test_site.py            all languages
+  python3 tools/test_site.py nl fr      only these
+
+Needs: pip install playwright && playwright install chromium
+"""
+import functools, http.server, sys, threading
+from playwright.sync_api import sync_playwright
+from common import LANGS, ROOT, load
+
+
+class Quiet(http.server.SimpleHTTPRequestHandler):
+    def log_message(self, *a): pass
+
+
+server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), functools.partial(Quiet, directory=str(ROOT)))
+threading.Thread(target=server.serve_forever, daemon=True).start()
+url = f"http://127.0.0.1:{server.server_port}/"
+total, problems = len(load("tracks.json")), []
+digits = lambda s: "".join(c for c in s if c.isdigit())
+
+with sync_playwright() as p:
+    page = p.chromium.launch().new_page()
+    page.on("pageerror", lambda e: problems.append(f"script error: {e}"))
+    page.on("response", lambda r: problems.append(f"{r.status} {r.url}") if r.status > 399 else None)
+    for lang in sys.argv[1:] or ["en"] + LANGS:
+        def need(ok, what):
+            if not ok: problems.append(f"{lang}: {what}")
+        page.set_viewport_size({"width": 1200, "height": 900})
+        page.goto(url + "?lang=" + lang)
+        page.wait_for_function("document.querySelectorAll('#list li').length>5", timeout=120000)
+        where = lambda: page.inner_text("#where")
+        need(str(total) in digits(where()), "the full list does not show all tracks: " + where())
+        page.fill("#q", "libertango"); found = where()
+        need(page.locator("#list li").count() == 50, "searching for libertango gives too little")
+        page.locator("#list [data-p=m]").first.click()
+        need(page.is_visible("#all"), "clicking a composer does not open the person view")
+        page.click("#all"); need(where() == found, "Back to the list does not return to the search")
+        page.click("#none"); page.click("#folds button:nth-child(4)")
+        need(str(total) not in digits(where()), "opening a fold does not filter")
+        page.click("#nosty"); page.select_option("#dan", "0"); page.click("#nofil"); page.click("#prevs")
+        need(page.input_value("#dan") == "0", "Previous search does not restore the filter")
+        page.click("#none")
+        for button, back, content in (("#tonames", "#names .go.back", "#nlist section"), ("#tocomp", ".cback", "#cout li"),
+                                      ("#toforms", ".fback", "#fout li")):
+            page.click(button); page.wait_for_selector(content)
+            for width in (1200, 360):
+                page.set_viewport_size({"width": width, "height": 800})
+                need(page.evaluate("document.documentElement.scrollWidth<=innerWidth"), f"{button} is too wide at {width}px")
+            page.set_viewport_size({"width": 1200, "height": 900}); page.click(back)
+        page.set_viewport_size({"width": 360, "height": 800})
+        need(page.evaluate("document.documentElement.scrollWidth<=innerWidth"), "home is too wide at 360px")
+        print(lang, "|", page.title(), "|", where())
+
+for x in problems: print("PROBLEM:", x)
+print("all fine" if not problems else f"{len(problems)} problems")
+sys.exit(bool(problems))

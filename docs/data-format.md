@@ -1,0 +1,56 @@
+# Data formats
+
+All JSON is written without spaces to keep the download small. Use the scripts in `tools/`, which keep it that way.
+
+## tracks.json
+
+One row per track: `[id, title, artist, instrument, [styles], kind, [forms]]`
+
+| Column | Meaning |
+|---|---|
+| id | YouTube video id (11 characters) or Spotify track id (22 characters) |
+| title | as published, never translated |
+| artist | artist of the release, or the channel name for videos |
+| instrument | position in `INS` in `index.html`; 8 = "Accordion not confirmed" |
+| styles | positions in `STY` |
+| kind | 0 YouTube video, 1 YouTube album track, 2 Spotify only |
+| forms | positions in `TYP` (all `DAN` groups joined); a specific form is stored together with its general form (`KID`) |
+
+## people.json
+
+| Key | Meaning |
+|---|---|
+| `n` | all names of people and groups |
+| `w` | titles of pieces that link "other versions" |
+| `r` | one row per track, in the same order as `tracks.json` |
+| `c` | positions in `n` of the composers in the Composer menu |
+| `v` | forms of pieces that were recast: `{row number: [[forms of this version], [original forms]]}` |
+
+A row in `r`: `[performers, composers, likely, piece, arrangers, arrangement]`
+
+- performers, composers, arrangers: positions in `n`. Performers is `0` when they equal the artist in `tracks.json`.
+- likely: 1 when the composer was taken over from recordings with the same title.
+- piece: position in `w`, or -1. Tracks with the same number are each other's "other versions".
+- arrangement: 1 when the track is an arrangement, even if the arranger is unknown.
+
+A few titles occur more than once in `w`, for different pieces with the same name; the tools then ask for the id of a track that is already linked. A new piece with a common title gets the composer behind it, such as `Romance (Franck Angelis)`, so that it is not mixed up with another piece.
+
+## composers.json
+
+- `p`: periods `[code, name, years, [[name, born, died, flag, name in people.json]]]`. Born or died can be a number or empty; died `-1` = "b." with only a birth year. Flag `"1"` shows a question mark (dates or person uncertain); `"c"` marks approximate years and is not shown. The last value is 0 when there are no recordings.
+- `w`: works `[period code, title, date, type, place, composer, origin]` with type H manuscript, D print, T treatise, A anonymous repertoire, V collection.
+
+## forms.json
+
+One row per dance or form: `[name, other names, kind, region, metre, explanation, position in TYP or -1]`, with kind d dance, s song, f form, g genre. Name, region and explanation are translated through `lang/*.json`. A form that exists here must also be in `XPL` in `index.html` to be clickable under a track.
+
+## lang/xx.json
+
+`{English text: translation}` for `nl fr de it es pt br ru zh tw ja ko`. `br` is Brazilian Portuguese, `tw` Traditional Chinese. Missing keys show the English text.
+
+- `{n}`, `{x}` and similar are filled in by the page. `<s>...</s>` in the Play button is hidden on phones.
+- `<0>...</0>` marks the first child element, `<1>` the second, and so on. `<0/>` keeps its English content.
+
+## lang/search.json
+
+Generated: `[word, [styles], [forms], [composers]]`. Instrument names in other languages are in `NAMES` in `index.html`; composer names in other scripts in `tools/data/composer-names.txt`.

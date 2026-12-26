@@ -1,0 +1,17 @@
+---
+name: add-tracks
+description: Add recordings to the Squeezebox Jukebox. Use when the maintainer pastes a YouTube or Spotify link, or asks to add tracks, an album, an artist, a channel or a playlist.
+---
+# Add tracks
+
+1. Look it up: `python3 tools/lookup.py LINK` says whether it is listed already. `python3 tools/lookup.py --search "artist title"` finds related tracks. Needs `pip install ytmusicapi`.
+2. If it is listed: check the credits it prints, correct them with the `correct-credits` skill if needed, and tell the maintainer it was there already.
+3. Judge new tracks from title, channel, description and album:
+   - It must feature an accordion or another free-reed instrument, pipe organ or hurdy-gurdy. Leave out versions for other instruments, adverts and clips under a minute.
+   - Prefer the album track or the artist's own upload over re-uploads.
+   - Use a composer or arranger only when the title, credits or a reliable source names one.
+4. Write `new.json` outside the repository, in the format described at the top of `tools/add_tracks.py`. Use label names exactly as in `index.html` (`INS`, `STY`, `DAN`) and people's names exactly as in `people.json`.
+5. `python3 tools/add_tracks.py new.json` shows the result. Look closely at "new names": a different spelling of an existing person splits their list in two. Then repeat with `--write`.
+6. `python3 tools/check.py`, then report how many were added, what was left out and why. Push only when asked.
+
+Add what was asked. If the search finds much more, say how many and ask first.

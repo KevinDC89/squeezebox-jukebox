@@ -1,0 +1,45 @@
+"""Shared helpers for the maintenance tools. The lists in index.html are the only source of labels."""
+import json, re, unicodedata
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+LANGS = "nl fr de it es pt br ru zh tw ja ko".split()  # English lives in index.html
+
+
+def load(name):
+    return json.loads((ROOT / name).read_text(encoding="utf-8"))
+
+
+def save(name, data):
+    """Compact JSON, the way the site ships it."""
+    text = json.dumps(data, ensure_ascii=False, separators=(",", ":"))
+    (ROOT / name).write_text(text, encoding="utf-8")
+
+
+def page():
+    return (ROOT / "index.html").read_text(encoding="utf-8")
+
+
+def js_list(name, html=None):
+    """Reads `const NAME=[...]` (or an object after `NAME=`) from index.html."""
+    html = html or page()
+    if name == "INS":  # single-quoted list
+        body = re.search(r"const INS=\[(.*?)\]\n", html)[1]
+        return re.findall(r"'([^']*)'", body)
+    match = re.search(r"(?:const |,)" + name + r"=(?=[\[{])", html)
+    return json.JSONDecoder().raw_decode(html[match.end():])[0]
+
+
+def labels():
+    html = page()
+    dan = js_list("DAN", html)
+    return {"INS": js_list("INS", html), "STY": js_list("STY", html), "GRP": js_list("GRP", html),
+            "DAN": dan, "TYP": [f for g in dan for f in g[1]],
+            "KID": {int(k): v for k, v in js_list("KID", html).items()}}
+
+
+def plain(text):
+    """Same as plain() in index.html: no accents, lower case, only letters and digits."""
+    text = re.sub("[\u0300-\u036f]", "", unicodedata.normalize("NFKD", text)).lower()
+    text = "".join(c if unicodedata.category(c)[0] in "LNM" else " " for c in text)
+    return re.sub(r"\s+", " ", text).strip()

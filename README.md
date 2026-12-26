@@ -8,17 +8,29 @@ The site is static: no server, no build step, no tracking. The music itself stay
 
 Add `?lang=` to the address to link to one language: `en`, `nl`, `fr`, `de`, `it`, `es`, `pt`, `br`, `ru`, `zh`, `tw`, `ja`, `ko`.
 
-## Files
+## How it is made
+
+`index.html` is the whole page: no framework and no build step. The data is in JSON files beside it.
 
 | File | Contents |
 |---|---|
-| `index.html` | the whole page |
-| `tracks.json` | title, channel or artist, instrument, styles |
-| `people.json` | performers, composers, arrangers, versions |
+| `index.html` | page, styles and script |
+| `tracks.json`, `people.json` | the recordings and their performers, composers and arrangers |
 | `composers.json`, `forms.json` | composers by period, dances and forms |
 | `lang/` | translations and the multilingual search words |
 | `fonts/` | Figtree and Oleo Script (SIL Open Font License) |
+| `tools/` | scripts to add tracks, correct credits, rebuild search words and check everything |
+| `docs/data-format.md` | what every column means |
+| `CLAUDE.md`, `.claude/skills/` | working instructions for Claude Code |
 
-## Publish with GitHub Pages
+## Keeping it up to date
 
-Settings > Pages > Source: *Deploy from a branch* > Branch: `main`, folder `/ (root)` > Save.
+    python3 tools/lookup.py LINK              is this track listed already?
+    python3 tools/add_tracks.py new.json      add tracks (add --write to save)
+    python3 tools/edit_track.py ID            show or correct one track
+    python3 tools/check.py                    check data and translations
+    python3 tools/test_site.py                try the site in a browser
+
+A push to `main` is live on GitHub Pages within a few minutes. To run the site on your own computer: `python3 -m http.server`, then open http://localhost:8000.
+
+Found a mistake or a missing recording? Open an issue with the link.

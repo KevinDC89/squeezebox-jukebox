@@ -1,0 +1,13 @@
+---
+name: correct-credits
+description: Correct or remove tracks in the Squeezebox Jukebox. Use for a wrong or missing performer, composer, arranger, instrument, style or form, for wrong "other versions", or when a track must go.
+---
+# Correct tracks
+
+- One track: `python3 tools/edit_track.py ID` shows it. Add options to change it, such as `--composers "Franck Angelis"`, and `--write` to save. Lists replace the old value completely; separate values with `;`.
+- Many tracks: write a small script with the helpers in `tools/common.py`. Change `tracks.json` and `people.json` by the same row number, print every change first, and read that list before writing. Titles mislead: "Angelis" also matches "Vangelis" and "Missa de Angelis".
+- Other versions: tracks share a `piece`. Only link the same piece by the same composer, not just the same title.
+- Recast pieces (La paloma as a tango): put the form of this version in the track and both in `v` in `people.json`, see `docs/data-format.md`.
+- Removing: `python3 tools/edit_track.py ID --remove --write`. It keeps both files and `v` in step. Never delete rows by hand, and confirm the list with the maintainer first.
+
+Finish with `python3 tools/check.py`.

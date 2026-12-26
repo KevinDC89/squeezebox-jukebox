@@ -1,4 +1,11 @@
 <!DOCTYPE html>
+<!--
+  The Squeezebox Jukebox. One static page, no build step: edit this file directly.
+  Views:  #home (search and list), #names (instrument names), #comps (composers), #forms (dances and forms).
+  Data:   tracks.json + people.json (same order, row by row), composers.json, forms.json, lang/*.json.
+  Text:   write it in English here. Every English text is the key of its translation in lang/*.json.
+  Read CLAUDE.md before changing data or texts, and run: python3 tools/check.py
+-->
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>The Squeezebox Jukebox</title>
@@ -222,6 +229,10 @@ button,.btn{cursor:pointer;font-weight:600}
 <script>
 {
 const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>`&#${c.charCodeAt(0)};`)
+
+// ===== Languages =====
+// T(key) translates an English text, with {n}-style values. TR = the loaded lang/xx.json, LG = its code.
+// RL = functions that redraw a part of the page after a language change.
 let TR={},LG='en'
 const T=(k,o)=>{let v=TR[k]??k;if(o)for(const i in o)v=v.replaceAll(`{${i}}`,o[i]);return v},TA=a=>a.map(x=>T(x)),RL=[]
 const LANGS=[['en','English (UK)','en-GB'],['nl','Nederlands','nl'],['fr','Français','fr'],['de','Deutsch','de'],['it','Italiano','it'],['es','Español','es'],['pt','Português (Portugal)','pt-PT'],['br','Português (Brasil)','pt-BR'],['ru','Русский','ru'],['zh','简体中文','zh-Hans'],['tw','繁體中文','zh-Hant'],['ja','日本語','ja'],['ko','한국어','ko']]
@@ -230,10 +241,19 @@ const loc=()=>LANGS.find(x=>x[0]==LG)[2]
 const UN=[];(function walk(el){for(const a of ['aria-label','placeholder'])if(el.getAttribute(a))UN.push({el,a,k:el.getAttribute(a)})
   const n=[...el.childNodes];if(n.some(x=>x.nodeType==3&&/[A-Za-z]/.test(x.data))){const c=[...el.children];UN.push({el,c,o:c.map(x=>x.textContent),k:n.map(x=>x.nodeType==3?x.data:x.nodeType!=1?'':/^(tot|cur)$/.test(x.id)?`<${c.indexOf(x)}/>`:`<${c.indexOf(x)}>${x.textContent}</${c.indexOf(x)}>`).join('')})}
   else for(const x of el.children)if(!/^(STYLE|SCRIPT|SVG)$/i.test(x.tagName))walk(x)})(document.body)
+// Puts all fixed text on the page in the current language, then runs RL
 const paint=()=>{document.documentElement.lang=loc();document.title=T('The Squeezebox Jukebox')
   for(const u of UN){const v=T(u.k);if(u.a){u.el.setAttribute(u.a,v);continue}
     const p=v.split(/(<\d+(?:\/>|>[^<]*<\/\d+>))/).map(x=>{const m=x.match(/^<(\d+)(?:\/>|>([^<]*)<)/);if(!m)return x;const e=u.c[m[1]];if(!/^(tot|cur)$/.test(e.id))e.textContent=m[2]??u.o[m[1]];return e});u.el.replaceChildren(...p)}
   RL.forEach(f=>f())}
+
+// ===== Labels: the data files refer to these lists by position =====
+// Never reorder or remove an entry. Add new ones at the END of INS, STY, or the last group of DAN.
+// INS instruments (tracks.json column 4). Number 8, "Accordion not confirmed", is treated as unknown.
+// GRP the folds of the accordion: [name, styles]. Safe to reorder. The last group must stay "Recommended".
+// STY styles (tracks.json column 5). Every style must also be in one GRP group.
+// DAN dances and forms per menu group; TYP is the same list without groups (tracks.json column 7).
+// KID general form -> its specific forms, so "Waltz" is not shown beside "Musette waltz". XPL = forms explained in forms.json.
 const INS=['Accordion','Bandoneon','Bayan','Diatonic & melodeon','Sanfona','Harmonica','Accordina & melodica','Harmonium & reed organ','Accordion not confirmed','Concertina','Pipe organ','Sheng, shō & khaen','Hurdy-gurdy','Harmonéon (French concert accordion)']
 const GRP=[["Early & baroque", ["Ancient & medieval", "Renaissance", "Baroque"]], ["Classical & romantic", ["Classical era", "Romantic", "Concert accordion"]], ["Modern & minimal", ["Modern & contemporary", "Minimal & neoclassical"]], ["French", ["French musette", "Gypsy swing", "Chanson", "Bal folk & Breton"]], ["Mediterranean", ["Italian", "Fado & Iberian"]], ["Celtic & zydeco", ["Irish", "Scottish & English", "Zydeco, Cajun & Tex-Mex"]], ["Nordic & Alpine", ["Scandinavian", "Alpine", "Schlager & Volksmusik", "Low Countries"]], ["Russian & Balkan", ["Russian & Ukrainian", "Balkan", "Klezmer", "Polish & Hungarian"]], ["Africa & Mideast", ["African", "Middle East & Caucasus"]], ["Asia", ["Chinese & Taiwanese", "Japanese", "Korean", "Mongolian & steppe", "Indian", "Other Asian"]], ["Brazil & Latin", ["Forró & nordestino", "Choro", "Gaúcho", "Sertanejo", "Samba & bossa nova", "Latin & Caribbean"]], ["Tango", ["Classic tango", "Tango nuevo", "Argentine folk & chamamé"]], ["Jazz, blues & reggae", ["Jazz", "Blues", "Reggae & dub"]], ["Pop & screen", ["Film & TV", "Games & anime", "Pop & rock", "Christmas & sacred"]], ["Punk, metal & dance", ["Punk & folk punk", "Ska", "Metal & hard rock", "Techno & electronic"]], ["Ensembles", ["Duo", "Trio", "Quartet", "Quintet", "Sextet", "Septet", "Octet", "Nonet", "Accordion orchestra & ensemble", "With orchestra or strings", "Accordions only", "With other instruments"]], ["Recommended", ["World Music Central picks", "MAP recommended works", "MAP players & composers", "IRCAM accordion works", "AAA commissions", "Scores on IMSLP", "Coupe Mondiale winners", "Coupe Mondiale test pieces", "Castelfidardo & Klingenthal winners", "Accordion Noir Radio", "Transglobal World Music Chart", "Songlines awards", "Free Reed Records", "Free-Reed Review"]]]
 const STY=["Ancient & medieval", "Renaissance", "Baroque", "Classical era", "Romantic", "Concert accordion", "Modern & contemporary", "Minimal & neoclassical", "French musette", "Gypsy swing", "Chanson", "Bal folk & Breton", "Classic tango", "Tango nuevo", "Argentine folk & chamamé", "Forró & nordestino", "Choro", "Gaúcho", "Sertanejo", "Samba & bossa nova", "Latin & Caribbean", "Italian", "Fado & Iberian", "Scandinavian", "Alpine", "Schlager & Volksmusik", "Low Countries", "Irish", "Scottish & English", "Zydeco, Cajun & Tex-Mex", "Russian & Ukrainian", "Balkan", "Klezmer", "Polish & Hungarian", "Jazz", "Film & TV", "Games & anime", "Pop & rock", "Christmas & sacred", "Blues", "Reggae & dub", "Indian", "Chinese & Taiwanese", "Japanese", "Korean", "Mongolian & steppe", "Other Asian", "MAP recommended works", "MAP players & composers", "African", "Middle East & Caucasus", "World Music Central picks", "Ska", "Punk & folk punk", "Techno & electronic", "Metal & hard rock", "Duo", "Trio", "Quartet", "Quintet", "Sextet", "Septet", "Octet", "Nonet", "Accordion orchestra & ensemble", "Accordions only", "With other instruments", "With orchestra or strings", "IRCAM accordion works", "AAA commissions", "Scores on IMSLP", "Coupe Mondiale winners", "Coupe Mondiale test pieces", "Castelfidardo & Klingenthal winners", "Accordion Noir Radio", "Transglobal World Music Chart", "Songlines awards", "Free Reed Records", "Free-Reed Review"]
@@ -241,10 +261,17 @@ const DAN=[["Dances",["Waltz","Mazurka","Polka","Schottische & xote","Tango","Mi
 const TYP=DAN.flatMap(g=>g[1]),KID={"11":[77],"1":[159],"14":[160],"187":[190,189],"109":[],"125":[110,111],"3":[54,89],"7":[48,49,169],"12":[84,85],"13":[140,141,142,143,144,145,146,147],"15":[56,57,58],"16":[65,66,67],"17":[75,76,80,81,82],"20":[91,92,93,94],"21":[96,97,98,99,100,104],"22":[107,109,120,119,121,124,126,127,122,125],"23":[51,123],"24":[52,184,53,183],"29":[162,163],"30":[164,165],"32":[227,228],"36":[204,205],"38":[206,207],"43":[214,240],"44":[208,209],"45":[210,211,212],"46":[213,235],"47":[239],"0":[48,87],"4":[62,87]},XPL=new Set([162,75,171,235,72,90,127,18,78,239,252,180,129,238,174,117,178,201,181,66,107,183,92,6,176,97,150,161,137,177,101,220,244,247,222,210,79,82,120,99,227,98,81,53,152,37,19,146,40,170,74,133,163,14,103,124,122,230,218,148,190,172,179,175,42,233,71,208,62,234,226,88,52,94,149,34,197,165,64,26,192,28,191,250,104,123,59,56,76,199,153,144,84,141,134,106,212,60,245,215,216,204,49,61,11,203,128,70,194,140,154,143,158,157,249,65,80,160,50,168,240,118,241,119,195,95,8,115,243,159,1,232,126,5,25,196,86,242,102,169,48,151,214,136,156,231,213,93,207,110,130,51,228,229,166,164,68,105,2,31,57,33,246,111,202,63,142,200,182,132,10,187,116,55,209,221,167,189,236,225,83,217,109,121,69,91,131,27,145,211,54,198,237,73,205,147,188,77,138,108,135,39,58,85,206,184,219,193,113,4,87,9,223,35,224,112,155,186,125,96,41,248,251,173,0,89,100,114,139,67,185])
 const frm=y=>y.filter(x=>!KID[x]||!KID[x].some(k=>y.includes(k))),fbt=y=>frm(y).map(x=>XPL.has(x)?`<button class="fm" data-f="${esc(TYP[x])}">${esc(T(TYP[x]))}</button>`:esc(T(TYP[x]))).join(", ");
 const nf=n=>n.toLocaleString(loc())
+
+// ===== State =====
+// KC composers in the menu, all every track, view the current result, page 0-based, WK piece titles, BY piece -> tracks,
+// ver open "other versions" piece or -1, who open person {r: f|m|g, n: name} or null, from page to return to,
+// sel chosen styles, every true = all labels must match, seed shuffle or 0, gone hidden track ids, last hidden id.
 let KC=new Set(),all=[],view=[],page=0,WK=[],BY=new Map(),ver=-1,who=null,from=0,sel=new Set(),wide=false,every=false,seed=0,gone=new Set(),last=null
 try{gone=new Set(JSON.parse(localStorage.getItem('gone')||'[]'))}catch{}
 const save=()=>{try{localStorage.setItem('gone',JSON.stringify([...gone]))}catch{}}
 const st=()=>({q:$('q').value,ins:$('ins').value,ord:$('ord').value,typ:$('typ').value,dan:$('dan').value,com:$('com').value,arr:$('arr').value,sel:[...sel],wide,every,page,seed,ver,who,from,n:document.querySelector('[name=n]:checked').id,lang:LG})
+
+// ===== Building the accordion and the menus =====
 $('btns').innerHTML=Array.from({length:44},(_,i)=>`<circle cx="${20+i%4*20}" cy="${12+Math.floor(i/4)*19.5+(i%2?5:0)}" r="6.5" fill="#fff" stroke="#1d0a0e" stroke-width="1.6"/>`).join('')
 $('keys').innerHTML=Array.from({length:13},(_,i)=>`<rect x="34" y="${i*17}" width="66" height="17" fill="#fff" stroke="#1d0a0e"/>`).join('')+[0,1,3,4,5,7,8,10,11].map(i=>`<rect x="34" y="${i*17+11.5}" width="40" height="10" fill="#1d0a0e"/>`).join('')
 $('ins').insertAdjacentHTML('beforeend',[0,1,2,13,3,9,4,5,6,7,11,10,12,8].map(i=>`<option value="${i}">${esc(INS[i])}</option>`).join(''))
@@ -254,20 +281,34 @@ RL.push(()=>{document.querySelectorAll('#ins option').forEach(o=>{if(/^\d+$/.tes
 // Long names on the folds get slightly smaller letters
 const fitF=()=>document.querySelectorAll('#folds button').forEach(b=>{const x=b.firstChild;x.style.fontSize='';const r=(b.clientHeight-22)/x.offsetHeight;if(r<1&&r>0)x.style.fontSize=parseFloat(getComputedStyle(x).fontSize)*r+'px'});addEventListener('resize',fitF)
 let cnt=[],base=[]
-const ids=g=>GRP[g][1].map(n=>STY.indexOf(n)),SZ0=STY.indexOf('Duo'),LN0=STY.indexOf('Accordions only'),isMap=x=>x>=SZ0||/^(MAP|World Music) /.test(STY[x]),dim=x=>x>=68?0:x==LN0||x==LN0+1?2:x>=SZ0?1:isMap(x)?0:3
+// Styles come in four kinds that narrow each other down (dim): 0 recommended by, 1 ensemble size, 2 line-up, 3 style.
+// Within one kind a track needs any of the chosen labels, or all of them when "All labels" is on.
+const ids=g=>GRP[g][1].map(n=>STY.indexOf(n)),RCM=new Set(ids(GRP.length-1)),ENS=new Set(ids(GRP.findIndex(g=>g[0]=='Ensembles'))),LN0=STY.indexOf('Accordions only'),isMap=x=>RCM.has(x)||ENS.has(x),dim=x=>RCM.has(x)?0:x==LN0||x==LN0+1?2:ENS.has(x)?1:3
+
+// ===== Search =====
+// norm: no accents, lower case. plain: also only letters and digits, used for all matching.
 const norm=s=>s.normalize('NFKD').replace(/[\u0300-\u036f]/g,'').toLowerCase()
 // Instrument names in other languages: [instruments, names, styles it is limited to]
 const plain=s=>norm(s).replace(/[^\p{L}\p{N}\p{M}]+/gu,' ').trim()
 const NAMES=new Map();for(const [i,n,s] of [[[0],"accordeon|accordeons|accordéon|accordéons|akkordeon|akkordeons|akkordion|fisarmonica|fisarmoniche|acordeón|acordeones|akordeon|akordeón|akordion|dragspel|trekkspill|harmonikka|haitari|hanuri|аккордеон|акордеон|手风琴|手風琴|アコーディオン|아코디언|손풍금|akodieon|sonpunggeum|shoufengqin|tefukin|akodion|schifferklavier|quetschkommode|riemenklavier|piano à bretelles|pianoaccordeon|piano accordeon|klavieraccordeon|pianoakkordeon|accordéon piano|fisarmonica a pianoforte|acordeón piano|键盘式手风琴|피아노 아코디언|ピアノアコーディオン"],[[0,4],"acordeão|acordeões|acordeão de teclas|acordeon de teclas"],[[0,4],"sanfona|sanfonas|sanfoneiro|fole",[15,18]],[[0,3,4],"gaita|gaitas|gaiteiro",[17]],[[0,3],"acordeona|cordeona",[14]],[[0,3],"harmonika|harmonikas",[23,24,31]],[[0,3],"handorgel",[24]],[[0,2],"knopaccordeon|knopfakkordeon|accordéon chromatique|fisarmonica a bottoni|acordeón cromático|acordeón cromático de botones|acordeão de botões|acordeon de botões|chromatic button accordion|键钮式手风琴|버튼 아코디언|ボタンアコーディオン"],[[2],"bajan|bajans|bayán|bayans|баян|巴扬|巴揚|bayang|바얀|バヤン"],[[3],"trekzak|trekzakken|trekharmonica|trekharmonika|diatonische accordeon|diatonisch accordeon|diato|diatos|accordéon diatonique|diatonisches akkordeon|handharmonika|organetto|organetti|acordeón diatónico|acordeão diatónico|acordeão diatônico|concertina portuguesa|concertina minhota|gaita ponto|gaita de ponto|gaita botoneira|gaita de botão|botoneira|sanfona de oito baixos|sanfona de 8 baixos|fole de oito baixos|fole de 8 baixos|oito baixos|8 baixos|pé de bode|durspel|einrader|toradern|гармонь|гармошка|гармоника|garmon|garmoshka|全音阶手风琴|다이아토닉 아코디언|ダイアトニックアコーディオン"],[[3],"ddu botte|du botte|ddù botte",[21]],[[3],"verdulera|verduleras",[14]],[[3],"trikitixa|trikitixas|trikiti|eskusoinu",[22]],[[3],"ziach|ziacha|zugin|quetschn|quetsche|faltenradio|knöpferlharmonika|ziehharmonika|steirische|steirische harmonika|harmonica styrienne|schwyzerörgeli|örgeli",[24]],[[1],"bandonion|bandonéon|bandoneón|bandoneons|bandoneones|bandoneão|bandônion|fueye|бандонеон|班多钮|班多鈕|班多纽|班多尼翁|班多内翁|반도네온|バンドネオン"],[[9],"konzertina|concertine|concertinas|concertina inglesa|концертина|六角手风琴|六角手風琴|콘서티나|コンサーティーナ|コンサティーナ|コンチェルティーナ"],[[5],"mondharmonica|mondharmonicas|mundharmonika|mundharmonikas|harmonicas|armonica|armoniche|armonicas|armónica|armonica a bocca|harmónica|harmónica de boca|gaita de boca|gaita de beiços|mouth organ|blues harp|french harp|moothie|musique à bouche|ruine babines|губная гармошка|губная гармоника|口琴|kouqin|하모니카|hamonika|ハーモニカ"],[[6],"mélodica|melódica|melodicas|diamonica|escaleta|melodion|pianica|口风琴|口風琴|멜로디언|melodieon|鍵盤ハーモニカ|鍵盤 ハーモニカ|ピアニカ|メロディオン|アコーディナ"],[[7],"traporgel|reed organ|pump organ|parlor organ|parlour organ|armonium|armonio|harmónio|harmônio|orgue expressif|фисгармония|簧风琴|簧風琴|脚踏风琴|풍금|punggeum|リードオルガン|足踏みオルガン|足踏オルガン|ハルモニウム"],[[10],"orgel|pijporgel|pijporgels|kerkorgel|pfeifenorgel|kirchenorgel|orgue|orgues|orgue à tuyaux|organo a canne|órgano|órgano de tubos|órgão|órgão de tubos|орган|管风琴|管風琴|파이프 오르간|파이프오르간|パイプオルガン|パイプ オルガン"],[[11],"sho|sheng|mondorgel|mundorgel|orgue à bouche|organo a bocca|órgano de boca|órgão de boca|笙|생황|saenghwang|khene|khen"],[[12],"vielle à roue|vielle|vielles à roue|drehleier|drehleiern|draailieren|ghironda|zanfona|zanfoña|viela de roda|sanfona de roda|sanfona portuguesa|колесная лира|колёсная лира|手摇琴|手摇弦琴|手搖弦琴|허디거디|ハーディガーディ|ハーディ ガーディ"],[[13],"harmoneon|harmonéons|concertaccordeon|accordéon de concert"],[[0],"trekkspel|trekkspell|pianodragspel|pianotrekkspill|pianotrekkspel|pianoharmonika|klaverharmonika|pianoaccordion|handklaver|dragharmonika|trækharmonika"],[[0,2],"knappdragspel|knappetrekkspill|knappetrekkspel|knapharmonika|kromatiskt dragspel"],[[3],"durspill|diatonisk harmonika|diatoniskt dragspel|torader|enrader",[23]],[[9],"konsertina|koncertina"],[[5],"munspel|munnspill|munnspel"],[[6],"melodika"],[[7],"tramporgel|trøorgel|husorgel|pumpeorgel|stueorgel"],[[10],"piporgel|kyrkorgel|pipeorgel|kirkeorgel|kyrkjeorgel|pibeorgel"],[[11],"munorgel|munnorgel"],[[12],"vevlira|dreielire|drejelire"]])for(const x of n.split('|'))NAMES.set(plain(x),{i,s})
 // Splits the query into words, taking the longest known instrument name as one term
+// cut: splits Chinese, Japanese and Korean words at known terms, because they have no spaces
 const cut=x=>{if(NAMES.has(x)||!/[\u3040-\u30ff\u3400-\u9fff\uac00-\ud7af]/.test(x))return [x];const o=[];let r='';for(let a=0;a<x.length;){let n=Math.min(12,x.length-a);while(n>1&&!NAMES.has(x.slice(a,a+n)))n--;if(n>1){if(r)o.push(r);r='';o.push(x.slice(a,a+n));a+=n}else r+=x[a++]}if(r)o.push(r);return o}
 const terms=q=>{const w=plain(q).split(' ').filter(Boolean).flatMap(cut),o=[];for(let a=0;a<w.length;){let n=Math.min(5,w.length-a);while(n>1&&!NAMES.has(w.slice(a,a+n).join(' ')))n--;const p=w.slice(a,a+n);o.push({w:p,m:NAMES.get(p.join(' '))});a+=n}return o}
 // Words from every language that stand for a style, dance, form or composer
 const more=X=>{for(const [w,s,y,c] of X){const o=NAMES.get(w)||{i:[]};NAMES.set(w,{...o,g:{s,y,c}})}}
 const fits=(t,x)=>(x.m?.i.length&&/[a-zа-я]/.test(x.w)?` ${t.k} `.includes(` ${x.w.join(' ')} `):x.w.every(y=>t.k.includes(y)))||!!x.m&&x.m.i.includes(t.i)&&(!x.m.s||x.m.s.some(y=>t.s.includes(y)))||!!x.m?.g&&(x.m.g.s.some(y=>t.s.includes(y))||x.m.g.y.some(y=>t.y.includes(y))||x.m.g.c.some(y=>t.m.includes(y)))
+
+// ===== Everything by one person =====
+// Track fields: f performers, m composers, g arrangers. Names match when plain() is equal.
 const PK=new Map(),pk=n=>{let k=PK.get(n);if(k==null)PK.set(n,k=plain(n)||n);return k}
 const by=r=>{const k=pk(who.n);return all.filter(t=>!gone.has(t.id)&&t[r].some(n=>pk(n)==k))},ROLE={f:'Performer',m:'Composer',g:'Arranger'}
 const ppl=(r,v)=>v.map(n=>`<button class="fm" data-p="${r}" data-n="${esc(n)}">${esc(n)}</button>`).join(', ')
+
+// ===== Result: calc() fills view, draw() shows it =====
+// Track object: id, t title, a channel or artist, i instrument, s styles, c 0 video / 1 album track / 2 Spotify, y forms,
+// f m g people, l composer is likely, w piece (index in WK) or -1, b arrangement, x [performed, original] forms,
+// k search text, z the same without spaces, r position in tracks.json.
 function calc(){
   const flat=plain($('q').value),w=terms($('q').value),known=w.some(x=>x.m?.i.length&&/[a-zа-я]/.test(x.w)),z=flat.replaceAll(' ',''),i=$('ins').value,y=$('typ').value,d=$('dan').value,co=$('com').value,ar=$('arr').value,G=[...sel]
   base=all.filter(t=>!gone.has(t.id)&&(d===''||t.y.includes(+d))&&(!co||(co=='any'?t.m.some(x=>KC.has(x)):t.m.includes(co)))&&(!ar||t.b&&(ar=='all'||t.g.length))&&(i===''||(i=='sure'?t.i!=8:t.i==i))&&(y===''||t.c==y)&&(w.every(x=>fits(t,x))||z.length>2&&!known&&t.z.includes(z)))
@@ -307,12 +348,15 @@ function draw(){
   $('tot').textContent=nf(all.length);$('cur').textContent=T('({n} tracks)',{n:nf(view.length)})
   $('msg').innerHTML=gone.size?`<span>${T('{n} hidden.',{n:nf(gone.size)})}</span>${last?`<button id="undo">${T('Undo last')}</button>`:''}<button id="back">${T('Restore all')}</button>`:''
 }
+
+// ===== Controls =====
 const reset=()=>{ver=-1;who=null;page=0;draw()}
 $('q').oninput=$('ins').onchange=$('typ').onchange=$('dan').onchange=$('com').onchange=$('arr').onchange=reset
 $('folds').onclick=e=>{const b=e.target.closest('button');if(b){const g=ids(+b.dataset.s),on=g.some(x=>sel.has(x));g.forEach(x=>on?sel.delete(x):dim(x)!=2&&sel.add(x));reset()}}
 $('subs').onclick=e=>{const b=e.target.closest('button');if(b){const v=+b.dataset.v;sel.has(v)?sel.delete(v):sel.add(v);reset();$('subs').querySelector(`[data-v="${v}"]`)?.focus()}}
 $('wide').onclick=()=>{wide=!wide;draw()}
 $('every').onclick=e=>{const v=e.target.dataset?.e;if(v){every=v=='1';reset()}}
+// "Previous search": the last 20 cleared searches
 const past=[],FL=['ins','typ','dan','com','arr'],keep=(q=$('q').value)=>{const o={q,f:FL.map(i=>$(i).value),s:[...sel],every,ver,who,from,page,n:label()};if(o.q||o.s.length||o.ver>=0||o.who||o.f.some(x=>x)){past.push(o);if(past.length>20)past.shift()}showPast()}
 const showPast=()=>{const o=past.at(-1);$('prevs').hidden=!o;$('prevs').title=o?.n||''}
 document.addEventListener('click',e=>{if(e.target.closest?.('#none,#nosty,#nofil,#open,[data-c]'))keep()},true)
@@ -332,6 +376,8 @@ $('list').addEventListener('click',e=>{const b=e.target.closest('[data-p]');if(b
 $('roles').onclick=e=>{const b=e.target.closest('[data-p]');if(b)open(b.dataset)}
 $('miss').onclick=e=>{if(e.target.id=='open'){['ins','dan','typ','com','arr'].forEach(i=>$(i).value='');sel.clear();every=false;reset()}}
 $('msg').onclick=e=>{if(e.target.id=='undo')gone.delete(last);else if(e.target.id=='back')gone.clear();else return;last=null;save();draw()}
+
+// ===== Sorting, playlist script and links =====
 const pick=()=>view.filter(yt).slice(0,+document.querySelector('[name=n]:checked').value)
 const order=()=>{const o=$('ord').value;for(const t of all)t.q=o=='t'?t.k:o=='f'?(t.f[0]?plain(t.f[0]):'\uffff')+' '+t.k:o=='m'?(t.m[0]?plain(t.m[0]).split(' ').at(-1)+' '+plain(t.m[0]):'\uffff')+' '+t.k:'';all.sort(o?(a,b)=>a.q<b.q?-1:a.q>b.q?1:0:(a,b)=>a.r-b.r)}
 $('ord').onchange=()=>{order();seed=0;page=0;draw()}
@@ -374,6 +420,8 @@ async function copy(text,done){
 }
 $('script').onclick=()=>{const p=pick();p.length?copy(code(p.map(t=>t.id),T('The Squeezebox Jukebox')+(label()?': '+label():'')),T('Script with {n} tracks copied.',{n:nf(p.length)})):$('copied').textContent=T('There are no YouTube tracks in this selection.')}
 $('links').onclick=()=>{const p=view.slice(0,+document.querySelector('[name=n]:checked').value);copy(p.map(url).join('\n'),T('{n} links copied.',{n:nf(p.length)}))}
+
+// ===== Shortcuts: go({q, ins, dan, com, arr, sel:[style names], every, seed}) sets a complete search =====
 const go=d=>{for(const i of ['ins','typ','dan','com','arr'])$(i).value=d[i]||'';$('q').value=d.q||'';sel=new Set((d.sel||[]).map(n=>STY.indexOf(n)));every=!!d.every;seed=d.seed?1+Math.floor(Math.random()*2e9):0;ver=-1;who=null;page=0;draw();document.querySelector('.tools').scrollIntoView();$('where').focus({preventScroll:true})}
 const versions=n=>{go({});ver=WK.indexOf(n);from=0;draw()}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-go],[data-ver]');if(b)b.dataset.go?go(JSON.parse(b.dataset.go)):versions(b.dataset.ver);const a=e.target.closest('.jump2 a');if(a){e.preventDefault();$(a.hash.slice(1)).scrollIntoView()}})
@@ -382,20 +430,24 @@ const link=(o,n,c)=>`<li><button data-go="${esc(JSON.stringify(o))}">${esc(n)}</
 function shelves(){
   const I={},S={},A={};for(const t of all){I[t.i]=(I[t.i]||0)+1;for(const x of t.s)S[x]=(S[x]||0)+1;if(t.b)for(const x of t.m)if(KC.has(x))A[x]=(A[x]||0)+1}
   $('sIns').innerHTML=Object.keys(I).filter(i=>i!=8).sort((a,b)=>I[b]-I[a]).map(i=>link({ins:i},T(INS[i]),I[i])).join('')
-  $('sEns').innerHTML=STY.map((n,i)=>i).filter(i=>i>=SZ0&&i<68&&S[i]).map(i=>link({sel:[STY[i]]},T(STY[i]),S[i])).join('')
+  $('sEns').innerHTML=STY.map((n,i)=>i).filter(i=>ENS.has(i)&&S[i]).map(i=>link({sel:[STY[i]]},T(STY[i]),S[i])).join('')
   $('sRec').innerHTML=STY.map((n,i)=>i).filter(i=>dim(i)==0&&S[i]).sort((a,b)=>S[b]-S[a]).map(i=>link({sel:[STY[i]]},T(STY[i]),S[i])).join('')
   $('sArr').innerHTML=Object.keys(A).sort((a,b)=>A[b]-A[a]).slice(0,13).map(n=>link({com:n,arr:'all'},n,A[n])).join('')+link({arr:'named'},T('With a named arranger'),all.filter(t=>t.b&&t.g.length).length)
   $('sVer').innerHTML=[...BY].sort((a,b)=>b[1].length-a[1].length).slice(0,14).map(([w,v])=>`<li><button data-ver="${esc(WK[w])}">${esc(WK[w])}</button><span>${nf(v.length)}</span></li>`).join('')
   const v=WK.indexOf('Libertango');$('try').innerHTML=T('Try')+' '+[['Bach on bandoneon',{com:'Johann Sebastian Bach',ins:'1'}],['accordion quartets',{sel:['Quartet','Accordions only']}],['forró on sanfona',{ins:'4',sel:['Forró & nordestino']}],['sheng and khaen',{ins:'11'}]].map(([n,o])=>`<button data-go="${esc(JSON.stringify(o))}">${T(n)}</button>`).join('')+(v<0?'':`<button data-ver="Libertango">${T('{n} Libertangos',{n:nf(BY.get(v).length)})}</button>`)
 }
+
+// ===== Start: choose the language, load the data =====
 RL.push(()=>{if(all.length){shelves();draw();showPast()}})
 $('lang').innerHTML=LANGS.map(([c,n])=>`<option value="${c}">${n}</option>`).join('')
 let LQ=0
+// The "await 0" lets the rest of this script run first; without it the English start skipped parts of the page
 const setLang=async c=>{const n=++LQ;let d={};if(c!='en')try{const r=await fetch(`lang/${c}.json`);if(!r.ok)throw 0;d=await r.json()}catch{c='en'}
-  if(n!=LQ)return;TR=d;LG=c;$('lang').value=c;paint()}
+  await 0;if(n!=LQ)return;TR=d;LG=c;$('lang').value=c;paint()}
 $('lang').onchange=()=>{const c=$('lang').value;try{localStorage.setItem('lang',c)}catch{}history.replaceState(null,'','?lang='+c);setLang(c)}
 const first=()=>{let c=new URLSearchParams(location.search).get('lang')||'';if(LANGS.some(x=>x[0]==c))return c;try{c=localStorage.getItem('lang')||''}catch{}if(LANGS.some(x=>x[0]==c))return c
   for(const l of navigator.languages||[navigator.language||'en']){const x=l.toLowerCase(),k=/^zh-(tw|hk|mo|hant)/.test(x)?'tw':x=='pt-br'?'br':x.slice(0,2);if(LANGS.some(y=>y[0]==k))return k}return 'en'}
+// Joins tracks.json and people.json by position; see CLAUDE.md for both formats
 const start=async(d={})=>{
   const LP=setLang(d.lang||first())
   fetch('lang/search.json').then(r=>r.json()).then(x=>{more(x);if(all.length&&$('q').value)draw()}).catch(()=>{})
@@ -411,6 +463,11 @@ const start=async(d={})=>{
   }catch{$('where').textContent=T('The track list did not load. Reload the page to try again.')}
 }
 start({})
+
+// ===== Page: instrument names =====
+// D [instrument, description, [names per language in the order of L]]; "name=pronunciation", several with ";"
+// R [region, names, meaning], F [word, [[where, what it means there]]], L language names, C language codes.
+// HM: position in L of each page language, so that the reader's own language comes first.
 {const D=[["Accordion","Bellows with buttons or keys for the right hand and fixed chords on the left. From musette and schlager to forró and folk.",["accordeon","accordion","accordéon","Akkordeon","dragspel","trekkspill","trekkspel","harmonika;akkordeon","fisarmonica","acordeón","acordeão","acordeon;sanfona;gaita","手风琴=shǒufēngqín","아코디언=akodieon;손풍금=sonpunggeum, older","アコーディオン=akōdion;手風琴=tefūkin, older","аккордеон=akkordeon;гармоника=garmonika"]],["Piano accordion","Accordion with piano keys on the right. The usual model in Italy, Scotland, Germany and northeastern Brazil.",["pianoaccordeon","piano accordion","accordéon-piano","Pianoakkordeon","pianodragspel","pianotrekkspill","pianotrekkspel","pianoharmonika;klaverharmonika","fisarmonica a pianoforte","acordeón piano","acordeão de teclas","acordeon de teclas","键盘式手风琴=jiànpánshì shǒufēngqín","피아노 아코디언=piano akodieon","ピアノアコーディオン=piano akōdion","фортепианный аккордеон=fortepiannyy akkordeon"]],["Chromatic button accordion","Each button gives the same note on push and pull. Mainly musette, Scandinavian and classical music.",["knopaccordeon","chromatic button accordion","accordéon chromatique","Knopfakkordeon","knappdragspel","knappetrekkspill","knappetrekkspel","knapharmonika","fisarmonica a bottoni","acordeón cromático de botones","acordeão de botões","acordeon de botões","键钮式手风琴=jiànniǔshì shǒufēngqín","버튼 아코디언=beoteun akodieon","ボタンアコーディオン=botan akōdion","кнопочный аккордеон=knopochnyy akkordeon"]],["Bayan","Russian and Ukrainian button accordion with a full, dark sound. Folk music and the concert hall.",["bajan","bayan","bayan","Bajan","bajan","bajan","bajan","bajan","bayan","bayán","bayan","bayan","巴扬=bāyáng","바얀=bayan","バヤン=bayan","баян=bayan"]],["Diatonic accordion","Push and pull give different notes on the same button. The classic instrument for country dances.",["trekzak;diatonische accordeon","melodeon;button accordion","accordéon diatonique;diato","diatonisches Akkordeon;Handharmonika","durspel","durspill;torader","durspel;torader","diatonisk harmonika","organetto","acordeón diatónico","concertina portuguesa","gaita-ponto;sanfona de oito baixos","全音阶手风琴=quányīnjiē shǒufēngqín","다이아토닉 아코디언=daiatonik akodieon","ダイアトニックアコーディオン=daiatonikku akōdion","гармонь=garmon;гармошка=garmoshka"]],["Bandoneon","Square, with buttons on both sides and no fixed chords. Born in Germany, made famous by tango.",["bandoneon","bandoneon","bandonéon","Bandoneon;Bandonion","bandoneon","bandoneon","bandoneon","bandoneon","bandoneon","bandoneón;fueye","bandoneon","bandoneon","班多钮=bānduōniǔ","반도네온=bandoneon","バンドネオン=bandoneon","бандонеон=bandoneon"]],["Harmonéon","French concert accordion by Pierre Monichon, from 1948. Built for classical music.",["harmonéon","harmoneon","harmonéon;accordéon de concert","Harmoneon","harmonéon","harmonéon","harmonéon","harmonéon","harmoneon","harmoneon","harmoneon","harmoneon","","","","гармонеон=garmoneon"]],["Concertina","Small and usually hexagonal, with single notes on both sides. Irish dance music, English folk and sea shanties.",["concertina","concertina","concertina","Konzertina","concertina","konsertina","konsertina","concertina","concertina","concertina","concertina inglesa","concertina","六角手风琴=liùjiǎo shǒufēngqín","콘서티나=konseotina","コンサーティーナ=konsātīna","концертина=kontsertina"]],["Harmonica","The same kind of reeds, blown by mouth. Blues, jazz, country and a lot of pop from Hong Kong and Taiwan.",["mondharmonica","harmonica;mouth organ","harmonica","Mundharmonika","munspel","munnspill","munnspel","mundharmonika","armonica a bocca","armónica","harmónica","gaita de boca;harmônica","口琴=kǒuqín","하모니카=hamonika","ハーモニカ=hāmonika","губная гармоника=gubnaya garmonika;губная гармошка"]],["Melodica","Wind instrument with piano keys. A school instrument in Japan and Korea, a reggae sound in Jamaica.",["melodica","melodica","mélodica","Melodica","melodika","melodika","melodika","melodika","melodica;diamonica","melódica","melódica","escaleta","口风琴=kǒufēngqín","멜로디언=mellodieon","鍵盤ハーモニカ=kenban hāmonika;ピアニカ=pianika, brand name","мелодика=melodika"]],["Harmonium","Cabinet with a keyboard and foot or hand bellows. Parlour and church in Europe, singing accompaniment in India.",["harmonium;traporgel","harmonium;reed organ;pump organ","harmonium","Harmonium","harmonium;tramporgel","harmonium;trøorgel;husorgel","harmonium;trøorgel","harmonium;stueorgel","armonium;armonio","armonio","harmónio","harmônio","簧风琴=huángfēngqín","풍금=punggeum","リードオルガン=rīdo orugan;足踏みオルガン=ashibumi orugan","фисгармония=fisgarmoniya"]],["Pipe organ","Air through pipes instead of past reeds alone. Mostly church music.",["pijporgel","pipe organ","orgue","Orgel;Pfeifenorgel","piporgel;kyrkorgel","pipeorgel;kirkeorgel","pipeorgel;kyrkjeorgel","pibeorgel;kirkeorgel","organo a canne","órgano de tubos","órgão de tubos","órgão de tubos","管风琴=guǎnfēngqín","파이프 오르간=paipeu oreugan","パイプオルガン=paipu orugan","орган=organ"]],["Mouth organ","A bundle of bamboo pipes with free reeds. The Asian ancestor of the whole family.",["mondorgel","sheng;sho","orgue à bouche","Mundorgel","munorgel","munnorgel","munnorgel","mundorgel","organo a bocca","órgano de boca","órgão de boca","órgão de boca","笙=shēng","생황=saenghwang","笙=shō","губной орган=gubnoy organ"]],["Hurdy-gurdy","A string instrument, so not a wind instrument at all: a wheel rubs the strings. Included because its drone fits this family so well.",["draailier","hurdy-gurdy","vielle à roue","Drehleier","vevlira","dreielire","dreielire","drejelire","ghironda","zanfona","sanfona portuguesa","viela de roda","手摇弦琴=shǒuyáo xiánqín","허디거디=heodigeodi","ハーディ・ガーディ=hādi gādi","колёсная лира=kolyosnaya lira"]]],R=[["Bavaria and Austria","Ziach;Zugin;Quetschn;Faltenradio","Steirische harmonika, a diatonic accordion"],["Germany, colloquial","Schifferklavier;Quetschkommode","accordion"],["Switzerland","Schwyzerörgeli;Handorgel","small diatonic model; accordion"],["France","piano à bretelles","accordion, literally “piano with braces”"],["Quebec","musique à bouche;ruine-babines","harmonica"],["Scotland","moothie","harmonica"],["United States","blues harp;French harp","harmonica"],["English-speaking countries","squeezebox","nickname for accordion, melodeon and concertina"],["Abruzzo","du' botte","organetto with two basses"],["Basque Country","trikitixa","diatonic accordion"],["Northeastern Argentina","verdulera","diatonic, two rows and eight basses"],["Argentina and Uruguay","acordeona;cordeona","accordion, folk form"],["Buenos Aires","fueye","bandoneon, in tango slang: “bellows”"],["Rio Grande do Sul","gaita;gaita-ponto;botoneira","accordion; diatonic accordion"],["Northeastern Brazil","pé de bode;fole de oito baixos","diatonic, eight basses"],["Russia","гармонь;гармошка","diatonic accordion (garmon, garmoshka)"],["Sweden","handklaver;dragharmonika","older names and nicknames for dragspel"],["Norway","torader;enrader","diatonic with two rows; with one row"],["Denmark","trækharmonika","accordion, literally “pull harmonica”"],["Finland","haitari;hanuri","accordion"]],L=["Dutch", "English", "French", "German", "Swedish", "Norwegian (Bokmål)", "Norwegian (Nynorsk)", "Danish", "Italian", "Spanish", "Portuguese", "Brazilian Portuguese", "Chinese", "Korean", "Japanese", "Russian"],C=["nl", "en", "fr", "de", "sv", "nb", "nn", "da", "it", "es", "pt-PT", "pt-BR", "zh", "ko", "ja", "ru"],F=[["gaita",[["Southern Brazil","accordion"],["Rest of Brazil","harmonica"],["Northern Spain, Portugal","bagpipes"],["Colombia","flute"]]],["sanfona",[["Brazil","accordion"],["Portugal","hurdy-gurdy"]]],["concertina",[["English, Dutch","hexagonal concertina"],["Portugal","diatonic accordion"],["Northeastern Brazil","sometimes the eight-bass accordion"]]],["harmonika / harmonica",[["Austria, Balkans, Denmark","accordion"],["English, French","harmonica"]]],["melodeon / melodion",[["England","diatonic accordion"],["Ireland","one-row accordion"],["America, 19th century","harmonium"],["Japan, Korea","melodica"]]],["organetto",[["Italian folk music","diatonic accordion"],["Medieval music","small portable pipe organ"]]],["realejo",[["Portugal","barrel organ"],["Northeastern Brazil","harmonica"]]],["笙",[["China: shēng","mouth organ with a wide range, often solo"],["Japan: shō","court music, soft chords"]]]]
 const nb=(s,c)=>s.split(';').map(x=>{const [n,p]=x.split('=');return `<button data-n="${esc(n)}"${c?` lang="${c}"`:''}>${esc(n)}</button>${p?`<small>${esc(p.replace(', older',', '+T('older')))}</small>`:''}`}).join('')
 const HM={en:1,nl:0,fr:2,de:3,it:8,es:9,pt:10,br:11,zh:12,tw:12,ko:13,ja:14,ru:15}
@@ -428,6 +485,8 @@ $('comp2').onclick=()=>$('tocomp').onclick()
 document.querySelectorAll('.back').forEach(b=>b.onclick=()=>{show(false);$('tonames').focus()})
 document.querySelector('.jump').onclick=e=>{const a=e.target.closest('a');if(a){e.preventDefault();$(a.hash.slice(1)).scrollIntoView()}}
 $('names').addEventListener('click',e=>{const b=e.target.closest('[data-n]');if(!b)return;show(false);for(const i of ['ins','typ','dan','com','arr'])$(i).value='';sel.clear();every=false;$('q').value=b.dataset.n;reset();$('where').scrollIntoView({block:'center'})})}
+
+// ===== Page: composers by period (composers.json) =====
 {const X={"born":"b. ","dec":"Born in the ","des":"s","c":"composers","f":"with recordings","wk":"Works, treatises and collections","wh":["Work or collection","Date","Type","Place","Composer"],"none":"Nothing found.","unk":"abbreviated name or uncertain dates","ty":{"H":"manuscript","D":"print","T":"treatise or theory","A":"anonymous repertoire","V":"collection"},"rec":"recordings","rec1":"recording","err":"The composers did not load. Reload the page to try again.","vs":"to","noy":"without a usable birth year are only in the list."},num=n=>nf(n)
 let C=null,per='',cv='list',only=false;const cnt=new Map()
 const NOW=new Date().getFullYear(),yr=c=>c[2]==-1?T('b. {y}',{y:c[1]}):`${c[1]||'?'}–${c[2]||'?'}`,name=c=>c[4]&&cnt.get(c[4])?`<button class="on" data-cn="${esc(c[4])}">${esc(c[0])}</button>`:esc(c[0]),flag=c=>c[3]=='1'?` <small title="${T(X.unk)}">?</small>`:''
@@ -462,6 +521,8 @@ $('cq').oninput=()=>C&&comps()
 $('comps').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!C)return;const d=b.dataset
   if('cp' in d){per=d.cp;comps();document.querySelector(`[data-cp="${per}"]`).focus()}else if(d.cv){cv=d.cv;comps()}else if(b.id=='conly'){only=!only;comps()}
   else if(d.cn){cshow(false);for(const i of ['ins','typ','dan','arr'])$(i).value='';$('q').value='';sel.clear();every=false;seed=0;if(![...$('com').options].some(o=>o.value==d.cn))$('com').insertAdjacentHTML('beforeend',`<option>${esc(d.cn)}</option>`);$('com').value=d.cn;reset();$('where').scrollIntoView({block:'center'})}})}
+
+// ===== Page: dances and forms (forms.json) =====
 {const X={"k":{"d":"Dances","s":"Songs","f":"Forms","g":"Genres"},"one":{"d":"dance","s":"song","f":"form","g":"genre"},"all":"All","only":"Only with recordings","rec":"recordings","rec1":"recording","of":"kinds","none":"Nothing found.","err":"The explanations did not load. Reload the page to try again.","loc":"en"};let F=null,kind='',only=false;const cnt=new Map(),num=n=>nf(n),reg=x=>x.split(/( and (?:the )?|; also | \(|\))/).map((p,i)=>i%2?({' (':' (',')':')'})[p]??T(p.startsWith(' and')?' and ':p):T(p)).join(''),met=x=>x.replace(/ or | and |changing|free|varies/g,w=>T(w)),als=x=>x.replace(/^also /,()=>T('also')+' ').replace(' or ',()=>T(' or '))
 function forms(){
   $('fkind').innerHTML=[['','All'],...Object.entries(X.k)].map(([k,l])=>`<button data-fk="${k}" aria-pressed="${kind==k}">${T(l)} <span>${F.filter(x=>!k||x[2]==k).length}</span></button>`).join('');$('fonly').setAttribute('aria-pressed',only)
