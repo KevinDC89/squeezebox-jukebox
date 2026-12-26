@@ -34,3 +34,13 @@ Add `?lang=` to the address to link to one language: `en`, `nl`, `fr`, `de`, `it
 A push to `main` is live on GitHub Pages within a few minutes. To run the site on your own computer: `python3 -m http.server`, then open http://localhost:8000.
 
 Found a mistake or a missing recording? Open an issue with the link.
+
+## Licence
+
+Copyright © 2026 KevinDC89
+
+- **Code:** [GNU GPL, version 3 or later](LICENSE). This covers the styles and script in `index.html` and everything in `tools/` except `tools/data/`. It comes without any warranty.
+- **Data and texts:** [Creative Commons Attribution-ShareAlike 4.0 International](LICENSE-DATA) (CC BY-SA 4.0). This covers the selection and labelling of the recordings, the explanations, the translations, the documentation, the pictures, `tools/data/`, all JSON files, and the texts and lists in `index.html`. Please credit "The Squeezebox Jukebox by KevinDC89" with a link to this page, and say what you changed.
+- **Fonts:** Figtree and Oleo Script keep their own SIL Open Font License; see `fonts/`.
+
+The music and videos behind the links, and the titles and names as such, belong to their owners. These licences give no rights to them.
