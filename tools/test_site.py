@@ -44,6 +44,10 @@ with sync_playwright() as p:
         page.click("#nosty"); page.select_option("#dan", "0"); page.click("#nofil"); page.click("#prevs")
         need(page.input_value("#dan") == "0", "Previous search does not restore the filter")
         page.click("#none")
+        page.fill("#danq", "polk"); page.press("#danq", "Enter")
+        need(page.input_value("#dan") == "2", "typing a dance does not choose it")
+        page.fill("#comq", "piazzolla"); need(page.locator("#coml li").count() > 0, "no suggestions for a composer")
+        page.press("#comq", "Escape"); page.click("#none")
         for button, back, content in (("#tonames", "#names .go.back", "#nlist section"), ("#tocomp", ".cback", "#cout li"),
                                       ("#toforms", ".fback", "#fout li")):
             page.click(button); page.wait_for_selector(content)
