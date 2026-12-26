@@ -156,7 +156,7 @@ button,.btn{cursor:pointer;font-weight:600}
 <section class="w how" id="inside"><h2>What’s inside</h2>
 <p>Everything below is a shortcut: click a name to see and play its recordings.</p>
 <div class="shelf"><div><h3>Instruments</h3><ul id="sIns"></ul></div><div><h3>Duos to orchestras</h3><ul id="sEns"></ul></div><div><h3>Arranged for these instruments</h3><ul id="sArr"></ul></div><div><h3>Most recorded pieces</h3><ul id="sVer"></ul></div><div class="wide"><h3>Recommended by others</h3><ul id="sRec"></ul></div></div>
-<p>The folds of the accordion at the top hold more than 50 styles, from medieval dances to metal. There are 33 dances and 15 concert forms as well, such as waltz, polka, csárdás, fugue and étude.</p></section>
+<p>The folds of the accordion at the top hold more than 50 styles, from medieval dances to metal. There are more than 250 dances and forms as well, such as waltz, polka, csárdás, fugue and étude.</p></section>
 <section class="w how" id="search"><h2>How to search</h2>
 <dl class="tips">
 <div><dt>Type anything</dt><dd>The search bar looks through titles, performers, composers, arrangers, styles and instruments at once. Words can be in any order: <button data-go='{"q":"piazzolla barradas"}'>piazzolla barradas</button></dd></div>
@@ -165,6 +165,8 @@ button,.btn{cursor:pointer;font-weight:600}
 <div><dt>Learn the dances and forms</dt><dd>What is the difference between a bourrée and a branle, or a xote and a baião? A separate page explains them and links to the recordings. <button id="form2">Open the dances and forms</button></dd></div>
 <div><dt>Pull open the folds</dt><dd>Each fold opens a group of styles. Several styles together show tracks with any of them; switch Match to All labels to find crossovers, such as <button data-go='{"sel":["Baroque","Tango nuevo"],"every":true}'>baroque and tango nuevo at once</button>.</dd></div>
 <div><dt>Combine filters</dt><dd>Dance, composer, arrangements, instrument and style all work together: <button data-go='{"com":"Johann Sebastian Bach","ins":"1"}'>Bach on bandoneon</button>, <button data-go='{"sel":["Klezmer","Trio"]}'>klezmer trios</button>, <button data-go='{"sel":["Metal & hard rock"],"ins":"12"}'>hurdy-gurdy metal</button>.</dd></div>
+<div><dt>Choose several at once</dt><dd>Pick a second dance, composer or instrument and the first stays on: you see tracks with any of them. Under the list, the × behind a choice removes only that one. <button data-go='{"dan":["Waltz","Mazurka"],"ins":"9"}'>Waltzes and mazurkas on concertina</button></dd></div>
+<div><dt>Type in a filter</dt><dd>Dance or form, Composer and Instrument also have a field to type in. Suggestions appear while you type. The number behind each one counts the tracks that fit your other choices too.</dd></div>
 <div><dt>Start again, in part or completely</dt><dd><b>Clear</b> above a list resets that one list. <b>Clear filters</b> resets all the lists. <b>Clear styles</b>, beside the search bar, switches off every style. <b>Clear all</b>, in the bar that stays on screen while you scroll, does all of this and empties the search bar. Your sort order, shuffle and hidden tracks stay as they are.</dd></div>
 <div><dt>Go back to a search</dt><dd>Cleared too much? <b>Previous search</b> appears beside Clear filters and brings back your words, styles, filters and page. Click again to go further back, up to 20 cleared searches. It remembers them until you reload the page, and skips words you only typed over.</dd></div>
 <div><dt>Follow a name</dt><dd>Click the performer, composer or arranger under a track to see everything by that person. Back to the list returns you to your search.</dd></div>
@@ -478,8 +480,8 @@ async function copy(text,done){
 $('script').onclick=()=>{const p=pick();p.length?copy(code(p.map(t=>t.id),T('The Squeezebox Jukebox')+(label()?': '+label():'')),T('Script with {n} tracks copied.',{n:nf(p.length)})):$('copied').textContent=T('There are no YouTube tracks in this selection.')}
 $('links').onclick=()=>{const p=view.slice(0,+document.querySelector('[name=n]:checked').value);copy(p.map(url).join('\n'),T('{n} links copied.',{n:nf(p.length)}))}
 
-// ===== Shortcuts: go({q, ins, dan, com, arr, sel:[style names], every, seed}) sets a complete search =====
-const go=d=>{plus={};for(const i of ['ins','typ','dan','com','arr'])$(i).value=d[i]||'';$('q').value=d.q||'';sel=new Set((d.sel||[]).map(n=>STY.indexOf(n)));every=!!d.every;seed=d.seed?1+Math.floor(Math.random()*2e9):0;ver=-1;who=null;page=0;draw();document.querySelector('.tools').scrollIntoView();$('where').focus({preventScroll:true})}
+// ===== Shortcuts: go({q, ins, dan, com, arr, sel:[style names], every, seed}) sets a complete search; ins, dan and com may be lists =====
+const go=d=>{plus={};for(const i of ['ins','typ','dan','com','arr']){const v=[].concat(d[i]??[]).map(x=>i=='dan'&&TYP.includes(x)?String(TYP.indexOf(x)):String(x)),n=v.pop()??'';$(i).value=n;if(v.length)plus[i]={v:n,x:v}}$('q').value=d.q||'';sel=new Set((d.sel||[]).map(n=>STY.indexOf(n)));every=!!d.every;seed=d.seed?1+Math.floor(Math.random()*2e9):0;ver=-1;who=null;page=0;draw();document.querySelector('.tools').scrollIntoView();$('where').focus({preventScroll:true})}
 const versions=n=>{go({});ver=WK.indexOf(n);from=0;draw()}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-go],[data-ver]');if(b)b.dataset.go?go(JSON.parse(b.dataset.go)):versions(b.dataset.ver);const a=e.target.closest('.jump2 a');if(a){e.preventDefault();$(a.hash.slice(1)).scrollIntoView()}})
 $('wow').onclick=()=>{const c={};for(const t of all)for(const x of t.s)c[x]=(c[x]||0)+1;const p=Object.keys(c).filter(x=>dim(+x)==3&&c[x]>=60&&!sel.has(+x));go({sel:[STY[p[Math.floor(Math.random()*p.length)]]],seed:1})}
