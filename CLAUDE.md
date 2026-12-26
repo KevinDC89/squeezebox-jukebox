@@ -1,7 +1,8 @@
 # The Squeezebox Jukebox
 
 Static website with about 172,000 links to accordion and free-reed music, in 13 language versions.
-Live: https://kevindc89.github.io/squeezebox-jukebox/ (GitHub Pages, branch `main`, folder `/`). A push to `main` is live within minutes.
+Live: https://squeezebox-jukebox.gtschlckx.be/ (GitHub Pages, branch `main`, folder `/`). A push to `main` is live within minutes.
+The file `CNAME` holds the site's own address: do not remove it. The old address, kevindc89.github.io/squeezebox-jukebox, redirects to it.
 
 There is no build step and no framework. `index.html` holds all HTML, CSS and JavaScript and is edited directly. The Python scripts in `tools/` only maintain the data; the site does not need them. The maintainer works in the browser and does not run Python: run the tools for them.
 
