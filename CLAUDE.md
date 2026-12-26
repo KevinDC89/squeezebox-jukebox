@@ -37,6 +37,10 @@ Exact formats: [docs/data-format.md](docs/data-format.md).
 - `T('...')` keys must be literal strings, so that `check.py` can find them.
 - The number of recordings also appears in `index.html` (`#tot`) and `README.md`; the tools update it.
 
+## Visitor counter
+
+The last script in `index.html` loads GoatCounter from `stats.gtschlckx.be`, the maintainer's own server. Keep it when you edit the page. If that server is down, the site still works, only without counting. It is the only outside script; do not add others unasked.
+
 ## Licences
 
 Code: GPL-3.0-or-later (`LICENSE`). Data, texts, translations and pictures: CC BY-SA 4.0 (`LICENSE-DATA`). The README says what falls under which. Only add code or text from others when its licence allows this, and credit it.

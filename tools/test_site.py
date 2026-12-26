@@ -23,6 +23,7 @@ digits = lambda s: "".join(c for c in s if c.isdigit())
 
 with sync_playwright() as p:
     page = p.chromium.launch().new_page()
+    page.route(lambda u: not u.startswith(url), lambda r: r.abort())  # leave the visitor counter alone
     page.on("pageerror", lambda e: problems.append(f"script error: {e}"))
     page.on("response", lambda r: problems.append(f"{r.status} {r.url}") if r.status > 399 else None)
     for lang in sys.argv[1:] or ["en"] + LANGS:

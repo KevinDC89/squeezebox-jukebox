@@ -544,4 +544,8 @@ $('list').addEventListener('click',e=>{const f=e.target.dataset?.f;if(f)fopen(f)
 $('forms').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!F)return;const d=b.dataset
   if('fk' in d){kind=d.fk;forms();document.querySelector(`[data-fk="${kind}"]`).focus()}else if(b.id=='fonly'){only=!only;forms()}
   else if(d.ff){fshow(false);for(const i of ['ins','typ','com','arr'])$(i).value='';$('q').value='';sel.clear();every=false;seed=0;$('dan').value=d.ff;reset();$('where').scrollIntoView({block:'center'})}})}
-}</script></body></html>
+}</script>
+<!-- Visitor counter: GoatCounter on the maintainer's own server. It does not count visits on localhost. -->
+<script data-goatcounter="https://stats.gtschlckx.be/count"
+        async src="//stats.gtschlckx.be/count.js"></script>
+</body></html>
