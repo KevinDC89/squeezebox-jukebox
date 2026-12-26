@@ -69,7 +69,7 @@ button,.btn{cursor:pointer;font-weight:600}
 <li><b>Line-ups:</b> solo players, duos to nonets, accordion orchestras, and accordion with strings, orchestra or band.</li></ul>
 <p>Do YouTube and Spotify keep serving you the same few tunes? Their suggestions tend to circle around what you already played. Here nothing is chosen for you. Pull open a fold, or type a tune, a player or the name of an instrument in your own language. Or let chance take you to a corner you have never heard.</p>
 <p><button class="go" id="wow">Surprise me</button></p>
-<nav class="jump2" aria-label="On this page"><a href="#inside">What’s inside</a><a href="#search">How to search</a><a href="#keep">Make your own playlist</a></nav>
+<nav class="jump2" aria-label="On this page"><a href="#inside">What’s inside</a><a href="#search">How to search</a><a href="#keep">Make your own playlist</a><a href="#suggest">Suggest a recording</a></nav>
 <div class="box">
 <div class="case l" aria-hidden="true"><svg viewBox="0 0 100 220" id="btns" preserveAspectRatio="xMidYMid slice"></svg></div>
 <div id="folds" role="group" aria-label="Styles"></div>
@@ -127,6 +127,8 @@ button,.btn{cursor:pointer;font-weight:600}
 .size label{display:flex;gap:12px;align-items:center;min-height:48px;border-top:1px solid #56303a;cursor:pointer}
 .size label>span:last-child{margin-left:auto;color:#e5c3ca}.size input{min-height:0;width:20px;height:20px;accent-color:var(--pearl)}
 .note{font-size:15px;color:#e5c3ca;margin-top:14px}
+#sug{display:grid;gap:6px;max-width:70ch}#sug label{margin-top:8px;font-weight:600}#sug textarea,#sug input{width:100%;font:inherit;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:10px 14px}#sug textarea{resize:vertical}#sug button{justify-self:start;margin-top:10px;min-height:44px;padding:8px 18px;border-radius:8px;background:var(--pearl);color:var(--deep);text-decoration:none}#sug button:disabled{opacity:.6}
+#sugs{display:grid;gap:8px;max-width:70ch}#sugs:empty{display:none}#sugs p{border-inline-start:4px solid var(--pearl);padding:4px 12px;overflow-wrap:anywhere}#sugs p.bad{border-color:var(--red)}
 #out{width:100%;height:110px;margin-top:12px;font:13px/1.4 ui-monospace,monospace;background:#2c1218;color:#fff;border-color:#56303a}
 @media(max-width:760px){.keep .g{grid-template-columns:1fr}}
 .shelf{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,235px),1fr));gap:28px 36px;margin-top:14px}.how h3{font:700 19px/1.25 Figtree,system-ui,sans-serif;margin:0 0 6px}.shelf .wide{grid-column:1/-1}.shelf .wide ul{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,235px),1fr));column-gap:36px}.shelf ul{list-style:none;margin:0;padding:0}.shelf ul.x{list-style:none;margin:0;padding:0}.shelf li{display:flex;justify-content:space-between;gap:12px;align-items:center;border-top:1px solid var(--line)}.shelf li button{flex:0 1 auto;padding-block:6px}.shelf li span{flex:none;color:var(--soft);font-variant-numeric:tabular-nums}
@@ -169,6 +171,13 @@ button,.btn{cursor:pointer;font-weight:600}
 <div><dt>Compare versions</dt><dd>“Other versions” under a track lists the same piece by other performers, often on another instrument. Try <button data-ver="Libertango">Libertango</button> or <button data-ver="La cumparsita">La cumparsita</button>.</dd></div>
 <div><dt>Let chance decide</dt><dd>Shuffle mixes whatever you have selected. <button data-go='{"seed":1}'>Shuffle everything</button> Surprise me, at the top, picks one style at random. Rare styles get the same chance as popular ones.</dd></div>
 </dl></section>
+<section class="w how" id="suggest"><h2>Suggest a recording</h2>
+<p>Do you miss a recording with accordion or another free-reed instrument? Send its YouTube or Spotify link. The maker of this page decides whether it is added to the list.</p>
+<form id="sug" novalidate><label for="sugl">Links, one per line (at most 10)</label><textarea id="sugl" rows="3" placeholder="https://youtu.be/…" autocapitalize="off" spellcheck="false"></textarea>
+<label for="sugr">Remark, such as the performer or composer (optional)</label><input id="sugr" type="text" maxlength="180" autocomplete="off">
+<button id="sugb">Send suggestion</button></form>
+<div id="sugs" role="status" tabindex="-1"></div>
+<p>Only the links, your remark and the page language are sent, to the maker’s own server. Please leave out personal details.</p></section>
 <section class="w how"><h2>Reading a track</h2>
 <p><b>Performer and composer.</b> For album tracks these come from the credits YouTube shows with the release. For videos they come from the title, the channel and sometimes the description, so an uploader can be listed as the performer. A dash means unknown. “Likely” means the composer was taken over from other recordings with the same title.</p>
 <p><b>Arranger.</b> Shown when a track is an arrangement; a dash means the name is not given. A piece counts as an arrangement when its title or credits say so, or when a classical composer did not write it for the instrument, such as Bach or Chopin on accordion.</p>
@@ -471,6 +480,29 @@ function shelves(){
   $('sVer').innerHTML=[...BY].sort((a,b)=>b[1].length-a[1].length).slice(0,14).map(([w,v])=>`<li><button data-ver="${esc(WK[w])}">${esc(WK[w])}</button><span>${nf(v.length)}</span></li>`).join('')
   const v=WK.indexOf('Libertango');$('try').innerHTML=T('Try')+' '+[['Bach on bandoneon',{com:'Johann Sebastian Bach',ins:'1'}],['accordion quartets',{sel:['Quartet','Accordions only']}],['forró on sanfona',{ins:'4',sel:['Forró & nordestino']}],['sheng and khaen',{ins:'11'}]].map(([n,o])=>`<button data-go="${esc(JSON.stringify(o))}">${T(n)}</button>`).join('')+(v<0?'':`<button data-ver="Libertango">${T('{n} Libertangos',{n:nf(BY.get(v).length)})}</button>`)
 }
+
+// ===== Suggest a recording =====
+// Sends each link as an event to the maintainer's GoatCounter: event name "suggestion: LINK", title = remark and language.
+// GoatCounter answers every hit, so the thank-you only appears when the server really received it.
+// ref() turns a pasted link into [short address, id of a track or '']; null when it is not YouTube or Spotify.
+{const ref=s=>{let u;try{u=new URL(/^https?:\/\//i.test(s)?s:'https://'+s)}catch{return null}
+  const h=u.hostname.replace(/^(www|m|music)\./,''),p=u.pathname,yt=v=>/^[\w-]{11}$/.test(v||'')?['youtu.be/'+v,v]:null
+  if(h=='youtu.be')return yt(p.split('/')[1])
+  if(h=='youtube.com'||h=='youtube-nocookie.com'){const l=u.searchParams.get('list');return p=='/watch'?yt(u.searchParams.get('v')):/^\/(shorts|embed|live)\//.test(p)?yt(p.split('/')[2]):p=='/playlist'&&/^[\w-]{10,60}$/.test(l||'')?['youtube.com/playlist?list='+l,'']:/^\/(@[^/]{2,60}|(channel|c|user|browse)\/[^/]{2,60})/.test(p)?['youtube.com'+p.split('/').slice(0,p[1]=='@'?2:3).join('/'),'']:null}
+  if(h=='open.spotify.com'){const m=p.match(/^\/(?:intl-[a-z-]+\/)?(track|album|artist|playlist)\/(\w{22})/);return m&&['open.spotify.com/'+m[1]+'/'+m[2],m[1]=='track'?m[2]:'']}
+  return h=='spotify.link'&&/^\/\w{5,30}$/.test(p)?['spotify.link'+p,'']:null}
+const say=(t,bad)=>$('sugs').insertAdjacentHTML('beforeend',`<p${bad?' class="bad"':''}>${t}</p>`),sent=new Set()
+$('sug').onsubmit=async e=>{e.preventDefault();$('sugs').innerHTML=''
+  const L=$('sugl').value.split(/[\s,;]+/).filter(Boolean).slice(0,10),left=[],go=new Map();let ok=0
+  if(!L.length){say(T('Paste a link first.'),1);$('sugl').focus();return}
+  for(const s of L){const r=ref(s),t=r&&r[1]&&all.find(t=>t.id==r[1]);if(!r){say(T('This is not a YouTube or Spotify link: {x}',{x:esc(s.slice(0,120))}),1);left.push(s)}else if(t)say(T('Already in the list: {x}',{x:`<a target="_blank" rel="noopener" href="${url(t)}">${esc(t.t)}</a>`}));else if(sent.has(r[0]))ok++;else go.set(r[0],s)}
+  const to=document.querySelector('[data-goatcounter]')?.dataset.goatcounter,note=$('sugr').value.trim();$('sugb').disabled=true
+  for(const [r,s] of go){try{const a=await fetch(to+'?'+new URLSearchParams({p:'suggestion: '+r,t:(note||'-')+' ['+LG+']',e:'true',rnd:Math.random().toString(36).slice(2)}),{cache:'no-store',referrerPolicy:'no-referrer'});if(!a.ok)throw 0;sent.add(r);ok++}catch{left.push(s)}
+    if(go.size>1)await new Promise(f=>setTimeout(f,400))}
+  $('sugb').disabled=false;$('sugl').value=left.join('\n')
+  if([...go.values()].some(s=>left.includes(s)))say(T('Sending did not work. An ad blocker may stop it. Switch it off for this page, or try again later.'),1)
+  if(ok){$('sugs').insertAdjacentHTML('afterbegin',`<p><b>${T('Thank you for your suggestion!')}</b> ${T('It has been received. If it is added, you will find it here later.')}</p>`);if(!left.length)$('sugr').value=''}
+  $('sugs').focus({preventScroll:true})}}
 
 // ===== Start: choose the language, load the data =====
 RL.push(()=>{if(all.length){shelves();draw();showPast()}})

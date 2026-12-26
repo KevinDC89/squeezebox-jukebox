@@ -4,5 +4,17 @@
  "Or type a dance or form": "或輸入舞曲或曲式",
  "Or type a composer": "或輸入作曲家",
  "Or type an instrument": "或輸入樂器",
- "No suggestions": "沒有建議"
+ "No suggestions": "沒有建議",
+ "Suggest a recording": "推薦一個錄音",
+ "Do you miss a recording with accordion or another free-reed instrument? Send its YouTube or Spotify link. The maker of this page decides whether it is added to the list.": "沒找到某個手風琴或其他自由簧樂器的錄音？請傳送它的YouTube或Spotify連結。是否加入清單由本頁作者決定。",
+ "Links, one per line (at most 10)": "連結，每行一個（最多10個）",
+ "Remark, such as the performer or composer (optional)": "備註，例如演奏者或作曲家（可不填）",
+ "Send suggestion": "送出推薦",
+ "Only the links, your remark and the page language are sent, to the maker’s own server. Please leave out personal details.": "只會傳送連結、你的備註和頁面語言，傳到作者自己的伺服器。請不要填寫個人資料。",
+ "Paste a link first.": "請先貼上一個連結。",
+ "This is not a YouTube or Spotify link: {x}": "這不是YouTube或Spotify連結：{x}",
+ "Already in the list: {x}": "已在清單中：{x}",
+ "Sending did not work. An ad blocker may stop it. Switch it off for this page, or try again later.": "傳送失敗，可能被廣告攔截器阻擋。請在本頁關閉它，或稍後再試。",
+ "Thank you for your suggestion!": "感謝你的推薦！",
+ "It has been received. If it is added, you will find it here later.": "已經收到。如果加入清單，以後可以在這裡找到。"
 }

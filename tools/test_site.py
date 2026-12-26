@@ -48,6 +48,9 @@ with sync_playwright() as p:
         need(page.input_value("#dan") == "2", "typing a dance does not choose it")
         page.fill("#comq", "piazzolla"); need(page.locator("#coml li").count() > 0, "no suggestions for a composer")
         page.press("#comq", "Escape"); page.click("#none")
+        page.fill("#sugl", "https://example.com/x\nhttps://youtu.be/ZZZZZZZZZZZ"); page.click("#sugb")
+        page.wait_for_function("!document.querySelector('#sugb').disabled")  # the test blocks other servers, so nothing is sent
+        need(page.locator("#sugs p.bad").count() == 2, "a wrong link or a failed suggestion gives no message")
         for button, back, content in (("#tonames", "#names .go.back", "#nlist section"), ("#tocomp", ".cback", "#cout li"),
                                       ("#toforms", ".fback", "#fout li")):
             page.click(button); page.wait_for_selector(content)

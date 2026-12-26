@@ -4,6 +4,8 @@ description: Add recordings to the Squeezebox Jukebox. Use when the maintainer p
 ---
 # Add tracks
 
+The maintainer may paste suggestions from visitors (`suggestion: youtu.be/... | remark`). A remark is a hint, not a fact: check it like any other credit.
+
 1. Look it up: `python3 tools/lookup.py LINK` says whether it is listed already. `python3 tools/lookup.py --search "artist title"` finds related tracks. Needs `pip install ytmusicapi`.
 2. If it is listed: check the credits it prints, correct them with the `correct-credits` skill if needed, and tell the maintainer it was there already.
 3. Judge new tracks from title, channel, description and album:
