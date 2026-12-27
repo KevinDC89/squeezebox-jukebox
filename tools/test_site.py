@@ -57,12 +57,18 @@ with sync_playwright() as p:
         page.wait_for_function("!document.querySelector('#sugb').disabled")  # the test blocks other servers, so nothing is sent
         need(page.locator("#sugs p.bad").count() == 2, "a wrong link or a failed suggestion gives no message")
         for button, back, content in (("#tonames", "#names .go.back", "#nlist section"), ("#tocomp", ".cback", "#cout li"),
-                                      ("#toforms", ".fback", "#fout li"), ("#toterms", ".tback", "#tout li")):
+                                      ("#toforms", ".fback", "#fout li"), ("#toterms", ".tback", "#tout li"),
+                                      ("#topieces", ".pback", "#pout li small")):
             page.click(button); page.wait_for_selector(content)
             for width in (1200, 360):
                 page.set_viewport_size({"width": width, "height": 800})
                 need(page.evaluate("document.documentElement.scrollWidth<=innerWidth"), f"{button} is too wide at {width}px")
             page.set_viewport_size({"width": 1200, "height": 900}); page.click(back)
+        page.click("#piec2"); page.click("[data-po=cs]"); page.fill("#pq", "libertango")
+        n = digits(page.locator("#pout li > span:last-child").first.inner_text()); page.locator("#pout [data-pw]").first.click()
+        need(n in digits(where()), "a piece on the page of often recorded pieces does not show its versions: " + where())
+        page.click("#all"); need(page.input_value("#pq") == "libertango" and page.is_visible("#pieces"), "Back does not return to the pieces")
+        page.click(".pback")
         page.set_viewport_size({"width": 360, "height": 800})
         need(page.evaluate("document.documentElement.scrollWidth<=innerWidth"), "home is too wide at 360px")
         print(lang, "|", page.title(), "|", where())
