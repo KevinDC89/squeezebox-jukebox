@@ -19,6 +19,7 @@ server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), functools.partial(Qui
 threading.Thread(target=server.serve_forever, daemon=True).start()
 url = f"http://127.0.0.1:{server.server_port}/"
 total, problems = len(load("tracks.json")), []
+listed = next(t[0] for t in load("tracks.json") if t[5] == 1 and len(t[0]) == 11)  # an album track that stands alone
 digits = lambda s: "".join(c for c in s if c.isdigit())
 
 with sync_playwright() as p:
@@ -48,6 +49,10 @@ with sync_playwright() as p:
         need(page.input_value("#dan") == "2", "typing a dance does not choose it")
         page.fill("#comq", "piazzolla"); need(page.locator("#coml li").count() > 0, "no suggestions for a composer")
         page.press("#comq", "Escape"); page.click("#none")
+        page.fill("#sugl", "https://youtu.be/" + listed); page.click("#sugb"); page.wait_for_selector("#sugs .rec li")
+        need(page.locator("#sugs .rec dl").count() == 1, "a link that is listed already does not show its record")
+        page.locator("#sugs .rec [data-p]").first.click()
+        need(page.is_visible("#all"), "a name in that record does not open the person view"); page.click("#all")
         page.fill("#sugl", "https://example.com/x\nhttps://youtu.be/ZZZZZZZZZZZ"); page.click("#sugb")
         page.wait_for_function("!document.querySelector('#sugb').disabled")  # the test blocks other servers, so nothing is sent
         need(page.locator("#sugs p.bad").count() == 2, "a wrong link or a failed suggestion gives no message")
