@@ -238,11 +238,11 @@ button,.btn{cursor:pointer;font-weight:600}
 <main><div class="now"><div class="w"><strong id="cwhere" aria-live="polite"></strong></div></div><div class="w" id="cout" style="padding-bottom:56px"></div></main></div>
 <style>
 #list dd .fm{border:0;background:none;padding:0;min-height:0;font:inherit;color:var(--link);text-align:start;text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:1px;cursor:pointer}
-.fl{list-style:none;margin:8px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));column-gap:36px}.fl li{border-top:1px solid var(--line);padding:12px 0 14px;overflow-wrap:anywhere}.fl p{margin:2px 0 0;line-height:1.5}.fl .m{color:var(--soft);font-size:15px}.fl b{font-size:17px}
+.fl{list-style:none;margin:8px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));column-gap:36px}.fl li{border-top:1px solid var(--line);padding:12px 0 14px;overflow-wrap:anywhere}.fl p{margin:2px 0 0;line-height:1.5}.fl .m{color:var(--soft);font-size:15px}.fl .wp{font-size:15px}.fl b{font-size:17px}
 </style>
 <div id="forms" class="cp" hidden>
 <header class="hero"><div class="w"><button class="go fback">Back to the music</button>
-<h1 style="margin-top:20px" tabindex="-1">Dances and forms</h1><p>274 dances, song types, musical forms and genres, with their metre, origin and character. An underlined name has recordings here.</p>
+<h1 style="margin-top:20px" tabindex="-1">Dances and forms</h1><p>274 dances, song types, musical forms and genres, with their metre, origin and character. An underlined name has recordings here. The Wikipedia links open an article in your language where there is one, otherwise in another language.</p>
 <input id="fq" type="search" aria-label="Search a name, country, metre or feature" placeholder="Search a name, country, metre or feature…">
 <div class="row" id="fkind"></div><div class="row"><button id="fonly" aria-pressed="false">Only with recordings</button></div></div></header>
 <main><div class="now"><div class="w"><strong id="fwhere" aria-live="polite"></strong></div></div><div class="w" style="padding-bottom:56px"><ul class="fl" id="fout"></ul></div></main></div>
@@ -609,11 +609,14 @@ $('comps').addEventListener('click',e=>{const b=e.target.closest('button');if(!b
 
 // ===== Page: dances and forms (forms.json) =====
 {const X={"k":{"d":"Dances","s":"Songs","f":"Forms","g":"Genres"},"one":{"d":"dance","s":"song","f":"form","g":"genre"},"all":"All","only":"Only with recordings","rec":"recordings","rec1":"recording","of":"kinds","none":"Nothing found.","err":"The explanations did not load. Reload the page to try again.","loc":"en"};let F=null,kind='',only=false;const cnt=new Map(),num=n=>nf(n),reg=x=>x.split(/( and (?:the )?|; also | \(|\))/).map((p,i)=>i%2?({' (':' (',')':')'})[p]??T(p.startsWith(' and')?' and ':p):T(p)).join(''),met=x=>x.replace(/ or | and |changing|free|varies/g,w=>T(w)),als=x=>x.replace(/^also /,()=>T('also')+' ').replace(' or ',()=>T(' or '))
+// Wikipedia link: the article in the page language, else English, else the language that has one (forms.json column 8)
+const wiki=w=>{const l={br:'pt',tw:'zh'}[LG]||LG,k=w?.[l]?l:w?.en?'en':Object.keys(w||{})[0];if(!k)return '';let n='';if(k!=l)try{n=` (${new Intl.DisplayNames([loc()],{type:'language'}).of(k)})`}catch{n=` (${k})`}
+  return `<p class="wp"><a target="_blank" rel="noopener" hreflang="${k}" href="https://${k}.wikipedia.org/${k=='zh'?LG=='tw'?'zh-tw':'zh-cn':'wiki'}/${encodeURIComponent(w[k].replaceAll(' ','_'))}">Wikipedia${esc(n)}: <span lang="${k}">${esc(w[k])}</span></a></p>`}
 function forms(){
   $('fkind').innerHTML=[['','All'],...Object.entries(X.k)].map(([k,l])=>`<button data-fk="${k}" aria-pressed="${kind==k}">${T(l)} <span>${F.filter(x=>!k||x[2]==k).length}</span></button>`).join('');$('fonly').setAttribute('aria-pressed',only)
   const q=norm($('fq').value).trim(),v=F.filter(x=>(!kind||x[2]==kind)&&(!only||cnt.get(x[6]))&&(!q||norm([...x.slice(0,6),T(x[0]),reg(x[3]),met(x[4]),T(x[5])].join(' ')).includes(q)||NAMES.get(plain(q))?.g?.y.includes(x[6]))).sort((a,b)=>!q?0:(norm(b[0])==q||norm(T(b[0]))==q)-(norm(a[0])==q||norm(T(a[0]))==q))
   $('fwhere').textContent=T('{n} kinds',{n:num(v.length)})
-  $('fout').innerHTML=v.map(x=>{const c=cnt.get(x[6]);return `<li><b>${c?`<button class="on" data-ff="${x[6]}">${esc(T(x[0]))}</button>`:esc(T(x[0]))}</b>${x[1]?` <small>${esc(als(x[1]))}</small>`:''}${c?` <small>${T(c>1?'{n} recordings':'{n} recording',{n:num(c)})}</small>`:''}<p class="m">${T(X.one[x[2]])}, ${esc(reg(x[3]))}, ${esc(met(x[4]))}</p><p>${esc(T(x[5]))}${/^(zh|ja)/.test(loc())?'。':'.'}</p></li>`}).join('')||`<li>${T(X.none)}</li>`}
+  $('fout').innerHTML=v.map(x=>{const c=cnt.get(x[6]);return `<li><b>${c?`<button class="on" data-ff="${x[6]}">${esc(T(x[0]))}</button>`:esc(T(x[0]))}</b>${x[1]?` <small>${esc(als(x[1]))}</small>`:''}${c?` <small>${T(c>1?'{n} recordings':'{n} recording',{n:num(c)})}</small>`:''}<p class="m">${T(X.one[x[2]])}, ${esc(reg(x[3]))}, ${esc(met(x[4]))}</p><p>${esc(T(x[5]))}${/^(zh|ja)/.test(loc())?'。':'.'}</p>${wiki(x[7])}</li>`}).join('')||`<li>${T(X.none)}</li>`}
 let at=0;const fshow=n=>{$('forms').hidden=!n;$('home').hidden=n;scrollTo(0,n?0:at)}
 RL.push(()=>F&&forms());async function fopen(q){at=scrollY;$('fq').value=q?T(q):'';if(q){kind='';only=false}fshow(true);document.querySelector('#forms h1').focus({preventScroll:true})
   cnt.clear();for(const t of all)if(!gone.has(t.id))for(const x of t.y)cnt.set(x,(cnt.get(x)||0)+1)

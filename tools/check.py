@@ -40,7 +40,7 @@ expect(sorted(grouped) == sorted(lab["STY"]), f"styles and folds differ: {set(gr
 expect(lab["GRP"][-1][0] == "Recommended", 'the last fold must be "Recommended"')
 expect(len(lab["TYP"]) == len(set(lab["TYP"])), "a form is listed twice in DAN")
 forms = load("forms.json")
-expect(all(len(f) == 7 and -1 <= f[6] < len(lab["TYP"]) for f in forms), "forms.json: wrong row")
+expect(all(len(f) == 8 and isinstance(f[7], dict) and -1 <= f[6] < len(lab["TYP"]) for f in forms), "forms.json: wrong row")
 
 # --- translations: same keys everywhere, same placeholders and numbered tags
 marks = lambda s: sorted(re.findall(r"\{\w\}|<s>", s)), lambda s: sorted(re.findall(r"<(\d)[/>]", s))

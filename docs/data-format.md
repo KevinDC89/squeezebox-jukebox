@@ -42,7 +42,7 @@ A few titles occur more than once in `w`, for different pieces with the same nam
 
 ## forms.json
 
-One row per dance or form: `[name, other names, kind, region, metre, explanation, position in TYP or -1]`, with kind d dance, s song, f form, g genre. Name, region and explanation are translated through `lang/*.json`. A form that exists here must also be in `XPL` in `index.html` to be clickable under a track.
+One row per dance or form: `[name, other names, kind, region, metre, explanation, position in TYP or -1, {language: Wikipedia title}]`, with kind d dance, s song, f form, g genre. Name, region and explanation are translated through `lang/*.json`. A form that exists here must also be in `XPL` in `index.html` to be clickable under a track. The last column gives the title of the Wikipedia article per language (`br` uses `pt`, `tw` uses `zh`); check that an article is about the music and not about something else with the same name. Without an article in the page language, the page links to English, or else to the first language listed.
 
 ## lang/xx.json
 
