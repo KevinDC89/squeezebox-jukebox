@@ -30,7 +30,7 @@ h2{font-size:clamp(30px,5vw,40px)}p{margin:0}a{color:var(--link)}
 button,select,input,.btn{font:inherit;min-height:44px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:8px 14px}
 button,.btn{cursor:pointer;font-weight:600}
 .btn{display:inline-flex;align-items:center;justify-content:center;text-decoration:none}
-.go{background:var(--pearl);color:var(--deep);border-color:var(--pearl)}
+.go{background:var(--pearl);color:var(--deep);border-color:var(--pearl)}#wow,#lot{margin:0 6px 8px 0}
 [hidden]{display:none!important}
 :focus-visible{outline:3px solid var(--link);outline-offset:2px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
@@ -68,7 +68,7 @@ button,.btn{cursor:pointer;font-weight:600}
 <li><b>Music:</b> medieval, baroque, classical and modern concert works, musette, tango, forró, Celtic, Nordic, Alpine, Balkan, klezmer, zydeco, African and Asian music, jazz, blues, reggae, pop, film music, punk and metal.</li>
 <li><b>Line-ups:</b> solo players, duos to nonets, accordion orchestras, and accordion with strings, orchestra or band.</li></ul>
 <p>Do YouTube and Spotify keep serving you the same few tunes? Their suggestions tend to circle around what you already played. Here nobody chooses for you: you are the one at the buttons. Pull open a fold, or type a tune, a player or the name of an instrument in your own language. Or let chance take you to a corner you have never heard.</p>
-<p><button class="go" id="wow">Surprise me</button></p>
+<p><button class="go" id="wow">Surprise me</button> <button class="go" id="lot">50 random tracks</button></p>
 <nav class="jump2" aria-label="On this page"><a href="#inside">What’s inside</a><a href="#search">How to search</a><a href="#keep">Make your own playlist</a><a href="#suggest">Suggest a recording</a></nav>
 <div class="box">
 <div class="case l" aria-hidden="true"><svg viewBox="0 0 100 220" id="btns" preserveAspectRatio="xMidYMid slice"></svg></div>
@@ -173,6 +173,7 @@ button,.btn{cursor:pointer;font-weight:600}
 <div><dt>Follow a name</dt><dd>Click the performer, composer or arranger under a track to see everything by that person. Back to the list returns you to your search.</dd></div>
 <div><dt>Compare versions</dt><dd>“Other versions” under a track lists the same piece by other performers, often on another instrument. Try <button data-ver="Libertango">Libertango</button> or <button data-ver="La cumparsita">La cumparsita</button>.</dd></div>
 <div><dt>Let chance decide</dt><dd>Shuffle mixes whatever you have selected. <button data-go='{"seed":1}'>Shuffle everything</button> Surprise me, at the top, picks one style at random. Rare styles get the same chance as popular ones.</dd></div>
+<div><dt>Fifty at random</dt><dd>The button 50 random tracks, at the top, draws from the whole collection, whatever the style, each time by fifty different performers. Play them all on YouTube in one go, and press Another 50 when you want more.</dd></div>
 </dl></section>
 <section class="w how" id="suggest"><h2>Suggest a recording</h2>
 <p>Do you miss a recording with accordion or another free-reed instrument? Send its YouTube or Spotify link. The maker of this page decides whether it is added to the list.</p>
@@ -303,10 +304,10 @@ const nf=n=>n.toLocaleString(loc())
 // KC composers in the menu, all every track, view the current result, page 0-based, WK piece titles, BY piece -> tracks,
 // ver open "other versions" piece or -1, who open person {r: f|m|g, n: name} or null, from page to return to,
 // sel chosen styles, every true = all labels must match, seed shuffle or 0, gone hidden track ids, last hidden id.
-let KC=new Set(),all=[],view=[],page=0,WK=[],BY=new Map(),ver=-1,who=null,from=0,sel=new Set(),wide=false,every=false,loose=false,seed=0,gone=new Set(),last=null
+let KC=new Set(),all=[],view=[],page=0,WK=[],BY=new Map(),ver=-1,who=null,from=0,sel=new Set(),wide=false,every=false,loose=false,seed=0,lot=[],gone=new Set(),last=null
 try{gone=new Set(JSON.parse(localStorage.getItem('gone')||'[]'))}catch{}
 const save=()=>{try{localStorage.setItem('gone',JSON.stringify([...gone]))}catch{}}
-const st=()=>({q:$('q').value,ins:$('ins').value,ord:$('ord').value,typ:$('typ').value,dan:$('dan').value,com:$('com').value,arr:$('arr').value,plus,sel:[...sel],wide,every,loose,page,seed,ver,who,from,n:document.querySelector('[name=n]:checked').id,lang:LG})
+const st=()=>({q:$('q').value,ins:$('ins').value,ord:$('ord').value,typ:$('typ').value,dan:$('dan').value,com:$('com').value,arr:$('arr').value,plus,sel:[...sel],wide,every,loose,page,seed,lot:lot.map(t=>t.id),ver,who,from,n:document.querySelector('[name=n]:checked').id,lang:LG})
 
 // ===== Building the accordion and the menus =====
 $('btns').innerHTML=Array.from({length:44},(_,i)=>`<circle cx="${20+i%4*20}" cy="${12+Math.floor(i/4)*19.5+(i%2?5:0)}" r="6.5" fill="#fff" stroke="#1d0a0e" stroke-width="1.6"/>`).join('')
@@ -353,6 +354,7 @@ function calc(){
   const D=[0,1,2,3].map(k=>G.filter(x=>dim(x)==k)),ok=(t,k)=>!D[k].length||(every&&k!=1?D[k].every(x=>t.s.includes(x)):D[k].some(x=>t.s.includes(x)))
   cnt=STY.map(()=>0);view=[]
   for(const t of base){const f=[0,1,2,3].filter(k=>!ok(t,k));if(loose){if(G.length&&!f.length||PR.some(p=>p(t)))view.push(t);for(const x of t.s)cnt[x]++;continue}if(!f.length)view.push(t);if(f.length<2)for(const x of t.s)if(!f.length||dim(x)==f[0])cnt[x]++}
+  if(lot.length){const S=new Set(lot);view=(document.getElementById('ord')?.value?all.filter(t=>S.has(t)):lot).filter(t=>!gone.has(t.id))}   // lot: the fifty random tracks, or empty
   if(ver>=0)view=(BY.get(ver)||[]).filter(t=>!gone.has(t.id))
   if(who)view=by(who.r)
   if(seed){let r=seed;view=view.slice();for(let a=view.length-1;a>0;a--){r=(r*48271)%2147483647;const b=r%(a+1);[view[a],view[b]]=[view[b],view[a]]}}
@@ -380,7 +382,7 @@ const chips=()=>{for(const id of MULTI){const l=vals(id),c=$(id+'c');was[id]=l;c
 for(const id of MULTI){const c=document.createElement('div');c.id=id+'c';c.className='ch';c.hidden=true;c.setAttribute('role','group');$(id).parentNode.append(c)
   c.onclick=e=>{const a=e.target.closest('[data-a]')?.dataset.a;if(a){plus[id].a=a=='1';reset();c.querySelector(`[data-a="${a}"]`).focus({preventScroll:true});return}const b=e.target.closest('[data-v]');if(!b)return;keep();drop(id,b.dataset.v);reset();(c.querySelector('[data-v]')||$(id)).focus({preventScroll:true})}}
 
-const label=()=>who?`${who.n} (${T(ROLE[who.r])})`:ver>=0?T('Versions of “{x}”',{x:WK[ver]}):[...(loose?[[sty(),vals('dan').map(v=>nameOf('dan',v)).join(joint('dan')),vals('com').map(v=>nameOf('com',v)).join(joint('com')),vals('ins').map(v=>nameOf('ins',v)).join(T(' or '))].filter(Boolean).join(T(' or '))]:[sty(),vals('dan').map(v=>nameOf('dan',v)).join(joint('dan')),vals('com').map(v=>nameOf('com',v)).join(joint('com')),vals('ins').map(v=>nameOf('ins',v)).join(T(' or '))]),$('arr').value&&($('arr').value=='all'?T('arrangements'):T('named arrangers')),$('q').value.trim()+[...new Set(terms($('q').value).flatMap(x=>x.m?x.m.i:[]))].map((x,n)=>(n?T(' or '):' = ')+T(INS[x]).replace(/ ?[(（].*/,'')).join('')].filter(Boolean).join(', ')
+const label=()=>who?`${who.n} (${T(ROLE[who.r])})`:ver>=0?T('Versions of “{x}”',{x:WK[ver]}):lot.length?T('Random tracks'):[...(loose?[[sty(),vals('dan').map(v=>nameOf('dan',v)).join(joint('dan')),vals('com').map(v=>nameOf('com',v)).join(joint('com')),vals('ins').map(v=>nameOf('ins',v)).join(T(' or '))].filter(Boolean).join(T(' or '))]:[sty(),vals('dan').map(v=>nameOf('dan',v)).join(joint('dan')),vals('com').map(v=>nameOf('com',v)).join(joint('com')),vals('ins').map(v=>nameOf('ins',v)).join(T(' or '))]),$('arr').value&&($('arr').value=='all'?T('arrangements'):T('named arrangers')),$('q').value.trim()+[...new Set(terms($('q').value).flatMap(x=>x.m?x.m.i:[]))].map((x,n)=>(n?T(' or '):' = ')+T(INS[x]).replace(/ ?[(（].*/,'')).join('')].filter(Boolean).join(', ')
 // One record: a row of the list, also shown in the suggestion form when a link is listed already
 const card=t=>`<li><div><a target="_blank" rel="noopener" href="${url(t)}">${esc(t.t)}</a>${yt(t)?PV.get(vid(t))>1?`<i>${T('Piece {n} of {x} in this video',{n:part(t),x:PV.get(vid(t))})}</i>`:'':`<i>${T('Spotify only')}</i>`}<dl><dt>${T('Performer')}</dt><dd>${ppl('f',t.f.filter(Boolean))||'-'}</dd><dt>${T('Composer')}</dt><dd>${ppl('m',t.m)||'-'}${t.l?` <em>${T('(likely)')}</em>`:''}</dd>${t.b||t.g.length?`<dt>${T('Arranger')}</dt><dd>${ppl('g',t.g)||'-'}</dd>`:''}${t.y.length?`<dt>${T('Dance or form')}</dt><dd>${t.x?`${fbt(t.x[0])} <small>${T('(originally {x})',{x:fbt(t.x[1])})}</small>`:fbt(t.y)}</dd>`:''}</dl><small>${T(INS[t.i])}${t.a&&t.f[0]!=t.a&&t.c==0?', '+T('channel: {x}',{x:esc(t.a)}):''}</small><small class="t">${esc([...t.s.map(x=>T(STY[x]))].join(', '))}</small>${(ver<0||who)&&others(t)?`<button data-w="${t.w}">${T(others(t)>1?'{n} other versions':'{n} other version',{n:nf(others(t))})}</button>`:''}</div><button data-x="${t.id}" aria-label="${T('Hide {x}',{x:esc(t.t)})}">×</button></li>`
 function draw(){
@@ -397,20 +399,24 @@ function draw(){
   const pl=cut.filter(yt);$('play').hidden=!pl.length
   $('play').innerHTML=T(pl.length<cut.length?'Play {n}<s>on YouTube</s>':'Play these {n}<s>on YouTube</s>',{n:pl.length}).replace('<s>','<span class="oy">&nbsp;').replace('</s>','</span>')
   $('play').href='https://www.youtube.com/watch_videos?video_ids='+one(pl).map(vid).join(',')+'&title='+encodeURIComponent(`Squeezebox Jukebox: ${label()||T('mixed')} ${a+1}-${a+cut.length}`)
-  $('mix').textContent=T(seed?'Stop shuffle':'Shuffle')
+  $('mix').textContent=lot.length&&ver<0&&!who?T('Another 50'):T(seed?'Stop shuffle':'Shuffle')
   document.querySelectorAll('#folds button').forEach(b=>b.setAttribute('aria-pressed',ids(+b.dataset.s).some(x=>sel.has(x))))
   const show=GRP.map((_,g)=>g).filter(g=>wide||ids(g).some(x=>sel.has(x)))
   $('subs').innerHTML=show.map(g=>`<div><b>${esc(T(GRP[g][0]))}</b>${ids(g).map(i=>`<button data-v="${i}" aria-pressed="${sel.has(i)}"${cnt[i]?'':' class="z"'}>${esc(T(STY[i]))} <span>${nf(cnt[i])}</span></button>`).join('')}</div>`).join('')
   $('wide').textContent=T(wide?'Hide the overview':'Show all periods and styles');$('wide').setAttribute('aria-expanded',wide)
   $('every').hidden=!wide&&!sel.size;$('every').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',(b.dataset.e=='1')==every))
   $('mixf').hidden=kinds()<2;$('mixf').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',(b.dataset.l=='1')==loose))
-  chips();$('nofil').disabled=!['ins','typ','dan','com','arr'].some(i=>$(i).value);document.querySelectorAll('[data-c]').forEach(b=>b.hidden=!$(b.dataset.c).value);$('nosty').disabled=!sel.size;$('none').disabled=!sel.size&&ver<0&&!who&&!['q','ins','typ','dan','com','arr'].some(i=>$(i)?.value)
+  chips();$('nofil').disabled=!['ins','typ','dan','com','arr'].some(i=>$(i).value);document.querySelectorAll('[data-c]').forEach(b=>b.hidden=!$(b.dataset.c).value);$('nosty').disabled=!sel.size;$('none').disabled=!lot.length&&!sel.size&&ver<0&&!who&&!['q','ins','typ','dan','com','arr'].some(i=>$(i)?.value)
   $('tot').textContent=nf(all.length);$('cur').textContent=T('({n} tracks)',{n:nf(view.length)})
   $('msg').innerHTML=gone.size?`<span>${T('{n} hidden.',{n:nf(gone.size)})}</span>${last?`<button id="undo">${T('Undo last')}</button>`:''}<button id="back">${T('Restore all')}</button>`:''
 }
 
 // ===== Controls =====
-const reset=()=>{ver=-1;who=null;page=0;draw()}
+const reset=()=>{ver=-1;who=null;lot=[];page=0;draw()}
+// Fifty tracks from the whole collection: another performer, another piece and another video each time, and all on YouTube, because one YouTube list holds fifty
+const deal=()=>{const F=new Set(),W=new Set(),V=new Set(),L=[];for(let n=0;n<20000&&L.length<50;n++){const t=all[Math.floor(Math.random()*all.length)],f=plain(t.f[0]||t.a)||t.a;if(!yt(t)||gone.has(t.id)||/not confirmed/.test(INS[t.i])||F.has(f)||V.has(vid(t))||t.w>=0&&W.has(t.w))continue;F.add(f);V.add(vid(t));if(t.w>=0)W.add(t.w);L.push(t)}return L}
+const lucky=()=>{if(!all.length)return;if(!lot.length)keep();for(const i of ['q','ins','typ','dan','com','arr','src'])if($(i))$(i).value='';plus={};sel.clear();every=loose=false;seed=0;ver=-1;who=null;page=0;lot=deal();draw();document.querySelector('.tools').scrollIntoView();$('where').focus({preventScroll:true})}
+$('lot').onclick=lucky
 $('q').oninput=$('typ').onchange=$('arr').onchange=reset
 for(const id of MULTI)$(id).onchange=()=>{add(id);reset()}
 $('folds').onclick=e=>{const b=e.target.closest('button');if(b){const g=ids(+b.dataset.s),on=g.some(x=>sel.has(x));g.forEach(x=>on?sel.delete(x):dim(x)!=2&&sel.add(x));reset()}}
@@ -419,18 +425,18 @@ $('wide').onclick=()=>{wide=!wide;draw()}
 $('mixf').onclick=e=>{const v=e.target.dataset?.l;if(v){loose=v=='1';reset()}}
 $('every').onclick=e=>{const v=e.target.dataset?.e;if(v){every=v=='1';reset()}}
 // "Previous search": the last 20 cleared searches
-const past=[],FL=['ins','typ','dan','com','arr'],keep=(q=$('q').value)=>{const o={q,mo:{...plus},f:FL.map(i=>$(i).value),s:[...sel],every,loose,ver,who,from,page,n:label()};if(o.q||o.s.length||o.ver>=0||o.who||o.f.some(x=>x)){past.push(o);if(past.length>20)past.shift()}showPast()}
+const past=[],FL=['ins','typ','dan','com','arr'],keep=(q=$('q').value)=>{const o={q,mo:{...plus},f:FL.map(i=>$(i).value),s:[...sel],every,loose,lot,ver,who,from,page,n:label()};if(o.q||o.lot.length||o.s.length||o.ver>=0||o.who||o.f.some(x=>x)){past.push(o);if(past.length>20)past.shift()}showPast()}
 const showPast=()=>{const o=past.at(-1);$('prevs').hidden=!o;$('prevs').title=o?.n||''}
 document.addEventListener('click',e=>{if(e.target.closest?.('#none,#nosty,#nofil,#open,[data-c]'))keep()},true)
 {let was='';$('q').addEventListener('input',()=>{const v=$('q').value;if(!v&&was.length>1)keep(was);was=v})}
-$('prevs').onclick=()=>{const o=past.pop();if(!o)return;$('q').value=o.q;FL.forEach((i,k)=>$(i).value=o.f[k]);plus=o.mo;sel=new Set(o.s);({every,loose,ver,who,from,page}=o);draw();showPast();$('where').focus({preventScroll:true})}
+$('prevs').onclick=()=>{const o=past.pop();if(!o)return;$('q').value=o.q;FL.forEach((i,k)=>$(i).value=o.f[k]);plus=o.mo;sel=new Set(o.s);({every,loose,lot,ver,who,from,page}=o);draw();showPast();$('where').focus({preventScroll:true})}
 $('nofil').onclick=()=>{['ins','typ','dan','com','arr'].forEach(i=>$(i).value='');reset();$('dan').focus({preventScroll:true})}
 document.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{const c=$(b.dataset.c);c.value='';reset();c.focus({preventScroll:true})})
 $('nosty').onclick=()=>{sel.clear();every=false;reset();$('q').focus({preventScroll:true})}
 $('none').onclick=()=>{['q','ins','typ','dan','com','arr'].forEach(i=>$(i)&&($(i).value=''));sel.clear();every=false;reset();const t=document.querySelector('.tools');if(t.getBoundingClientRect().top<0)t.scrollIntoView();$('where').focus({preventScroll:true})}
 const turn=n=>{page+=n;draw();document.querySelector('.tools').scrollIntoView()}
 $('prev').onclick=()=>turn(-1);$('next').onclick=()=>turn(1)
-$('mix').onclick=()=>{seed=seed?0:1+Math.floor(Math.random()*2e9);page=0;draw()}
+$('mix').onclick=()=>{if(lot.length&&ver<0&&!who)return lucky();seed=seed?0:1+Math.floor(Math.random()*2e9);page=0;draw()}
 $('all').onclick=()=>{const w=ver,p=who;ver=-1;who=null;page=from;draw();const b=p?p.id&&$('list').querySelector(`[data-x="${p.id}"]`)?.closest('li').querySelector(`[data-p="${p.r0}"]`):$('list').querySelector(`[data-w="${w}"]`);b?b.focus():$('q').focus();(b?b.closest('li'):document.querySelector('.tools')).scrollIntoView({block:'center'})}
 $('list').onclick=$('sugs').onclick=e=>{const w=e.target.dataset?.w,x=e.target.dataset?.x;if(w!=null){if(!who&&ver<0)from=page;who=null;ver=+w;page=0;draw();document.querySelector('.tools').scrollIntoView();$('all').focus({preventScroll:true})}if(x){gone.add(last=x);save();draw()}}
 const open=(d,li)=>{const f=who||ver>=0;who={r:d.p,n:d.n,id:f?who?.id:li?.querySelector('[data-x]').dataset.x,r0:f?who?.r0:d.p};if(!f)from=page;ver=-1;page=0;draw();document.querySelector('.tools').scrollIntoView();$('all').focus({preventScroll:true})}
@@ -510,7 +516,7 @@ $('script').onclick=()=>{const p=pick();p.length?copy(code(p.map(vid),T('The Squ
 $('links').onclick=()=>{const p=view.slice(0,+document.querySelector('[name=n]:checked').value);copy(p.map(url).join('\n'),T('{n} links copied.',{n:nf(p.length)}))}
 
 // ===== Shortcuts: go({q, ins, dan, com, arr, sel:[style names], every, both:[menus where all choices must match], loose, seed}) sets a complete search; ins, dan and com may be lists =====
-const go=d=>{plus={};for(const i of ['ins','typ','dan','com','arr']){const v=[].concat(d[i]??[]).map(x=>i=='dan'&&TYP.includes(x)?String(TYP.indexOf(x)):String(x)),n=v.pop()??'';$(i).value=n;if(v.length)plus[i]={v:n,x:v,a:!!d.both?.includes(i)}}$('q').value=d.q||'';sel=new Set((d.sel||[]).map(n=>STY.indexOf(n)));every=!!d.every;loose=!!d.loose;seed=d.seed?1+Math.floor(Math.random()*2e9):0;ver=-1;who=null;page=0;draw();document.querySelector('.tools').scrollIntoView();$('where').focus({preventScroll:true})}
+const go=d=>{plus={};for(const i of ['ins','typ','dan','com','arr']){const v=[].concat(d[i]??[]).map(x=>i=='dan'&&TYP.includes(x)?String(TYP.indexOf(x)):String(x)),n=v.pop()??'';$(i).value=n;if(v.length)plus[i]={v:n,x:v,a:!!d.both?.includes(i)}}$('q').value=d.q||'';sel=new Set((d.sel||[]).map(n=>STY.indexOf(n)));every=!!d.every;loose=!!d.loose;seed=d.seed?1+Math.floor(Math.random()*2e9):0;lot=[];ver=-1;who=null;page=0;draw();document.querySelector('.tools').scrollIntoView();$('where').focus({preventScroll:true})}
 const versions=n=>{go({});ver=WK.indexOf(n);from=0;draw()}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-go],[data-ver]');if(b)b.dataset.go?go(JSON.parse(b.dataset.go)):versions(b.dataset.ver);const a=e.target.closest('.jump2 a');if(a){e.preventDefault();$(a.hash.slice(1)).scrollIntoView()}})
 $('wow').onclick=()=>{const c={};for(const t of all)for(const x of t.s)c[x]=(c[x]||0)+1;const p=Object.keys(c).filter(x=>dim(+x)==3&&c[x]>=60&&!sel.has(+x));go({sel:[STY[p[Math.floor(Math.random()*p.length)]]],seed:1})}
@@ -571,7 +577,7 @@ const start=async(d={})=>{
     for(const t of all)if(yt(t))PV.set(vid(t),(PV.get(vid(t))||0)+1)
     for(const t of all)if(t.w>=0)BY.has(t.w)?BY.get(t.w).push(t):BY.set(t.w,[t])
     if(d.q)$('q').value=d.q;if(d.ins)$('ins').value=d.ins;if(d.ord){$('ord').value=d.ord;order()};if(d.typ)$('typ').value=d.typ;if(d.dan)$('dan').value=d.dan;if(d.com)$('com').value=d.com;if(d.arr)$('arr').value=d.arr
-    plus=d.plus||{};sel=new Set(d.sel||[]);wide=!!d.wide;every=!!d.every;loose=!!d.loose;page=d.page||0;seed=d.seed||0;ver=d.ver??-1;from=d.from||0;if(!BY.has(ver))ver=-1;who=d.who||null;if(d.n&&$(d.n))$(d.n).checked=true
+    plus=d.plus||{};sel=new Set(d.sel||[]);wide=!!d.wide;every=!!d.every;loose=!!d.loose;page=d.page||0;seed=d.seed||0;{const M=new Map(all.map(t=>[t.id,t]));lot=(d.lot||[]).map(x=>M.get(x)).filter(Boolean)};ver=d.ver??-1;from=d.from||0;if(!BY.has(ver))ver=-1;who=d.who||null;if(d.n&&$(d.n))$(d.n).checked=true
     await LP;shelves();draw()
   }catch{$('where').textContent=T('The track list did not load. Reload the page to try again.')}
 }
