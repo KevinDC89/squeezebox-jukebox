@@ -16,7 +16,7 @@ Add `?lang=` to the address to link to one language: `en`, `nl`, `fr`, `de`, `it
 |---|---|
 | `index.html` | page, styles and script |
 | `tracks.json`, `people.json` | the recordings and their performers, composers and arrangers |
-| `composers.json`, `forms.json` | composers by period, dances and forms |
+| `composers.json`, `forms.json`, `terms.json` | composers by period, dances and forms, tempo and playing terms |
 | `lang/` | translations and the multilingual search words |
 | `fonts/` | Figtree and Oleo Script (SIL Open Font License) |
 | `tools/` | scripts to add tracks, correct credits, rebuild search words and check everything |

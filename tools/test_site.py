@@ -52,7 +52,7 @@ with sync_playwright() as p:
         page.wait_for_function("!document.querySelector('#sugb').disabled")  # the test blocks other servers, so nothing is sent
         need(page.locator("#sugs p.bad").count() == 2, "a wrong link or a failed suggestion gives no message")
         for button, back, content in (("#tonames", "#names .go.back", "#nlist section"), ("#tocomp", ".cback", "#cout li"),
-                                      ("#toforms", ".fback", "#fout li")):
+                                      ("#toforms", ".fback", "#fout li"), ("#toterms", ".tback", "#tout li")):
             page.click(button); page.wait_for_selector(content)
             for width in (1200, 360):
                 page.set_viewport_size({"width": width, "height": 800})

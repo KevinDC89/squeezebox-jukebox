@@ -40,12 +40,15 @@ expect(sorted(grouped) == sorted(lab["STY"]), f"styles and folds differ: {set(gr
 expect(lab["GRP"][-1][0] == "Recommended", 'the last fold must be "Recommended"')
 expect(len(lab["TYP"]) == len(set(lab["TYP"])), "a form is listed twice in DAN")
 forms = load("forms.json")
+terms = load("terms.json")
+expect(all(len(t) == 6 and t[2] in "tcdamobrw" for t in terms), "terms.json: wrong row")
 expect(all(len(f) == 8 and isinstance(f[7], dict) and -1 <= f[6] < len(lab["TYP"]) for f in forms), "forms.json: wrong row")
 
 # --- translations: same keys everywhere, same placeholders and numbered tags
 marks = lambda s: sorted(re.findall(r"\{\w\}|<s>", s)), lambda s: sorted(re.findall(r"<(\d)[/>]", s))
 reference = load("lang/nl.json")
 needed = set(re.findall(r"\bT\('((?:[^'\\]|\\.)*)'", html)) | {f[5] for f in forms} | set(lab["INS"]) \
+    | {t[4] for t in terms} | {t[0] for t in terms if t[5]} \
     | {g[0] for g in lab["GRP"]} | {g[0] for g in lab["DAN"]}
 same_everywhere = {"World Music Central picks"} | set(lab["GRP"][-1][1])  # names of awards and labels may stay as they are
 for lang in LANGS:
@@ -65,7 +68,7 @@ fixed = {f for f in fixed if len(f) > 60}
 visible = re.sub(r"\s+", " ", re.sub(r"<[^>]+>", "", html[:html.index("<script>")]).replace("&amp;", "&"))
 from_script = html[html.index("<script>"):]
 for text in sorted(fixed):
-    if text not in visible and text not in from_script and text not in {f[5] for f in forms}:
+    if text not in visible and text not in from_script and text not in {f[5] for f in forms} | {t[4] for t in terms}:
         warnings.append(f"translated, but not found on the page (changed or removed?): {text[:80]}")
 
 # --- numbers and search words

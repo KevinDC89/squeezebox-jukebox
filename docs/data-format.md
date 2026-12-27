@@ -44,6 +44,10 @@ A few titles occur more than once in `w`, for different pieces with the same nam
 
 One row per dance or form: `[name, other names, kind, region, metre, explanation, position in TYP or -1, {language: Wikipedia title}]`, with kind d dance, s song, f form, g genre. Name, region and explanation are translated through `lang/*.json`. A form that exists here must also be in `XPL` in `index.html` to be clickable under a track. The last column gives the title of the Wikipedia article per language (`br` uses `pt`, `tw` uses `zh`); check that an article is about the music and not about something else with the same name. Without an article in the page language, the page links to English, or else to the first language listed.
 
+## terms.json
+
+One row per term: `[term, abbreviation or sign, group, beats per minute, explanation, 1 if the term itself is translated]`. Groups: t tempo, c changes of tempo, d loudness, a articulation, m character, o ornaments, b on accordion and harmonica, r repeats and route, w small words. Explanations are translated through `lang/*.json`; Italian terms stay as they are. The table with French, German and Russian terms is `OT` in `index.html`.
+
 ## lang/xx.json
 
 `{English text: translation}` for `nl fr de it es pt br ru zh tw ja ko`. `br` is Brazilian Portuguese, `tw` Traditional Chinese. Missing keys show the English text.

@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <!--
   The Squeezebox Jukebox. One static page, no build step: edit this file directly.
-  Views:  #home (search and list), #names (instrument names), #comps (composers), #forms (dances and forms).
+  Views:  #home (search and list), #names (instrument names), #comps (composers), #forms (dances and forms), #terms (tempo and playing terms).
   Data:   tracks.json + people.json (same order, row by row), composers.json, forms.json, lang/*.json.
   Text:   write it in English here. Every English text is the key of its translation in lang/*.json.
   Read CLAUDE.md before changing data or texts, and run: python3 tools/check.py
@@ -75,7 +75,7 @@ button,.btn{cursor:pointer;font-weight:600}
 <div id="folds" role="group" aria-label="Styles"></div>
 <div class="case r" aria-hidden="true"><svg viewBox="0 0 100 220" id="keys" preserveAspectRatio="xMaxYMid slice"></svg></div>
 </div>
-<div class="bar"><input id="q" type="search" aria-label="Search title, performer, composer, style or instrument" placeholder="Search title, performer, composer, arranger…"><button id="wide" aria-expanded="false">Show all periods and styles</button><span id="every" role="group" aria-label="How to combine labels" hidden><span>Match</span><button data-e="0">Any label</button><button data-e="1">All labels</button></span><button id="nosty" disabled>Clear styles</button><button id="tonames">Instrument names in 16 languages</button><button id="tocomp">Composers by period</button><button id="toforms">Dances and forms explained</button></div>
+<div class="bar"><input id="q" type="search" aria-label="Search title, performer, composer, style or instrument" placeholder="Search title, performer, composer, arranger…"><button id="wide" aria-expanded="false">Show all periods and styles</button><span id="every" role="group" aria-label="How to combine labels" hidden><span>Match</span><button data-e="0">Any label</button><button data-e="1">All labels</button></span><button id="nosty" disabled>Clear styles</button><button id="tonames">Instrument names in 16 languages</button><button id="tocomp">Composers by period</button><button id="toforms">Dances and forms explained</button><button id="toterms">Tempo and playing terms</button></div>
 <p id="try" class="try"></p><div id="subs" role="group" aria-label="Periods and styles"></div></div></header>
 
 <style>
@@ -163,6 +163,7 @@ button,.btn{cursor:pointer;font-weight:600}
 <div><dt>Use your own language</dt><dd>Instrument names work in 16 languages and many dialects: <button data-go='{"q":"trekzak"}'>trekzak</button>, <button data-go='{"q":"fisarmonica bach"}'>fisarmonica bach</button>, <button data-go='{"q":"口琴"}'>口琴</button>, <button data-go='{"q":"Ziach"}'>Ziach</button>. <button id="names2">Compare all the names</button></dd></div>
 <div><dt>Browse composers</dt><dd>A separate page lists more than 4,000 composers by period, as a list or a timeline, and links to the recordings. <button id="comp2">Open the composers</button></dd></div>
 <div><dt>Learn the dances and forms</dt><dd>What is the difference between a bourrée and a branle, or a xote and a baião? A separate page explains them and links to the recordings. <button id="form2">Open the dances and forms</button></dd></div>
+<div><dt>Read what the score says</dt><dd>What do allegretto, dal segno and bellows shake mean? A separate page explains 130 terms, from tempo to bellows technique. <button id="term2">Open the playing terms</button></dd></div>
 <div><dt>Pull open the folds</dt><dd>Each fold opens a group of styles. Several styles together show tracks with any of them; switch Match to All labels to find crossovers, such as <button data-go='{"sel":["Baroque","Tango nuevo"],"every":true}'>baroque and tango nuevo at once</button>.</dd></div>
 <div><dt>Combine filters</dt><dd>Dance, composer, arrangements, instrument and style all work together: <button data-go='{"com":"Johann Sebastian Bach","ins":"1"}'>Bach on bandoneon</button>, <button data-go='{"sel":["Klezmer","Trio"]}'>klezmer trios</button>, <button data-go='{"sel":["Metal & hard rock"],"ins":"12"}'>hurdy-gurdy metal</button>. With One is enough, you see tracks that match any one of your labels, dances, composers or instruments: <button data-go='{"sel":["Klezmer"],"dan":"Csárdás","loose":true}'>klezmer or csárdás</button>.</dd></div>
 <div><dt>Choose several at once</dt><dd>Pick a second dance, composer or instrument and the first stays on: you see tracks with any of them. Under the list, the × behind a choice removes only that one. <button data-go='{"dan":["Waltz","Mazurka"],"ins":"9"}'>Waltzes and mazurkas on concertina</button> For dances and composers, All of these shows only tracks that match every choice. <button data-go='{"com":["Joseph Colombo","Tony Murena"],"both":["com"]}'>Tunes by Colombo and Murena together</button></dd></div>
@@ -246,6 +247,12 @@ button,.btn{cursor:pointer;font-weight:600}
 <input id="fq" type="search" aria-label="Search a name, country, metre or feature" placeholder="Search a name, country, metre or feature…">
 <div class="row" id="fkind"></div><div class="row"><button id="fonly" aria-pressed="false">Only with recordings</button><button id="fjump">Same word, other music</button></div></div></header>
 <main><div class="now"><div class="w"><strong id="fwhere" aria-live="polite"></strong></div></div><div class="w" style="padding-bottom:56px"><ul class="fl" id="fout"></ul><h2 id="fsameh" tabindex="-1">Same word, other music</h2><p>Names travel, and often mean something else on arrival.</p><div class="same" id="fsame"></div></div></main></div>
+<div id="terms" class="cp" hidden>
+<header class="hero"><div class="w"><button class="go tback">Back to the music</button>
+<h1 style="margin-top:20px" tabindex="-1">Tempo and playing terms</h1><p>130 words and signs that say how to play a piece: how fast, how loud and in what manner. Most are Italian. Accordion and harmonica have some of their own.</p>
+<input id="tq" type="search" aria-label="Search a term or meaning" placeholder="Search a term or meaning…">
+<div class="row" id="tkind"></div></div></header>
+<main><div class="now"><div class="w"><strong id="twhere" aria-live="polite"></strong></div></div><div class="w" style="padding-bottom:56px"><div id="tout"></div><h2>The same in other languages</h2><p>Not every score uses Italian. French, German and Russian composers often write in their own language.</p><div class="wt"><table id="tlang"></table></div></div></main></div>
 <script>
 {
 const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>`&#${c.charCodeAt(0)};`)
@@ -637,6 +644,23 @@ $('list').addEventListener('click',e=>{const f=e.target.dataset?.f;if(f)fopen(f)
 $('forms').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!F)return;const d=b.dataset
   if('fk' in d){kind=d.fk;forms();document.querySelector(`[data-fk="${kind}"]`).focus()}else if(b.id=='fonly'){only=!only;forms()}
   else if(d.ff){fshow(false);for(const i of ['ins','typ','com','arr'])$(i).value='';$('q').value='';sel.clear();every=false;seed=0;plus={};$('dan').value=d.ff;reset();$('where').scrollIntoView({block:'center'})}})}
+// ===== Page: tempo and playing terms (terms.json) =====
+// terms.json: [term, abbreviation or sign, group, beats per minute, explanation, 1 if the term itself is translated]. OT: the same in other languages.
+{const TG={"t":"Tempo","c":"Changes of tempo","d":"Loudness","a":"Articulation","m":"Character","o":"Ornaments","b":"On accordion and harmonica","r":"Repeats and route","w":"Small words"},OT=[["Lento","Lent","Langsam","Медленно"],["Andante","Allant","Gehend","Неторопливо"],["Moderato","Modéré","Mäßig","Умеренно"],["Allegro","Vite","Schnell","Скоро"],["Vivace","Vif","Lebhaft","Живо"],["Presto","Très vite","Sehr schnell","Очень быстро"],["Accelerando","En accélérant","Schneller werdend","Ускоряя"],["Ritardando","En ralentissant","Langsamer werdend","Замедляя"],["Ritenuto","Retenu","Zurückhaltend","Сдерживая"],["A tempo","Au mouvement","Im Tempo","В темпе"],["Crescendo","En augmentant","Lauter werdend","Усиливая"],["Diminuendo","En diminuant","Leiser werdend","Затихая"],["Cantabile","Chantant","Gesangvoll","Певуче"],["Dolce","Doux","Zart","Нежно"],["Tranquillo","Calme","Ruhig","Спокойно"],["Energico","Énergique","Kräftig","Энергично"]];let M=null,kind='',at=0
+const nm=x=>x[5]?T(x[0]):x[0],li=x=>`<li><b${x[5]?'':' lang="it"'}>${esc(nm(x))}</b>${x[1]?` <small>${esc(x[1])}</small>`:''}${x[3]?` <small>♩ = ${x[3]}</small>`:''}<p>${esc(T(x[4]))}</p></li>`
+const terms=()=>{const q=norm($('tq').value).trim(),v=M.filter(x=>(!kind||x[2]==kind)&&(!q||norm([x[0],nm(x),x[1],T(x[4])].join(' ')).includes(q))).sort((a,b)=>q?(norm(nm(b)).startsWith(q)||norm(b[1])==q)-(norm(nm(a)).startsWith(q)||norm(a[1])==q):0)
+  $('tkind').innerHTML=[['','All'],...Object.entries(TG)].map(([k,l])=>`<button data-tk="${k}" aria-pressed="${kind==k}">${T(l)} <span>${M.filter(x=>!k||x[2]==k).length}</span></button>`).join('')
+  $('twhere').textContent=T('{n} terms',{n:v.length})
+  $('tout').innerHTML=!v.length?`<p>${T('Nothing found.')}</p>`:Object.entries(TG).map(([k,l])=>[k,l,v.filter(x=>x[2]==k)]).filter(g=>g[2].length).map(([k,l,g])=>`<section><h2>${T(l)}</h2>${k=='t'?`<p class="rng">${T('The numbers are beats per minute. They are rough guides: every period and every composer does it differently.')}</p>`:''}<ul class="fl">${g.map(li).join('')}</ul></section>`).join('')
+  const L=c=>{const n=new Intl.DisplayNames([loc()],{type:'language'}).of(c);return n[0].toUpperCase()+n.slice(1)}
+  $('tlang').innerHTML=`<thead><tr>${['it','fr','de','ru'].map(c=>`<th scope="col">${esc(L(c))}</th>`).join('')}</tr></thead><tbody>${OT.map(r=>`<tr>${r.map((w,i)=>i?`<td lang="${['','fr','de','ru'][i]}">${w}</td>`:`<th scope="row" lang="it">${w}</th>`).join('')}</tr>`).join('')}</tbody>`}
+const tshow=n=>{$('terms').hidden=!n;$('home').hidden=n;scrollTo(0,n?0:at)}
+RL.push(()=>M&&terms());$('toterms').onclick=async()=>{at=scrollY;$('tq').value='';kind='';tshow(true);document.querySelector('#terms h1').focus({preventScroll:true})
+  try{M??=await(await fetch('terms.json')).json();terms()}catch{$('twhere').textContent=T('The explanations did not load. Reload the page to try again.')}}
+$('term2').onclick=()=>$('toterms').onclick()
+document.querySelector('.tback').onclick=()=>tshow(false)
+$('tq').oninput=()=>M&&terms()
+$('tkind').onclick=e=>{const b=e.target.closest('[data-tk]');if(b&&M){kind=b.dataset.tk;terms();document.querySelector(`[data-tk="${kind}"]`).focus()}}}
 }</script>
 <!-- Visitor counter: GoatCounter on the maintainer's own server. It does not count visits on localhost. -->
 <script data-goatcounter="https://stats.gtschlckx.be/count"
