@@ -115,7 +115,7 @@ button,.btn{cursor:pointer;font-weight:600}
 <div><div class="now"><div class="w"><strong id="where" tabindex="-1" aria-live="polite">Loading tracks…</strong>
 <button id="none" disabled>Clear all</button>
 <button id="prev" aria-label="Previous 50">‹</button><button id="next" aria-label="Next 50">›</button>
-<button id="all" hidden>Back to the list</button><button id="mix">Shuffle</button><a class="btn go" id="play" target="_blank" rel="noopener" href="https://www.youtube.com/">Play on YouTube</a></div></div>
+<button id="all" hidden>Back to the list</button><button id="mix">Shuffle</button><button id="unmix" hidden>Stop shuffle</button><a class="btn go" id="play" target="_blank" rel="noopener" href="https://www.youtube.com/">Play on YouTube</a></div></div>
 <div class="w"><p id="vnote" hidden>Matched by title, and by composer where known. Some can be a different piece with the same name.</p><div id="roles" hidden></div><div id="miss" hidden></div><ol id="list"></ol><div id="msg"></div></div></div>
 
 <style>
@@ -399,7 +399,7 @@ function draw(){
   const pl=cut.filter(yt);$('play').hidden=!pl.length
   $('play').innerHTML=T(pl.length<cut.length?'Play {n}<s>on YouTube</s>':'Play these {n}<s>on YouTube</s>',{n:pl.length}).replace('<s>','<span class="oy">&nbsp;').replace('</s>','</span>')
   $('play').href='https://www.youtube.com/watch_videos?video_ids='+one(pl).map(vid).join(',')+'&title='+encodeURIComponent(`Squeezebox Jukebox: ${label()||T('mixed')} ${a+1}-${a+cut.length}`)
-  $('mix').textContent=lot.length&&ver<0&&!who?T('Another 50'):T(seed?'Stop shuffle':'Shuffle')
+  $('mix').textContent=lot.length&&ver<0&&!who?T('Another 50'):T(seed?'Shuffle again':'Shuffle');$('unmix').hidden=!seed||lot.length&&ver<0&&!who
   document.querySelectorAll('#folds button').forEach(b=>b.setAttribute('aria-pressed',ids(+b.dataset.s).some(x=>sel.has(x))))
   const show=GRP.map((_,g)=>g).filter(g=>wide||ids(g).some(x=>sel.has(x)))
   $('subs').innerHTML=show.map(g=>`<div><b>${esc(T(GRP[g][0]))}</b>${ids(g).map(i=>`<button data-v="${i}" aria-pressed="${sel.has(i)}"${cnt[i]?'':' class="z"'}>${esc(T(STY[i]))} <span>${nf(cnt[i])}</span></button>`).join('')}</div>`).join('')
@@ -436,7 +436,8 @@ $('nosty').onclick=()=>{sel.clear();every=false;reset();$('q').focus({preventScr
 $('none').onclick=()=>{['q','ins','typ','dan','com','arr'].forEach(i=>$(i)&&($(i).value=''));sel.clear();every=false;reset();const t=document.querySelector('.tools');if(t.getBoundingClientRect().top<0)t.scrollIntoView();$('where').focus({preventScroll:true})}
 const turn=n=>{page+=n;draw();document.querySelector('.tools').scrollIntoView()}
 $('prev').onclick=()=>turn(-1);$('next').onclick=()=>turn(1)
-$('mix').onclick=()=>{if(lot.length&&ver<0&&!who)return lucky();seed=seed?0:1+Math.floor(Math.random()*2e9);page=0;draw()}
+$('mix').onclick=()=>{if(lot.length&&ver<0&&!who)return lucky();seed=1+Math.floor(Math.random()*2e9);page=0;draw()}
+$('unmix').onclick=()=>{seed=0;page=0;draw();$('mix').focus()}
 $('all').onclick=()=>{const w=ver,p=who;ver=-1;who=null;page=from;draw();const b=p?p.id&&$('list').querySelector(`[data-x="${p.id}"]`)?.closest('li').querySelector(`[data-p="${p.r0}"]`):$('list').querySelector(`[data-w="${w}"]`);b?b.focus():$('q').focus();(b?b.closest('li'):document.querySelector('.tools')).scrollIntoView({block:'center'})}
 $('list').onclick=$('sugs').onclick=e=>{const w=e.target.dataset?.w,x=e.target.dataset?.x;if(w!=null){if(!who&&ver<0)from=page;who=null;ver=+w;page=0;draw();document.querySelector('.tools').scrollIntoView();$('all').focus({preventScroll:true})}if(x){gone.add(last=x);save();draw()}}
 const open=(d,li)=>{const f=who||ver>=0;who={r:d.p,n:d.n,id:f?who?.id:li?.querySelector('[data-x]').dataset.x,r0:f?who?.r0:d.p};if(!f)from=page;ver=-1;page=0;draw();document.querySelector('.tools').scrollIntoView();$('all').focus({preventScroll:true})}
