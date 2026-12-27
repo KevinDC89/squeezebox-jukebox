@@ -42,6 +42,11 @@ for lang in ["en"] + LANGS:
                 for q in parts(words[form]):
                     add(q, "y", i)
 
+# Labels in the Recommended fold are left out above, except this one: people look for it by an everyday word.
+LABEL, WORDS = "Competition recordings", "competition contest wedstrijd wedstrijden concours wettbewerb concorso concurso konkurs конкурс 比赛 比賽 コンクール 콩쿠르"
+for word in WORDS.split() + [LABEL] + [load(f"lang/{lang}.json").get(LABEL, "") for lang in LANGS]:
+    add(word, "s", lab["STY"].index(LABEL))
+
 names = set(load("people.json")["n"])
 for line in (ROOT / "tools/data/composer-names.txt").read_text(encoding="utf-8").splitlines():
     if line and not line.startswith("#"):

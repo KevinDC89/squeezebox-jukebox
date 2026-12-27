@@ -12,6 +12,8 @@ The maintainer may paste suggestions from visitors (`suggestion: youtu.be/... | 
    - It must feature an accordion or another free-reed instrument, pipe organ or hurdy-gurdy. Leave out versions for other instruments, adverts and clips under a minute.
    - Prefer the album track or the artist's own upload over re-uploads.
    - Use a composer or arranger only when the title, credits or a reliable source names one.
+   - A video with a whole programme (often a competition): one object per piece, with ids `VIDEO`, `VIDEO.2`, `VIDEO.3@95` (see the top of `tools/add_tracks.py`). Take pieces, composers and start times from the full description; without a programme it stays one track. End the title with the event, such as `Himalaya | PIF Castelfidardo 2026`.
+   - Performances at a competition get the label "Competition recordings". Leave out videos of young children that a parent or teacher posted.
 4. Write `new.json` outside the repository, in the format described at the top of `tools/add_tracks.py`. Use label names exactly as in `index.html` (`INS`, `STY`, `DAN`) and people's names exactly as in `people.json`.
 5. `python3 tools/add_tracks.py new.json` shows the result. Look closely at "new names": a different spelling of an existing person splits their list in two. Then repeat with `--write`.
 6. `python3 tools/check.py`, then report how many were added, what was left out and why. Push only when asked.

@@ -11,12 +11,12 @@ from common import labels, load
 
 
 def details(yt, video, listed, people, lab):
-    if video in listed:
-        n, t = listed[video]
+    for n, t in listed.get(video, []):
         r = people["r"][n]
         who = lambda x: ", ".join(people["n"][i] for i in x or []) or "-"
-        print(f"LISTED  row {n}: {t[1]} | performer {who(r[0]) if r[0] else t[2]} | composer {who(r[1])} | arranger {who(r[4])}"
+        print(f"LISTED  row {n}: {t[0]} | {t[1]} | performer {who(r[0]) if r[0] else t[2]} | composer {who(r[1])} | arranger {who(r[4])}"
               f" | {lab['INS'][t[3]]} | {[lab['STY'][s] for s in t[4]]} | {[lab['TYP'][f] for f in t[6]]}")
+    if video in listed:
         return
     song = yt.get_song(video)
     info, extra = song.get("videoDetails", {}), song.get("microformat", {}).get("microformatDataRenderer", {})
@@ -27,7 +27,9 @@ def details(yt, video, listed, people, lab):
 def main():
     from ytmusicapi import YTMusic
     yt, lab, people = YTMusic(), labels(), load("people.json")
-    listed = {t[0]: (n, t) for n, t in enumerate(load("tracks.json"))}
+    listed = {}  # one video can hold several pieces: VIDEO, VIDEO.2, VIDEO.3@95
+    for n, t in enumerate(load("tracks.json")):
+        listed.setdefault(t[0][:11] if t[5] < 2 else t[0], []).append((n, t))
     args = sys.argv[1:]
     if not args:
         sys.exit(__doc__)

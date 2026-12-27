@@ -8,7 +8,7 @@ One row per track: `[id, title, artist, instrument, [styles], kind, [forms]]`
 
 | Column | Meaning |
 |---|---|
-| id | YouTube video id (11 characters) or Spotify track id (22 characters) |
+| id | YouTube video id (11 characters) or Spotify track id (22 characters). A video with several pieces has one row per piece: `VIDEO`, `VIDEO.2`, `VIDEO.3@95`. The number after the dot is the piece, the number after `@` the start in seconds; a first piece that starts late is `VIDEO.1@40` |
 | title | as published, never translated |
 | artist | artist of the release, or the channel name for videos |
 | instrument | position in `INS` in `index.html`; 8 = "Accordion not confirmed" |

@@ -21,11 +21,17 @@ ids = [t[0] for t in tracks]
 expect(len(ids) == len(set(ids)), "double track ids: " + ", ".join(sorted({i for i in ids if ids.count(i) > 1})[:5])
        if len(ids) != len(set(ids)) else "")
 for n, t in enumerate(tracks):
-    bad = (len(t) != 7 or not re.fullmatch(r"[\w-]{11}" if t[5] < 2 else r"\w{22}", t[0]) or not t[1]
+    bad = (len(t) != 7 or not re.fullmatch(r"[\w-]{11}(\.\d+(@\d+)?)?" if t[5] < 2 else r"\w{22}", t[0]) or not t[1]
            or t[3] not in range(len(lab["INS"])) or t[5] not in (0, 1, 2)
            or any(x not in range(len(lab["STY"])) for x in t[4]) or any(x not in range(len(lab["TYP"])) for x in t[6]))
     if bad:
         errors.append(f"tracks.json row {n}: {t}")
+pieces = {}  # videos with several pieces: VIDEO, VIDEO.2, VIDEO.3@95
+for t in tracks:
+    if t[5] < 2:
+        pieces.setdefault(t[0][:11], []).append(int(t[0][12:].split("@")[0]) if t[0][11:12] == "." else 1)
+wrong = [v for v, p in pieces.items() if sorted(p) != list(range(1, len(p) + 1))]
+expect(not wrong, f"pieces of one video must be numbered 1, 2, 3: {wrong[:5]}")
 for n, r in enumerate(rows):
     used = (r[0] or []) + r[1] + r[4]
     if len(r) != 6 or any(x not in range(len(names)) for x in used) or not -1 <= r[3] < len(works) \

@@ -1,6 +1,6 @@
 # The Squeezebox Jukebox
 
-Static website with about 176,000 links to accordion and free-reed music, in 13 language versions.
+Static website with about 220,000 links to accordion and free-reed music, in 13 language versions.
 Live: https://squeezebox-jukebox.gtschlckx.be/ (GitHub Pages, branch `main`, folder `/`). A push to `main` is live within minutes.
 The file `CNAME` holds the site's own address: do not remove it. The old address, kevindc89.github.io/squeezebox-jukebox, redirects to it.
 
@@ -57,6 +57,7 @@ Code: GPL-3.0-or-later (`LICENSE`). Data, texts, translations and pictures: CC B
 - Performer, composer and arranger are separate. A classical piece played on another instrument than it was written for counts as an arrangement.
 - A piece deliberately recast in another form keeps the form of that version; the original form goes in `v` in `people.json`.
 - Tracks labelled "Accordion not confirmed" stay in the list. Do not remove groups of tracks (lesson videos included) unless the maintainer asks.
+- One video can hold several pieces, each with its own row (`VIDEO`, `VIDEO.2`, `VIDEO.3@95`); see [docs/data-format.md](docs/data-format.md).
 - New tracks go at the end. The "Mixed" order is the order of the file.
 - Page text is British English. Track titles and names are never translated. Lesser-known dance names keep their original spelling.
 - Do not replace or hide an existing button; add the new one beside it.

@@ -6,6 +6,9 @@
 
 new.json is a list of objects. Only id, title and artist are required:
 
+A video with several pieces gets one object per piece: "id": "ptkuDvL1y0w" for the first, "ptkuDvL1y0w.2"
+for the second, "ptkuDvL1y0w.3@95" for a third piece that starts at 95 seconds.
+
   {"id": "ptkuDvL1y0w", "title": "Il Viaggio", "artist": "Alessandro Ambrosi",
    "kind": "album",                       video (default), album or spotify
    "instrument": "Accordion",             a name from INS in index.html (default Accordion)
