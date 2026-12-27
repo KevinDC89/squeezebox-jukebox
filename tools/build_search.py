@@ -42,10 +42,14 @@ for lang in ["en"] + LANGS:
                 for q in parts(words[form]):
                     add(q, "y", i)
 
-# Labels in the Recommended fold are left out above, except this one: people look for it by an everyday word.
-LABEL, WORDS = "Competition recordings", "competition contest wedstrijd wedstrijden concours wettbewerb concorso concurso konkurs конкурс 比赛 比賽 コンクール 콩쿠르"
-for word in WORDS.split() + [LABEL] + [load(f"lang/{lang}.json").get(LABEL, "") for lang in LANGS]:
-    add(word, "s", lab["STY"].index(LABEL))
+# Labels that people look for by an everyday word: label, words separated by ";".
+EVERYDAY = {
+    "Competition recordings": "competition;contest;wedstrijd;wedstrijden;concours;wettbewerb;concorso;concurso;konkurs;конкурс;比赛;比賽;コンクール;콩쿠르",
+    "Accordion with plucked strings": "plucked;plucked strings;tokkel;tokkelinstrument;tokkelinstrumenten;cordes pincées;zupfinstrument;zupfinstrumente;pizzico;cuerda pulsada;cordas dedilhadas;щипковые;струнные щипковые;弹拨;彈撥;弹拨乐器;彈撥樂器;撥弦楽器;발현악기",
+}
+for label, words in EVERYDAY.items():
+    for word in words.split(";") + [label] + [load(f"lang/{lang}.json").get(label, "") for lang in LANGS]:
+        add(word, "s", lab["STY"].index(label))
 
 names = set(load("people.json")["n"])
 for line in (ROOT / "tools/data/composer-names.txt").read_text(encoding="utf-8").splitlines():
