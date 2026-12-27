@@ -12,7 +12,7 @@ There is no build step and no framework. `index.html` holds all HTML, CSS and Ja
 2. `python3 tools/check.py` must say "all fine".
 3. After a change to `index.html` or `lang/`: `python3 tools/test_site.py` (real browser, all languages, desktop and phone).
 4. Show the maintainer what changes. Pushing to `main` changes the public site, so push only when they asked for it.
-5. After the push, open the live site. Browsers and GitHub cache files for about 10 minutes; add `?v=2` to a file's address to see the new one.
+5. After the push, open the live site. Browsers and GitHub cache files for about 10 minutes; add `?v=2` to a file's address to see the new one. `index.html` loads its data files with `get()`, which checks for a newer version each time: use it for new files too.
 
 ## Files
 

@@ -255,6 +255,8 @@ button,.btn{cursor:pointer;font-weight:600}
 <main><div class="now"><div class="w"><strong id="twhere" aria-live="polite"></strong></div></div><div class="w" style="padding-bottom:56px"><div id="tout"></div><h2>The same in other languages</h2><p>Not every score uses Italian. French, German and Russian composers often write in their own language.</p><div class="wt"><table id="tlang"></table></div></div></main></div>
 <script>
 {
+// Data files: ask the server whether the browser's copy is still current, so that page, data and translations always match after an update.
+const get=f=>fetch(f,{cache:'no-cache'})
 const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>`&#${c.charCodeAt(0)};`)
 
 // ===== Languages =====
@@ -540,7 +542,7 @@ $('lang').innerHTML=LANGS.map(([c,n])=>`<option value="${c}">${n}</option>`).joi
 let LQ=0
 // The "await 0" lets the rest of this script run first; without it the English start skipped parts of the page
 // The canonical address makes the visitor counter count every language as its own page, also when it was chosen automatically
-const setLang=async c=>{const n=++LQ;$('canon').href='https://squeezebox-jukebox.gtschlckx.be/?lang='+c;let d={};if(c!='en')try{const r=await fetch(`lang/${c}.json`);if(!r.ok)throw 0;d=await r.json()}catch{c='en'}
+const setLang=async c=>{const n=++LQ;$('canon').href='https://squeezebox-jukebox.gtschlckx.be/?lang='+c;let d={};if(c!='en')try{const r=await get(`lang/${c}.json`);if(!r.ok)throw 0;d=await r.json()}catch{c='en'}
   await 0;if(n!=LQ)return;TR=d;LG=c;$('lang').value=c;paint()}
 $('lang').onchange=()=>{const c=$('lang').value;try{localStorage.setItem('lang',c)}catch{}history.replaceState(null,'','?lang='+c);setLang(c)}
 const first=()=>{let c=new URLSearchParams(location.search).get('lang')||'';if(LANGS.some(x=>x[0]==c))return c;try{c=localStorage.getItem('lang')||''}catch{}if(LANGS.some(x=>x[0]==c))return c
@@ -548,9 +550,9 @@ const first=()=>{let c=new URLSearchParams(location.search).get('lang')||'';if(L
 // Joins tracks.json and people.json by position; see CLAUDE.md for both formats
 const start=async(d={})=>{
   const LP=setLang(d.lang||first())
-  fetch('lang/search.json').then(r=>r.json()).then(x=>{more(x);if(all.length&&$('q').value)draw()}).catch(()=>{})
+  get('lang/search.json').then(r=>r.json()).then(x=>{more(x);if(all.length&&$('q').value)draw()}).catch(()=>{})
   try{
-    const [r,u]=await Promise.all([fetch('tracks.json'),fetch('people.json')]);if(!r.ok||!u.ok)throw 0
+    const [r,u]=await Promise.all([get('tracks.json'),get('people.json')]);if(!r.ok||!u.ok)throw 0
     const H=await u.json();WK=H.w;KC=new Set(H.c.map(x=>H.n[x]))
     if($('com').length<3)$('com').insertAdjacentHTML('beforeend',[...KC].map(n=>`<option>${esc(n)}</option>`).join(''))
     all=(await r.json()).map(([id,t,a,i,s,c,y],n)=>{const [f0,m0,l,w,g0,b]=H.r[n],f=f0?f0.map(x=>H.n[x]):[a],m=m0.map(x=>H.n[x]),g=g0.map(x=>H.n[x]);return {x:H.v?.[n],g,b,id,t,a,i,s,c,y,f,m,l,w,v:norm(f[0]||a),r:n+1,k:plain([t,a,...f,...m,...g,INS[i],...s.map(x=>STY[x]),...y.map(x=>TYP[x])].join(' ')),z:plain(a+' '+t).replaceAll(' ','')}})
@@ -613,7 +615,7 @@ const extra={}
 RL.push(()=>C&&comps());const cshow=n=>{$('comps').hidden=!n;$('home').hidden=n;scrollTo(0,0)}
 $('tocomp').onclick=async()=>{cshow(true);document.querySelector('#comps h1').focus({preventScroll:true})
   cnt.clear();for(const t of all)if(!gone.has(t.id))for(const x of t.m)cnt.set(x,(cnt.get(x)||0)+1)
-  try{C??=await(await fetch('composers.json')).json();comps()}catch{$('cwhere').textContent=T(X.err)}}
+  try{C??=await(await get('composers.json')).json();comps()}catch{$('cwhere').textContent=T(X.err)}}
 document.querySelector('.cback').onclick=()=>{cshow(false);$('tocomp').focus()}
 $('cq').oninput=()=>C&&comps()
 $('comps').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!C)return;const d=b.dataset
@@ -636,7 +638,7 @@ function forms(){
 let at=0;const fshow=n=>{$('forms').hidden=!n;$('home').hidden=n;scrollTo(0,n?0:at)}
 RL.push(()=>F&&forms());async function fopen(q){at=scrollY;$('fq').value=q?T(q):'';if(q){kind='';only=false}fshow(true);document.querySelector('#forms h1').focus({preventScroll:true})
   cnt.clear();for(const t of all)if(!gone.has(t.id))for(const x of t.y)cnt.set(x,(cnt.get(x)||0)+1)
-  try{F??=await(await fetch('forms.json')).json();forms()}catch{$('fwhere').textContent=T(X.err)}}
+  try{F??=await(await get('forms.json')).json();forms()}catch{$('fwhere').textContent=T(X.err)}}
 $('toforms').onclick=()=>fopen()
 document.querySelector('.fback').onclick=()=>fshow(false)
 $('fq').oninput=()=>F&&forms()
@@ -656,7 +658,7 @@ const terms=()=>{const q=norm($('tq').value).trim(),v=M.filter(x=>(!kind||x[2]==
   $('tlang').innerHTML=`<thead><tr>${['it','fr','de','ru'].map(c=>`<th scope="col">${esc(L(c))}</th>`).join('')}</tr></thead><tbody>${OT.map(r=>`<tr>${r.map((w,i)=>i?`<td lang="${['','fr','de','ru'][i]}">${w}</td>`:`<th scope="row" lang="it">${w}</th>`).join('')}</tr>`).join('')}</tbody>`}
 const tshow=n=>{$('terms').hidden=!n;$('home').hidden=n;scrollTo(0,n?0:at)}
 RL.push(()=>M&&terms());$('toterms').onclick=async()=>{at=scrollY;$('tq').value='';kind='';tshow(true);document.querySelector('#terms h1').focus({preventScroll:true})
-  try{M??=await(await fetch('terms.json')).json();terms()}catch{$('twhere').textContent=T('The explanations did not load. Reload the page to try again.')}}
+  try{M??=await(await get('terms.json')).json();terms()}catch{$('twhere').textContent=T('The explanations did not load. Reload the page to try again.')}}
 $('term2').onclick=()=>$('toterms').onclick()
 document.querySelector('.tback').onclick=()=>tshow(false)
 $('tq').oninput=()=>M&&terms()
