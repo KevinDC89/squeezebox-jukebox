@@ -50,6 +50,11 @@ terms = load("terms.json")
 expect(all(len(t) == 6 and t[2] in "tcdamobrw" for t in terms), "terms.json: wrong row")
 expect(all(len(f) == 8 and isinstance(f[7], dict) and -1 <= f[6] < len(lab["TYP"]) for f in forms), "forms.json: wrong row")
 
+linked = [c[4] for period in load("composers.json")["p"] for c in period[3] if c[4]]
+expect(all(n in names for n in linked), "composers.json links to a name that is not in people.json")
+expect(len(linked) == len(set(linked)), "composers.json: two composers link to the recordings of one person: "
+       + ", ".join(sorted({n for n in linked if linked.count(n) > 1})))
+
 # --- translations: same keys everywhere, same placeholders and numbered tags
 marks = lambda s: sorted(re.findall(r"\{\w\}|<s>", s)), lambda s: sorted(re.findall(r"<(\d)[/>]", s))
 reference = load("lang/nl.json")
