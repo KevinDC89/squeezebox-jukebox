@@ -1,11 +1,11 @@
 # The Squeezebox Jukebox
 
-A free, searchable collection of 223,454 links to recordings of accordion, bandoneon, bayan, melodeon, concertina, sanfona, harmonica, melodica, harmonium, sheng and khaen, with pipe organ and hurdy-gurdy.
+A free, searchable collection of 223,544 links to recordings of accordion, bandoneon, bayan, melodeon, concertina, sanfona, harmonica, melodica, harmonium, sheng and khaen, with pipe organ and hurdy-gurdy.
 
 Two sister pages use the same script, with their own data, texts and picture:
 
-- [The Plucky Jukebox](https://music-jukebox.gtschlckx.be/plucky/): 42,189 recordings of guitar, lute, theorbo, mandolin, banjo, harp, harpsichord, oud, kora, sitar, pipa, koto and other plucked strings.
-- [The Windy Jukebox](https://music-jukebox.gtschlckx.be/windy/): 68,533 recordings of clarinet, oboe, flute, recorder, bassoon, saxophone, trumpet, trombone, horn, bagpipes, duduk, shakuhachi and other wind instruments.
+- [The Plucky Jukebox](https://music-jukebox.gtschlckx.be/plucky/): 42,196 recordings of guitar, lute, theorbo, mandolin, banjo, harp, harpsichord, oud, kora, sitar, pipa, koto and other plucked strings.
+- [The Windy Jukebox](https://music-jukebox.gtschlckx.be/windy/): 68,540 recordings of clarinet, oboe, flute, recorder, bassoon, saxophone, trumpet, trombone, horn, bagpipes, duduk, shakuhachi and other wind instruments.
 
 The site is static: no server and no build step. A self-hosted [GoatCounter](https://www.goatcounter.com) counts visits. The music itself stays on YouTube, Spotify or Deezer.
 
@@ -22,6 +22,7 @@ Add `?lang=` to the address of any of the three pages to link to one language: `
 | `index.html` | page, styles and script |
 | `tracks.json`, `people.json` | the recordings and their performers, composers and arrangers |
 | `composers.json`, `forms.json`, `terms.json` | composers by period, dances and forms, tempo and playing terms |
+| `links.json` | Wikipedia and IMSLP pages of composers |
 | `lang/` | translations and the multilingual search words |
 | `plucky/`, `windy/` | the two sister pages, with the same files |
 | `fonts/` | Figtree, Oleo Script, IM Fell Double Pica and Sansita Swashed (SIL Open Font License) |

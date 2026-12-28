@@ -42,6 +42,16 @@ A few titles occur more than once in `w`, for different pieces with the same nam
 - `p`: periods `[code, name, years, [[name, born, died, flag, name in people.json]]]`. Born or died can be a number or empty; died `-1` = "b." with only a birth year. Flag `"1"` shows a question mark (dates or person uncertain); `"c"` marks approximate years and is not shown. The last value is 0 when there are no recordings.
 - `w`: works `[period code, title, date, type, place, composer, origin]` with type H manuscript, D print, T treatise, A anonymous repertoire, V collection.
 
+## links.json
+
+One object: `{name: [same, titles, imslp]}`. The name is written as in `composers.json` or `people.json`.
+
+- `same`: Wikipedia languages, separated by spaces, whose article has exactly this name as its title: `"en nl de fr"`.
+- `titles`: other titles by language: `{"ru": "Бах, Иоганн Себастьян"}`. Languages: en, nl, de, fr, es, it, pt, ru, zh, ja, ko.
+- `imslp`: the name of the IMSLP category, such as `"Bach, Johann Sebastian"`, or 0.
+
+The same file is used on the three pages. Sources: Wikidata and Wikipedia (CC0 data) and the sitemap of IMSLP.
+
 ## forms.json
 
 One row per dance or form: `[name, other names, kind, region, metre, explanation, position in TYP or -1, {language: Wikipedia title}]`, with kind d dance, s song, f form, g genre. Name, region and explanation are translated through `lang/*.json`. A form that exists here must also be in `XPL` in `index.html` to be clickable under a track. The last column gives the title of the Wikipedia article per language (`br` uses `pt`, `tw` uses `zh`); check that an article is about the music and not about something else with the same name. Without an article in the page language, the page links to English, or else to the first language listed.

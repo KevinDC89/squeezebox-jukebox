@@ -53,6 +53,11 @@ terms = load("terms.json")
 expect(all(len(t) == 6 and t[2] in "tcdamobrw" for t in terms), "terms.json: wrong row")
 expect(all(len(f) == 8 and isinstance(f[7], dict) and -1 <= f[6] < len(lab["TYP"]) for f in forms), "forms.json: wrong row")
 
+links = load("links.json")  # Wikipedia and IMSLP pages of composers: [languages with the same title, {language: title}, IMSLP page or 0]
+CODES = set("en nl de fr es it pt ru zh ja ko".split())
+expect(all(len(v) == 3 and set(v[0].split()) | set(v[1]) <= CODES and (v[0] or v[1] or v[2]) for v in links.values()), "links.json: wrong row")
+expect("Johann Sebastian Bach" in links, "links.json has no Bach, so something went wrong")
+
 linked = [c[4] for period in load("composers.json")["p"] for c in period[3] if c[4]]
 expect(all(n in names for n in linked), "composers.json links to a name that is not in people.json")
 expect(len(linked) == len(set(linked)), "composers.json: two composers link to the recordings of one person: "

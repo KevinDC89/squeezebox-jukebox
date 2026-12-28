@@ -21,6 +21,8 @@ threading.Thread(target=server.serve_forever, daemon=True).start()
 home = f"http://127.0.0.1:{server.server_port}/"
 url, words = home + (PAGE and PAGE + "/"), SETTINGS["test"]
 total, problems = len(load("tracks.json")), []
+rows = load("people.json")["r"]
+pieces = sum(r[3] < 0 for r in rows) + len({r[3] for r in rows if r[3] >= 0})  # the list shows every piece once
 listed = next(t[0] for t in load("tracks.json") if t[5] == 1 and len(t[0]) == 11)  # an album track that stands alone
 digits = lambda s: "".join(c for c in s if c.isdigit())
 
@@ -36,16 +38,20 @@ with sync_playwright() as p:
         page.goto(url + "?lang=" + lang)
         page.wait_for_function("document.querySelectorAll('#list li').length>5", timeout=120000)
         where = lambda: page.inner_text("#where")
-        need(str(total) in digits(where()), "the full list does not show all tracks: " + where())
+        need(str(pieces) in digits(where()), "the full list does not show every piece once: " + where())
+        page.click("#oncen button"); need(str(total) in digits(where()), "Show every version does not show all tracks: " + where())
+        page.click("#oncen button"); need(str(pieces) in digits(where()), "Show each piece once does not work")
         page.fill("#q", words["search"]); found = where()
-        need(page.locator("#list li").count() >= words["least"], f"searching for {words['search']} gives too little")
+        need(page.locator("#list li").count(), f"searching for {words['search']} gives nothing")
+        page.click("#oncen button"); need(page.locator("#list li").count() >= words["least"], f"searching for {words['search']} gives too little")
+        page.click("#oncen button"); need(where() == found, "Show each piece once does not return to the search")
         page.locator("#list [data-p=m]").first.click()
         need(page.is_visible("#all"), "clicking a composer does not open the person view")
         page.click("#all"); need(where() == found, "Back to the list does not return to the search")
         page.click("#nil")
-        need(str(total) in digits(where()) and page.is_disabled("#nil") and page.is_disabled("#none"), "Clear all at the top does not clear everything")
+        need(str(pieces) in digits(where()) and page.is_disabled("#nil") and page.is_disabled("#none"), "Clear all at the top does not clear everything")
         page.click(words["group"])
-        need(str(total) not in digits(where()), "a group of styles in the picture does not filter")
+        need(str(pieces) not in digits(where()), "a group of styles in the picture does not filter")
         page.click("#nosty"); page.select_option("#dan", "0"); page.click("#nofil"); page.click("#prevs")
         need(page.input_value("#dan") == "0", "Previous search does not restore the filter")
         page.click("#svc [data-s=d]"); link = page.locator("#list li a[target]").first
@@ -57,6 +63,10 @@ with sync_playwright() as p:
         need(page.input_value("#dan") == "2", "typing a dance does not choose it")
         page.fill("#comq", words["composer"]); need(page.locator("#coml li").count() > 0, "no suggestions for a composer")
         page.press("#comq", "Escape"); page.click("#none")
+        page.select_option("#com", "Johann Sebastian Bach"); page.wait_for_selector("#clk a")
+        bach = page.locator("#clk a").evaluate_all("l=>l.map(a=>a.href)"); wiki = {"br": "pt", "tw": "zh"}.get(lang, lang)
+        need(len(bach) == 2 and f"//{wiki}.wikipedia.org/" in bach[0] and bach[1].endswith("Category:Bach%2C_Johann_Sebastian"), f"the links for Bach are wrong: {bach}")
+        page.click("#none")
         page.fill("#sugl", "https://youtu.be/" + listed); page.click("#sugb"); page.wait_for_selector("#sugs .rec li")
         need(page.locator("#sugs .rec dl").count() == 1, "a link that is listed already does not show its record")
         page.locator("#sugs .rec [data-p]").first.click()
@@ -93,7 +103,7 @@ with sync_playwright() as p:
         need(page.get_attribute("#play", "href").split("&")[0].count(",") == 49, "the fifty random tracks do not all fit in one YouTube list")
         page.locator("#list [data-p=f]").first.click(); page.click("#all"); need(fifty() == first, "Back does not return to the fifty random tracks")
         page.click("#mix"); need(fifty() != first and fifty().count(",") == 49, "Another 50 does not deal new tracks"); page.click("#none")
-        need(str(total) in digits(where()), "Clear everything does not end the random tracks")
+        need(str(pieces) in digits(where()), "Clear everything does not end the random tracks")
         page.click("#piec2"); page.click("[data-po=cs]"); page.fill("#pq", words["piece"])
         n = digits(page.locator("#pout li > span:last-child").first.inner_text()); page.locator("#pout [data-pw]").first.click()
         need(n in digits(where()), "a piece on the page of often recorded pieces does not show its versions: " + where())
