@@ -71,11 +71,11 @@ button,.btn{cursor:pointer;font-weight:600}
 <h1>The Plucky Jukebox</h1>
 <p class="lead">Bach on a theorbo. Bulerías on a flamenco guitar. A Malian kora, a Finnish kantele, a whole orchestra of mandolins.</p>
 <p><span id="tot">41,862</span> recordings for everyone who loves strings plucked by finger, nail or plectrum, and for everyone about to.</p>
+<p>Do YouTube, Spotify and Deezer keep serving you the same few tunes? Their suggestions tend to circle around what you already played. Here nobody chooses for you: you do the plucking. Pluck a string, or type a tune, a player or the name of an instrument in your own language. Or let chance take you to a corner you have never heard.</p>
 <ul class="intro">
 <li><b>Instruments:</b> classical, acoustic, jazz and electric guitar, lute, theorbo, baroque guitar, vihuela, mandolin, banjo, ukulele, harp, zither, kantele, balalaika, bandura, bouzouki, charango, oud, saz, kora, sitar, pipa, guzheng, koto, shamisen and gayageum. The harpsichord joins in, because it plucks its strings too.</li>
 <li><b>Music:</b> medieval, renaissance, baroque, classical and modern concert works, flamenco, fado, gypsy swing, jazz, blues, bluegrass, Celtic, Nordic, Balkan, choro, bossa nova, tango, Andean, African, Indian and Asian music, pop, film and game music.</li>
 <li><b>Line-ups:</b> solo players, duos to sextets, plucked orchestras, and plucked strings with voice, orchestra or accordion.</li></ul>
-<p>Do YouTube and Spotify keep serving you the same few tunes? Their suggestions tend to circle around what you already played. Here nobody chooses for you: you do the plucking. Pluck a string, or type a tune, a player or the name of an instrument in your own language. Or let chance take you to a corner you have never heard.</p>
 <p><button class="go" id="wow">Surprise me</button> <button class="go" id="lot">50 random tracks</button> <button id="nil" disabled>Clear all</button></p>
 <nav class="jump2" aria-label="On this page"><a href="#inside">What’s inside</a><a href="#search">How to search</a><a href="#keep">Make your own playlist</a><a href="#suggest">Suggest a recording</a></nav>
 <div class="box">
@@ -118,7 +118,7 @@ button,.btn{cursor:pointer;font-weight:600}
 <div class="fd"><div><label for="ins">Instrument</label><button data-c="ins" aria-label="Clear Instrument" hidden>Clear</button></div><select id="ins"><option value="">All instruments</option></select></div>
 <div class="fd"><div><label for="ord">Sort by</label></div><select id="ord"><option value="">Mixed</option><option value="t">Title</option><option value="f">Performer</option><option value="m">Composer</option></select></div>
 <div class="fd"><div><label for="arr">Arrangements</label><button data-c="arr" aria-label="Clear Arrangements" hidden>Clear</button></div><select id="arr"><option value="">Originals and arrangements</option><option value="all">Arrangements only</option><option value="named">Arrangements with a named arranger</option></select></div>
-<div class="fd"><div><label for="typ">Where it plays</label><button data-c="typ" aria-label="Clear Where it plays" hidden>Clear</button></div><select id="typ"><option value="">Everywhere</option><option value="0">YouTube performance videos</option><option value="1">YouTube album tracks</option><option value="2">Spotify only</option><option value="3">Deezer only</option></select></div>
+<div class="fd"><div><label for="typ">Where it plays</label><button data-c="typ" aria-label="Clear Where it plays" hidden>Clear</button></div><select id="typ"><option value="">Everywhere</option><option value="y">YouTube</option><option value="s">Spotify</option><option value="d">Deezer</option><option value="ys">YouTube + Spotify</option><option value="yd">YouTube + Deezer</option><option value="sd">Spotify + Deezer</option><option value="ysd">YouTube + Spotify + Deezer</option><option value="0">YouTube performance videos</option><option value="1">YouTube album tracks</option><option value="2">Spotify only</option><option value="3">Deezer only</option></select></div>
 </div>
 <div><div class="now"><div class="w"><strong id="where" tabindex="-1" aria-live="polite">Loading tracks…</strong>
 <button id="none" disabled>Clear all</button>
@@ -369,9 +369,9 @@ const ppl=(r,v)=>v.map(n=>`<button class="fm" data-p="${r}" data-n="${esc(n)}">$
 // f m g people, l composer is likely, w piece (index in WK) or -1, b arrangement, x [performed, original] forms,
 // k search text, z the same without spaces, r position in tracks.json.
 function calc(){
-  const flat=plain($('q').value),w=terms($('q').value),known=w.some(x=>x.m?.i.length&&/[a-zа-я]/.test(x.w)),z=flat.replaceAll(' ',''),i=vals('ins'),y=$('typ').value,d=vals('dan'),co=vals('com'),ar=$('arr').value,G=[...sel]
+  const flat=plain($('q').value),w=terms($('q').value),known=w.some(x=>x.m?.i.length&&/[a-zа-я]/.test(x.w)),z=flat.replaceAll(' ',''),i=vals('ins'),on=svSet($('typ').value),d=vals('dan'),co=vals('com'),ar=$('arr').value,G=[...sel]
   const PR=[d.length&&(t=>d[how('dan')](x=>t.y.includes(+x))),co.length&&(t=>co[how('com')](c=>c=='any'?t.m.some(x=>KC.has(x)):t.m.includes(c))),i.length&&(t=>i.some(v=>t.i==v))].filter(Boolean)
-  base=all.filter(t=>!gone.has(t.id)&&(!ar||t.b&&(ar=='all'||t.g.length))&&(loose||PR.every(f=>f(t)))&&(y===''||t.c==y)&&(w.every(x=>fits(t,x))||z.length>2&&!known&&t.z.includes(z)))
+  base=all.filter(t=>!gone.has(t.id)&&(!ar||t.b&&(ar=='all'||t.g.length))&&(loose||PR.every(f=>f(t)))&&(!on||on.includes(t.c))&&(w.every(x=>fits(t,x))||z.length>2&&!known&&t.z.includes(z)))
   const D=[0,1,2,3].map(k=>G.filter(x=>dim(x)==k)),ok=(t,k)=>!D[k].length||(every&&k!=1?D[k].every(x=>t.s.includes(x)):D[k].some(x=>t.s.includes(x)))
   cnt=STY.map(()=>0);view=[]
   for(const t of base){const f=[0,1,2,3].filter(k=>!ok(t,k));if(loose){if(G.length&&!f.length||PR.some(p=>p(t)))view.push(t);for(const x of t.s)cnt[x]++;continue}if(!f.length)view.push(t);if(f.length<2)for(const x of t.s)if(!f.length||dim(x)==f[0])cnt[x]++}
@@ -384,11 +384,15 @@ function calc(){
 const yt=t=>t.c<2,vid=t=>yt(t)?t.id.slice(0,11):t.id,at0=t=>+t.id.split('@')[1]||0,url=t=>yt(t)?'https://www.youtube.com/watch?v='+vid(t)+(at0(t)?`&t=${at0(t)}s`:''):(t.c==3?'https://www.deezer.com/track/':'https://open.spotify.com/track/')+t.id
 // where a title opens: Spotify and Deezer take no list of tracks in a link, so there a title opens a search for that recording
 const SV={y:'YouTube',s:'Spotify',d:'Deezer'};let svc='y';try{svc=SV[localStorage.getItem('service')]?localStorage.getItem('service'):'y'}catch{}
+// Where it plays: a performance video (0) is on YouTube only, an album track (1) usually on all three, 2 and 3 are on Spotify or Deezer without YouTube.
+// The value is a number (one kind) or the letters of the services someone uses; titles then open on one of those, until another button is pressed.
+const SVIN=['y','ysd','s','d'],svSet=v=>v===''?null:v>=0?[+v]:[0,1,2,3].filter(c=>[...v].some(k=>SVIN[c].includes(k)));let svWas='',svPref=svc
+const svFit=()=>{const v=$('typ').value;if(v===svWas)return;svWas=v;svc=!v||v>=0||v.length!=2&&v.includes(svPref)?svPref:v.length==2?v.includes(svPref)&&svPref!='y'?svPref:v.replace('y','')[0]:v[0]},svDuo=()=>svc!='y'&&svWas.length>1&&svWas[0]=='y'
 const lineOf=t=>{const s=t.t.replace(/[\[(（【][^\])）】]*[\])）】]/g,' ').split(/ [|⎜•] | \/\/ | #/)[0].replace(/[“”"«»„]/g,'').replace(/\s+/g,' ').trim()||t.t,p=t.f.find(Boolean)||(t.c?t.a:'');return[!p||plain(s).includes(plain(p))?'':p,s]}
-const to=t=>svc=='s'&&t.c!=2?'https://open.spotify.com/search/'+enc(t):svc=='d'&&t.c!=3?'https://www.deezer.com/search/'+enc(t):url(t),enc=t=>encodeURIComponent(lineOf(t).filter(Boolean).join(' ').replace(/[\/?%\\]/g,' ').replace(/\s+/g,' ').slice(0,110))
+const to=t=>t.c==0&&svDuo()?url(t):svc=='s'&&t.c!=2?'https://open.spotify.com/search/'+enc(t):svc=='d'&&t.c!=3?'https://www.deezer.com/search/'+enc(t):url(t),enc=t=>encodeURIComponent(lineOf(t).filter(Boolean).join(' ').replace(/[\/?%\\]/g,' ').replace(/\s+/g,' ').slice(0,110))
 const titles=L=>L.map(t=>lineOf(t).filter(Boolean).join(' - ')).join('\n')
-const service=cut=>{$('svc').innerHTML=`<span>${T('Open titles in')}</span>`+Object.keys(SV).map(k=>`<button data-s="${k}" aria-pressed="${k==svc}">${SV[k]}</button>`).join('')+(svc=='y'||!cut.length?'':`<p role="status">${T('A title now opens a search on {x}. Not every recording is there.',{x:SV[svc]})} <button data-ct="1">${T('Copy these {n} titles',{n:cut.length})}</button><a href="#keep">${T('Make your own playlist')}</a></p>`)}
-$('svc').onclick=async e=>{const k=e.target.dataset?.s;if(k){svc=k;try{localStorage.setItem('service',k)}catch{}draw();$('svc').querySelector(`[data-s="${k}"]`).focus()}
+const service=cut=>{$('svc').innerHTML=`<span>${T('Open titles in')}</span>`+Object.keys(SV).map(k=>`<button data-s="${k}" aria-pressed="${k==svc}">${SV[k]}</button>`).join('')+(svc=='y'||!cut.length?'':`<p role="status">${(svDuo()?T('Performance videos open on YouTube, album tracks open a search on {x}. Not every recording is there.',{x:SV[svc]}):T('A title now opens a search on {x}. Not every recording is there.',{x:SV[svc]}))} <button data-ct="1">${T('Copy these {n} titles',{n:cut.length})}</button><a href="#keep">${T('Make your own playlist')}</a></p>`)}
+$('svc').onclick=async e=>{const k=e.target.dataset?.s;if(k){svc=svPref=k;try{localStorage.setItem('service',k)}catch{}draw();$('svc').querySelector(`[data-s="${k}"]`).focus()}
   if(e.target.dataset?.ct){const c=view.slice(page*50,page*50+50),b=e.target;await copy(titles(c),T('{n} titles copied.',{n:c.length}));if($('out').hidden)b.textContent=T('{n} titles copied.',{n:c.length});else $('out').scrollIntoView({block:'center'})}}
 const one=L=>{const s=new Set();return L.filter(t=>!s.has(vid(t))&&s.add(vid(t)))},PV=new Map(),part=t=>t.id[11]=='.'&&yt(t)?parseInt(t.id.slice(12)):1
 // names of YouTube playlists are always in English
@@ -417,6 +421,7 @@ const label=()=>who?`${who.n} (${T(ROLE[who.r])})`:ver>=0?T('Versions of “{x}�
 // One record: a row of the list, also shown in the suggestion form when a link is listed already
 const card=t=>`<li><div><a target="_blank" rel="noopener" href="${to(t)}">${esc(t.t)}</a>${yt(t)?PV.get(vid(t))>1?`<i>${T('Piece {n} of {x} in this video',{n:part(t),x:PV.get(vid(t))})}</i>`:'':`<i>${t.c==3?T('Deezer only'):T('Spotify only')}</i>`}<dl><dt>${T('Performer')}</dt><dd>${ppl('f',t.f.filter(Boolean))||'-'}</dd><dt>${T('Composer')}</dt><dd>${ppl('m',t.m)||'-'}${t.l?` <em>${T('(likely)')}</em>`:''}</dd>${t.b||t.g.length?`<dt>${T('Arranger')}</dt><dd>${ppl('g',t.g)||'-'}</dd>`:''}${t.y.length?`<dt>${T('Dance or form')}</dt><dd>${t.x?`${fbt(t.x[0])} <small>${T('(originally {x})',{x:fbt(t.x[1])})}</small>`:fbt(t.y)}</dd>`:''}</dl><small>${T(INS[t.i])}${t.a&&t.f[0]!=t.a&&t.c==0?', '+T('channel: {x}',{x:esc(t.a)}):''}</small><small class="t">${esc([...t.s.map(x=>T(STY[x]))].join(', '))}</small>${(ver<0||who)&&others(t)?`<button data-w="${t.w}">${T(others(t)>1?'{n} other versions':'{n} other version',{n:nf(others(t))})}</button>`:''}</div><button data-x="${t.id}" aria-label="${T('Hide {x}',{x:esc(t.t)})}">×</button></li>`
 function draw(){
+  svFit()
   if(kinds()<2)loose=false
   calc();page=Math.max(0,Math.min(page,Math.ceil(view.length/50)-1))
   const a=page*50,cut=view.slice(a,a+50)

@@ -70,7 +70,7 @@ Code: GPL-3.0-or-later (`LICENSE`). Data, texts, translations and pictures: CC B
 - Tracks labelled "Accordion not confirmed" stay in the list. Do not remove groups of tracks (lesson videos included) unless the maintainer asks.
 - One video can hold several pieces, each with its own row (`VIDEO`, `VIDEO.2`, `VIDEO.3@95`); see [docs/data-format.md](docs/data-format.md).
 - New tracks go at the end. The "Mixed" order is the order of the file.
-- YouTube comes first. A track is "Spotify only" or "Deezer only" (kind 2 or 3) when it has no YouTube version. Under "Open titles in" a visitor chooses where titles open; for Spotify and Deezer that is a search, because they accept no list of tracks in a link.
+- YouTube comes first. A track is "Spotify only" or "Deezer only" (kind 2 or 3) when it has no YouTube version. Under "Open titles in" a visitor chooses where titles open; for Spotify and Deezer that is a search, because they accept no list of tracks in a link. "Where it plays" filters on kind (0 to 3) or on services (`y`, `s`, `d` and their combinations): a performance video counts as YouTube only, an album track as all three, because in a sample of 80 album tracks at least 74 were also on Deezer. It is not checked per track. In a combination with YouTube, performance videos open there and album tracks on the other service.
 - Names of YouTube playlists are in English on every language version (`inEn()`).
 - Page text is British English. Track titles and names are never translated. Lesser-known dance names keep their original spelling.
 - Do not replace or hide an existing button; add the new one beside it.
