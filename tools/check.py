@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Checks data, labels and translations. Run before every commit; exit code 1 means something is wrong."""
 import re, sys
-from common import LANGS, js_list, labels, load, page
+from common import LANGS, PAGE, TOP, js_list, labels, load, page
 
 errors, warnings = [], []
 
@@ -43,7 +43,10 @@ expect(all(0 <= int(k) < len(tracks) for k in people["v"]), "people.json v point
 # --- labels
 grouped = [s for g in lab["GRP"] for s in g[1]]
 expect(sorted(grouped) == sorted(lab["STY"]), f"styles and folds differ: {set(grouped) ^ set(lab['STY'])}")
-expect(lab["GRP"][-1][0] == "Recommended", 'the last fold must be "Recommended"')
+if PAGE:
+    expect(len(lab["GRP"]) == 14, "the picture has 14 strings or keys, so GRP needs 14 groups")
+else:
+    expect(lab["GRP"][-1][0] == "Recommended", 'the last fold must be "Recommended"')
 expect(len(lab["TYP"]) == len(set(lab["TYP"])), "a form is listed twice in DAN")
 forms = load("forms.json")
 terms = load("terms.json")
@@ -61,7 +64,7 @@ reference = load("lang/nl.json")
 needed = set(re.findall(r"\bT\('((?:[^'\\]|\\.)*)'", html)) | {f[5] for f in forms} | set(lab["INS"]) \
     | {t[4] for t in terms} | {t[0] for t in terms if t[5]} \
     | {g[0] for g in lab["GRP"]} | {g[0] for g in lab["DAN"]}
-same_everywhere = {"World Music Central picks"} | set(lab["GRP"][-1][1])  # names of awards and labels may stay as they are
+same_everywhere = set() if PAGE else {"World Music Central picks"} | set(lab["GRP"][-1][1])  # names of awards and labels may stay as they are
 for lang in LANGS:
     words = load(f"lang/{lang}.json")
     missing = [k for k in needed if k not in words and k not in same_everywhere]
@@ -85,7 +88,7 @@ for text in sorted(fixed):
 # --- numbers and search words
 count = f"{len(tracks):,}"
 expect(f'id="tot">{count}<' in html, f"index.html must say {count} recordings")
-expect(count in (load.__globals__["ROOT"] / "README.md").read_text(encoding="utf-8"), f"README.md must say {count}")
+expect(count in (TOP / "README.md").read_text(encoding="utf-8"), f"README.md must say {count}")
 search = load("lang/search.json")
 expect(all(max(s[1], default=0) < len(lab["STY"]) and max(s[2], default=0) < len(lab["TYP"]) for s in search),
        "lang/search.json is out of date: run tools/build_search.py")

@@ -2,11 +2,16 @@
 
 A free, searchable collection of 220,573 links to recordings of accordion, bandoneon, bayan, melodeon, concertina, sanfona, harmonica, melodica, harmonium, sheng and khaen, with pipe organ and hurdy-gurdy.
 
+Two sister pages use the same script, with their own data, texts and picture:
+
+- [The Plucky Jukebox](https://squeezebox-jukebox.gtschlckx.be/plucky/): 41,613 recordings of guitar, lute, theorbo, mandolin, banjo, harp, harpsichord, oud, kora, sitar, pipa, koto and other plucked strings.
+- [The Windy Jukebox](https://squeezebox-jukebox.gtschlckx.be/windy/): 65,305 recordings of clarinet, oboe, flute, recorder, bassoon, saxophone, trumpet, trombone, horn, bagpipes, duduk, shakuhachi and other wind instruments.
+
 The site is static: no server and no build step. A self-hosted [GoatCounter](https://www.goatcounter.com) counts visits. The music itself stays on YouTube and Spotify.
 
 ## Languages
 
-Add `?lang=` to the address to link to one language: `en`, `nl`, `fr`, `de`, `it`, `es`, `pt`, `br`, `ru`, `zh`, `tw`, `ja`, `ko`.
+Add `?lang=` to the address of any of the three pages to link to one language: `en`, `nl`, `fr`, `de`, `it`, `es`, `pt`, `br`, `ru`, `zh`, `tw`, `ja`, `ko`.
 
 ## How it is made
 
@@ -18,7 +23,8 @@ Add `?lang=` to the address to link to one language: `en`, `nl`, `fr`, `de`, `it
 | `tracks.json`, `people.json` | the recordings and their performers, composers and arrangers |
 | `composers.json`, `forms.json`, `terms.json` | composers by period, dances and forms, tempo and playing terms |
 | `lang/` | translations and the multilingual search words |
-| `fonts/` | Figtree and Oleo Script (SIL Open Font License) |
+| `plucky/`, `windy/` | the two sister pages, with the same files |
+| `fonts/` | Figtree, Oleo Script, IM Fell Double Pica and Sansita Swashed (SIL Open Font License) |
 | `tools/` | scripts to add tracks, correct credits, rebuild search words and check everything |
 | `docs/data-format.md` | what every column means |
 | `CLAUDE.md`, `.claude/skills/` | working instructions for Claude Code |
@@ -31,6 +37,8 @@ Add `?lang=` to the address to link to one language: `en`, `nl`, `fr`, `de`, `it
     python3 tools/check.py                    check data and translations
     python3 tools/test_site.py                try the site in a browser
 
+Add `--page plucky` or `--page windy` to any of these to work on a sister page.
+
 A push to `main` is live on GitHub Pages within a few minutes. To run the site on your own computer: `python3 -m http.server`, then open http://localhost:8000.
 
 Found a mistake or a missing recording? Open an issue with the link.
@@ -39,8 +47,8 @@ Found a mistake or a missing recording? Open an issue with the link.
 
 Copyright © 2026 KevinDC89
 
-- **Code:** [GNU GPL, version 3 or later](LICENSE). This covers the styles and script in `index.html` and everything in `tools/` except `tools/data/`. It comes without any warranty.
-- **Data and texts:** [Creative Commons Attribution-ShareAlike 4.0 International](LICENSE-DATA) (CC BY-SA 4.0). This covers the selection and labelling of the recordings, the explanations, the translations, the documentation, the pictures, `tools/data/`, all JSON files, and the texts and lists in `index.html`. Please credit "The Squeezebox Jukebox by KevinDC89" with a link to this page, and say what you changed.
-- **Fonts:** Figtree and Oleo Script keep their own SIL Open Font License; see `fonts/`.
+- **Code:** [GNU GPL, version 3 or later](LICENSE). This covers the styles and script in the three `index.html` files and everything in `tools/` except `tools/data/`. It comes without any warranty.
+- **Data and texts:** [Creative Commons Attribution-ShareAlike 4.0 International](LICENSE-DATA) (CC BY-SA 4.0). This covers the selection and labelling of the recordings, the explanations, the translations, the documentation, the pictures, `tools/data/`, all JSON files, and the texts and lists in the `index.html` files. Please credit "The Squeezebox Jukebox by KevinDC89" with a link to this page, and say what you changed.
+- **Fonts:** the four typefaces keep their own SIL Open Font License; see `fonts/`.
 
 The music and videos behind the links, and the titles and names as such, belong to their owners. These licences give no rights to them.

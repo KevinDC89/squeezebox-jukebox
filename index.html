@@ -37,8 +37,8 @@ button,.btn{cursor:pointer;font-weight:600}
 .lang{background:var(--red);color:#fff}.lang .w{display:flex;justify-content:flex-end;align-items:center;gap:10px;padding-block:10px 0}.lang select{color-scheme:light;background:#fff;color:#21090e;border-color:#fff;max-width:60vw}.lang :focus-visible{outline-color:#fff}
 :lang(ru) :is(h1,h2),:lang(zh) :is(h1,h2),:lang(ja) :is(h1,h2),:lang(ko) :is(h1,h2){font-family:Figtree,system-ui,sans-serif;line-height:1.2}:lang(zh) :is(h1,h2,.lead),:lang(ja) :is(h1,h2,.lead){word-break:auto-phrase}#folds button{white-space:nowrap}@media(max-width:700px){#home .box{height:290px}}#folds button span:is(:lang(zh),:lang(ja),:lang(ko)){transform:none;writing-mode:vertical-rl;text-orientation:upright;letter-spacing:.04em;font-size:clamp(15px,2.2vw,20px)}body:lang(ko){word-break:keep-all}:lang(ja) h1{font-size:clamp(26px,7vw,48px)}
 @media(max-width:480px){.now .w>button,.now .btn{padding-inline:10px}#prev,#next{min-width:38px}.now .w{gap:6px}.now button,.now .btn{font-size:15px;padding-inline:8px}}
-</style></head><body>
-<div class="lang"><div class="w"><label for="lang">Language</label><select id="lang"></select></div></div>
+.lang .w{flex-wrap:wrap}.sib{display:flex;flex-wrap:wrap;align-items:center;gap:0 18px;margin-inline-end:auto}.sib a{color:inherit;font-weight:600;text-underline-offset:4px;display:inline-flex;align-items:center;min-height:44px}@media(max-width:700px){.sib span{flex-basis:100%;margin-bottom:-10px}}</style></head><body>
+<div class="lang"><div class="w"><nav class="sib" aria-label="Other jukeboxes"><span>Other jukeboxes</span><a href="plucky/">The Plucky Jukebox</a><a href="windy/">The Windy Jukebox</a></nav><label for="lang">Language</label><select id="lang"></select></div></div>
 
 <style>
 .hero{background:var(--red);color:#fff;padding:32px 0 36px}
@@ -562,7 +562,7 @@ let LQ=0
 // The "await 0" lets the rest of this script run first; without it the English start skipped parts of the page
 // The canonical address makes the visitor counter count every language as its own page, also when it was chosen automatically
 const setLang=async c=>{const n=++LQ;$('canon').href='https://squeezebox-jukebox.gtschlckx.be/?lang='+c;let d={};if(c!='en')try{const r=await get(`lang/${c}.json`);if(!r.ok)throw 0;d=await r.json()}catch{c='en'}
-  await 0;if(n!=LQ)return;TR=d;LG=c;$('lang').value=c;paint()}
+  await 0;if(n!=LQ)return;TR=d;LG=c;$('lang').value=c;paint();document.querySelectorAll('.sib a').forEach(a=>a.search='?lang='+c)}
 $('lang').onchange=()=>{const c=$('lang').value;try{localStorage.setItem('lang',c)}catch{}history.replaceState(null,'','?lang='+c);setLang(c)}
 const first=()=>{let c=new URLSearchParams(location.search).get('lang')||'';if(LANGS.some(x=>x[0]==c))return c;try{c=localStorage.getItem('lang')||''}catch{}if(LANGS.some(x=>x[0]==c))return c
   for(const l of navigator.languages||[navigator.language||'en']){const x=l.toLowerCase(),k=/^zh-(tw|hk|mo|hant)/.test(x)?'tw':x=='pt-br'?'br':x.slice(0,2);if(LANGS.some(y=>y[0]==k))return k}return 'en'}

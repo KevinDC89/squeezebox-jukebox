@@ -4,6 +4,8 @@ description: Correct or remove tracks in the Squeezebox Jukebox. Use for a wrong
 ---
 # Correct tracks
 
+The commands work on the Squeezebox Jukebox. For a sister page add `--page plucky` or `--page windy`. A wrong composer or name can be on more than one page: check all three.
+
 - One track: `python3 tools/edit_track.py ID` shows it. Add options to change it, such as `--composers "Franck Angelis"`, and `--write` to save. Lists replace the old value completely; separate values with `;`.
 - Many tracks: write a small script with the helpers in `tools/common.py`. Change `tracks.json` and `people.json` by the same row number, print every change first, and read that list before writing. Titles mislead: "Angelis" also matches "Vangelis" and "Missa de Angelis".
 - Other versions: tracks share a `piece`. Only link the same piece by the same composer, not just the same title.

@@ -9,7 +9,7 @@ Options: --title --artist --instrument --styles --forms --performers --composers
          --arrangement 0|1  --likely 0|1  --piece "title" or the id of a listed version (empty = no other versions)
 """
 import argparse
-from common import ROOT, labels, load, save
+from common import ROOT, TOP, labels, load, save
 
 p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
 p.add_argument("id")
@@ -81,8 +81,7 @@ if a.write:
     save("tracks.json", tracks)
     save("people.json", people)
     if a.remove:
-        for name in ("index.html", "README.md"):
-            f = ROOT / name
+        for f in (ROOT / "index.html", TOP / "README.md"):
             f.write_text(f.read_text(encoding="utf-8").replace(f"{before:,}", f"{len(tracks):,}"), encoding="utf-8")
     print("\nWritten. Now run: python3 tools/check.py")
 else:

@@ -4,6 +4,8 @@ description: Change or add text and translations of the Squeezebox Jukebox. Use 
 ---
 # Texts and translations
 
+The three pages (`/`, `plucky/`, `windy/`) each have their own `lang/`. Most texts are shared: change them in all three. The tools take `--page plucky` or `--page windy`.
+
 **Better wording in one language:** find the key in `lang/xx.json` and change only the value. For Simplified Chinese (`zh`), also run `python3 tools/build_tw.py`.
 
 **New or changed English text:** edit `index.html`, then add or rename the same key in all files in `lang/` and translate it. Text in the HTML is found automatically; text in JavaScript needs `T('...')` with a literal string. Rules for `{n}` and `<0>` are in `docs/data-format.md`.

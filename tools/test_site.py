@@ -3,28 +3,30 @@
 
   python3 tools/test_site.py            all languages
   python3 tools/test_site.py nl fr      only these
+  python3 tools/test_site.py --page windy nl
 
 Needs: pip install playwright && playwright install chromium
 """
 import functools, http.server, sys, threading
 from playwright.sync_api import sync_playwright
-from common import LANGS, ROOT, load
+from common import LANGS, PAGE, SETTINGS, TOP, load
 
 
 class Quiet(http.server.SimpleHTTPRequestHandler):
     def log_message(self, *a): pass
 
 
-server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), functools.partial(Quiet, directory=str(ROOT)))
+server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), functools.partial(Quiet, directory=str(TOP)))
 threading.Thread(target=server.serve_forever, daemon=True).start()
-url = f"http://127.0.0.1:{server.server_port}/"
+home = f"http://127.0.0.1:{server.server_port}/"
+url, words = home + (PAGE and PAGE + "/"), SETTINGS["test"]
 total, problems = len(load("tracks.json")), []
 listed = next(t[0] for t in load("tracks.json") if t[5] == 1 and len(t[0]) == 11)  # an album track that stands alone
 digits = lambda s: "".join(c for c in s if c.isdigit())
 
 with sync_playwright() as p:
     page = p.chromium.launch().new_page()
-    page.route(lambda u: not u.startswith(url), lambda r: r.abort())  # leave the visitor counter alone
+    page.route(lambda u: not u.startswith(home), lambda r: r.abort())  # leave the visitor counter alone
     page.on("pageerror", lambda e: problems.append(f"script error: {e}"))
     page.on("response", lambda r: problems.append(f"{r.status} {r.url}") if r.status > 399 else None)
     for lang in sys.argv[1:] or ["en"] + LANGS:
@@ -35,19 +37,19 @@ with sync_playwright() as p:
         page.wait_for_function("document.querySelectorAll('#list li').length>5", timeout=120000)
         where = lambda: page.inner_text("#where")
         need(str(total) in digits(where()), "the full list does not show all tracks: " + where())
-        page.fill("#q", "libertango"); found = where()
-        need(page.locator("#list li").count() == 50, "searching for libertango gives too little")
+        page.fill("#q", words["search"]); found = where()
+        need(page.locator("#list li").count() >= words["least"], f"searching for {words['search']} gives too little")
         page.locator("#list [data-p=m]").first.click()
         need(page.is_visible("#all"), "clicking a composer does not open the person view")
         page.click("#all"); need(where() == found, "Back to the list does not return to the search")
-        page.click("#none"); page.click("#folds button:nth-child(4)")
-        need(str(total) not in digits(where()), "opening a fold does not filter")
+        page.click("#none"); page.click(words["group"])
+        need(str(total) not in digits(where()), "a group of styles in the picture does not filter")
         page.click("#nosty"); page.select_option("#dan", "0"); page.click("#nofil"); page.click("#prevs")
         need(page.input_value("#dan") == "0", "Previous search does not restore the filter")
         page.click("#none")
         page.fill("#danq", "polk"); page.press("#danq", "Enter")
         need(page.input_value("#dan") == "2", "typing a dance does not choose it")
-        page.fill("#comq", "piazzolla"); need(page.locator("#coml li").count() > 0, "no suggestions for a composer")
+        page.fill("#comq", words["composer"]); need(page.locator("#coml li").count() > 0, "no suggestions for a composer")
         page.press("#comq", "Escape"); page.click("#none")
         page.fill("#sugl", "https://youtu.be/" + listed); page.click("#sugb"); page.wait_for_selector("#sugs .rec li")
         need(page.locator("#sugs .rec dl").count() == 1, "a link that is listed already does not show its record")
@@ -56,6 +58,18 @@ with sync_playwright() as p:
         page.fill("#sugl", "https://example.com/x\nhttps://youtu.be/ZZZZZZZZZZZ"); page.click("#sugb")
         page.wait_for_function("!document.querySelector('#sugb').disabled")  # the test blocks other servers, so nothing is sent
         need(page.locator("#sugs p.bad").count() == 2, "a wrong link or a failed suggestion gives no message")
+        links = page.locator(".sib a").evaluate_all("l=>l.map(a=>a.href)")
+        need(len(links) == 2 and all(x.startswith(home) and x.endswith("?lang=" + lang) for x in links), f"the links to the other jukeboxes are wrong: {links}")
+        if PAGE:
+            page.click("#tonames"); page.wait_for_selector("#nlist section")
+            need((page.locator("#nlist section").count(), page.locator("#nreg tr").count()) == (words["names"], words["regions"]), "the names page is not complete")
+            page.locator("#nlist section:nth-child(3) button").first.click()
+            need(page.locator("#list li").count() > 5, "a name on the names page finds nothing"); page.click("#none")
+        if PAGE == "windy":
+            page.select_option("#ins", "18")
+            need(page.input_value("#im") == "18" and page.locator("#art path").count() > 5, "the picture does not follow the instrument filter")
+            page.click("#imn"); page.click("#imh"); need(page.input_value("#ins") == "19", "Hear this instrument does not set the filter")
+            page.click("#none")
         for button, back, content in (("#tonames", "#names .go.back", "#nlist section"), ("#tocomp", ".cback", "#cout li"),
                                       ("#toforms", ".fback", "#fout li"), ("#toterms", ".tback", "#tout li"),
                                       ("#topieces", ".pback", "#pout li small")):
@@ -74,10 +88,10 @@ with sync_playwright() as p:
         page.locator("#list [data-p=f]").first.click(); page.click("#all"); need(fifty() == first, "Back does not return to the fifty random tracks")
         page.click("#mix"); need(fifty() != first and fifty().count(",") == 49, "Another 50 does not deal new tracks"); page.click("#none")
         need(str(total) in digits(where()), "Clear everything does not end the random tracks")
-        page.click("#piec2"); page.click("[data-po=cs]"); page.fill("#pq", "libertango")
+        page.click("#piec2"); page.click("[data-po=cs]"); page.fill("#pq", words["piece"])
         n = digits(page.locator("#pout li > span:last-child").first.inner_text()); page.locator("#pout [data-pw]").first.click()
         need(n in digits(where()), "a piece on the page of often recorded pieces does not show its versions: " + where())
-        page.click("#all"); need(page.input_value("#pq") == "libertango" and page.is_visible("#pieces"), "Back does not return to the pieces")
+        page.click("#all"); need(page.input_value("#pq") == words["piece"] and page.is_visible("#pieces"), "Back does not return to the pieces")
         page.click(".pback")
         page.set_viewport_size({"width": 360, "height": 800})
         need(page.evaluate("document.documentElement.scrollWidth<=innerWidth"), "home is too wide at 360px")

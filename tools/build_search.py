@@ -1,14 +1,14 @@
 #!/usr/bin/env python3
 """Rebuilds lang/search.json: words in every language that stand for a style, a dance or form, or a composer.
 
-Run it after changing lang/*.json, the style or form lists in index.html, or tools/data/composer-names.txt.
+Run it after changing lang/*.json, the style or form lists in index.html, or composer-names.txt and pages.json in tools/data.
 Output: [[word, [style numbers], [form numbers], [composers]], ...]. Instrument names are in NAMES in index.html.
 """
 import re
-from common import LANGS, ROOT, labels, load, plain, save
+from common import LANGS, PAGE, SETTINGS, TOP, labels, load, plain, save
 
 lab, table = labels(), {}
-recommended = set(lab["GRP"][-1][1])
+recommended = set() if PAGE else set(lab["GRP"][-1][1])
 EAST_ASIAN = "[\u3040-\u9fff\uac00-\ud7af]"
 SPLIT = r" & |, |、|与|與|・"
 TOO_GENERAL = {plain(x) for x in "Brazil brasil brazilie nord noord norden norte north scandinavia tv others other andere".split()}
@@ -42,21 +42,18 @@ for lang in ["en"] + LANGS:
                 for q in parts(words[form]):
                     add(q, "y", i)
 
-# Labels that people look for by an everyday word: label, words separated by ";".
-EVERYDAY = {
-    "Competition recordings": "competition;contest;wedstrijd;wedstrijden;concours;wettbewerb;concorso;concurso;konkurs;конкурс;比赛;比賽;コンクール;콩쿠르",
-    "Accordion with plucked strings": "plucked;plucked strings;tokkel;tokkelinstrument;tokkelinstrumenten;cordes pincées;zupfinstrument;zupfinstrumente;pizzico;cuerda pulsada;cordas dedilhadas;щипковые;струнные щипковые;弹拨;彈撥;弹拨乐器;彈撥樂器;撥弦楽器;발현악기",
-}
-for label, words in EVERYDAY.items():
+# Labels that people look for by an everyday word: label, words separated by ";" (tools/data/pages.json)
+for label, words in SETTINGS["everyday"].items():
     for word in words.split(";") + [label] + [load(f"lang/{lang}.json").get(label, "") for lang in LANGS]:
         add(word, "s", lab["STY"].index(label))
 
 names = set(load("people.json")["n"])
-for line in (ROOT / "tools/data/composer-names.txt").read_text(encoding="utf-8").splitlines():
+for line in (TOP / "tools/data/composer-names.txt").read_text(encoding="utf-8").splitlines():
     if line and not line.startswith("#"):
         name, others = line.split("=")
         if name not in names:
-            print("not in people.json:", name)
+            if not PAGE:
+                print("not in people.json:", name)
             continue
         for q in others.split(","):
             add(q, "c", name)

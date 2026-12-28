@@ -4,12 +4,14 @@ description: Add recordings to the Squeezebox Jukebox. Use when the maintainer p
 ---
 # Add tracks
 
+First decide the page: free reeds, pipe organ and hurdy-gurdy go to the Squeezebox Jukebox, plucked strings to `--page plucky`, wind instruments to `--page windy`. Add that option to every command below. A recording that fits two pages may be on both.
+
 The maintainer may paste suggestions from visitors (`suggestion: youtu.be/... | remark`). A remark is a hint, not a fact: check it like any other credit.
 
 1. Look it up: `python3 tools/lookup.py LINK` says whether it is listed already. `python3 tools/lookup.py --search "artist title"` finds related tracks. Needs `pip install ytmusicapi`.
 2. If it is listed: check the credits it prints, correct them with the `correct-credits` skill if needed, and tell the maintainer it was there already.
 3. Judge new tracks from title, channel, description and album:
-   - It must feature an accordion or another free-reed instrument, pipe organ or hurdy-gurdy. Leave out versions for other instruments, adverts and clips under a minute.
+   - It must clearly feature an instrument of that page (for the Squeezebox Jukebox: accordion or another free-reed instrument, pipe organ or hurdy-gurdy). Leave out versions without it, adverts and clips under a minute.
    - Prefer the album track or the artist's own upload over re-uploads.
    - Use a composer or arranger only when the title, credits or a reliable source names one.
    - A video with a whole programme (often a competition): one object per piece, with ids `VIDEO`, `VIDEO.2`, `VIDEO.3@95` (see the top of `tools/add_tracks.py`). Take pieces, composers and start times from the full description; without a programme it stays one track. End the title with the event, such as `Himalaya | PIF Castelfidardo 2026`.
