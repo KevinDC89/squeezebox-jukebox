@@ -1,6 +1,6 @@
 ---
 name: add-tracks
-description: Add recordings to the Squeezebox Jukebox. Use when the maintainer pastes a YouTube or Spotify link, or asks to add tracks, an album, an artist, a channel or a playlist.
+description: Add recordings to the Squeezebox Jukebox. Use when the maintainer pastes a YouTube, Spotify or Deezer link, or asks to add tracks, an album, an artist, a channel or a playlist.
 ---
 # Add tracks
 
@@ -12,6 +12,7 @@ The maintainer may paste suggestions from visitors (`suggestion: youtu.be/... | 
 2. If it is listed: check the credits it prints, correct them with the `correct-credits` skill if needed, and tell the maintainer it was there already.
 3. Judge new tracks from title, channel, description and album:
    - It must clearly feature an instrument of that page (for the Squeezebox Jukebox: accordion or another free-reed instrument, pipe organ or hurdy-gurdy). Leave out versions without it, adverts and clips under a minute.
+   - A Deezer link (track, album, public playlist or short link): `lookup.py` reads the titles from Deezer's public catalogue and looks for the same recording on YouTube. Compare artist, title and length, then add the YouTube version. Only without one: `"kind": "deezer"` with the number from the link as `id`.
    - Prefer the album track or the artist's own upload over re-uploads.
    - Use a composer or arranger only when the title, credits or a reliable source names one.
    - A video with a whole programme (often a competition): one object per piece, with ids `VIDEO`, `VIDEO.2`, `VIDEO.3@95` (see the top of `tools/add_tracks.py`). Take pieces, composers and start times from the full description; without a programme it stays one track. End the title with the event, such as `Himalaya | PIF Castelfidardo 2026`.

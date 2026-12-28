@@ -10,20 +10,21 @@ A video with several pieces gets one object per piece: "id": "ptkuDvL1y0w" for t
 for the second, "ptkuDvL1y0w.3@95" for a third piece that starts at 95 seconds.
 
   {"id": "ptkuDvL1y0w", "title": "Il Viaggio", "artist": "Alessandro Ambrosi",
-   "kind": "album",                       video (default), album or spotify
+   "kind": "album",                       video (default), album, spotify or deezer (only on that service)
    "instrument": "Accordion",             a name from INS in index.html (default Accordion)
    "styles": ["Concert accordion"],       names from STY
    "forms": ["Waltz"],                    names from DAN; a general form is added by itself
-   "performers": ["..."],                 only when they differ from "artist"
+   "performers": ["..."],                 only when they differ from "artist"; [] = unknown, shown as "-"
    "composers": ["..."], "arrangers": ["..."],
    "arrangement": true,                   default: true when there is an arranger
+   "likely": true,                        the composer was taken over from recordings with the same title
    "piece": "Libertango"}                 links "other versions"; an existing title from people.json,
                                           a new title, or the id of a listed version
 """
 import json, re, sys
 from common import ROOT, TOP, labels, load, page, save
 
-KINDS = {"video": 0, "album": 1, "spotify": 2}
+KINDS = {"video": 0, "album": 1, "spotify": 2, "deezer": 3}
 
 
 def main():
@@ -77,9 +78,9 @@ def main():
         tracks.append([x["id"], x["title"].strip(), x["artist"].strip(), pos("INS", [x.get("instrument", "Accordion")])[0],
                        pos("STY", x.get("styles", [])), KINDS[x.get("kind", "video")], sorted(forms)])
         arrangers = [person(n) for n in x.get("arrangers", [])]
-        performers = x.get("performers") or []
-        rows.append([[person(n) for n in performers] if performers and performers != [x["artist"]] else 0,
-                     [person(n) for n in x.get("composers", [])], 0, piece(x["piece"]) if x.get("piece") else -1,
+        performers = x.get("performers", [x["artist"]])
+        rows.append([0 if performers == [x["artist"]] else [person(n) for n in performers],
+                     [person(n) for n in x.get("composers", [])], int(x.get("likely", False)), piece(x["piece"]) if x.get("piece") else -1,
                      arrangers, int(x.get("arrangement", bool(arrangers)))])
         print("add:", x["id"], x["title"], "|", x["artist"])
 

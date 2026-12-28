@@ -1,13 +1,13 @@
 # The Squeezebox Jukebox
 
-A free, searchable collection of 220,573 links to recordings of accordion, bandoneon, bayan, melodeon, concertina, sanfona, harmonica, melodica, harmonium, sheng and khaen, with pipe organ and hurdy-gurdy.
+A free, searchable collection of 222,115 links to recordings of accordion, bandoneon, bayan, melodeon, concertina, sanfona, harmonica, melodica, harmonium, sheng and khaen, with pipe organ and hurdy-gurdy.
 
 Two sister pages use the same script, with their own data, texts and picture:
 
-- [The Plucky Jukebox](https://squeezebox-jukebox.gtschlckx.be/plucky/): 41,613 recordings of guitar, lute, theorbo, mandolin, banjo, harp, harpsichord, oud, kora, sitar, pipa, koto and other plucked strings.
-- [The Windy Jukebox](https://squeezebox-jukebox.gtschlckx.be/windy/): 65,305 recordings of clarinet, oboe, flute, recorder, bassoon, saxophone, trumpet, trombone, horn, bagpipes, duduk, shakuhachi and other wind instruments.
+- [The Plucky Jukebox](https://music-jukebox.gtschlckx.be/plucky/): 41,613 recordings of guitar, lute, theorbo, mandolin, banjo, harp, harpsichord, oud, kora, sitar, pipa, koto and other plucked strings.
+- [The Windy Jukebox](https://music-jukebox.gtschlckx.be/windy/): 65,305 recordings of clarinet, oboe, flute, recorder, bassoon, saxophone, trumpet, trombone, horn, bagpipes, duduk, shakuhachi and other wind instruments.
 
-The site is static: no server and no build step. A self-hosted [GoatCounter](https://www.goatcounter.com) counts visits. The music itself stays on YouTube and Spotify.
+The site is static: no server and no build step. A self-hosted [GoatCounter](https://www.goatcounter.com) counts visits. The music itself stays on YouTube, Spotify or Deezer.
 
 ## Languages
 

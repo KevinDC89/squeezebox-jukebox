@@ -10,12 +10,12 @@ One row per track: `[id, title, artist, instrument, [styles], kind, [forms]]`
 
 | Column | Meaning |
 |---|---|
-| id | YouTube video id (11 characters) or Spotify track id (22 characters). A video with several pieces has one row per piece: `VIDEO`, `VIDEO.2`, `VIDEO.3@95`. The number after the dot is the piece, the number after `@` the start in seconds; a first piece that starts late is `VIDEO.1@40` |
+| id | YouTube video id (11 characters), Spotify track id (22 characters) or Deezer track id (digits). A video with several pieces has one row per piece: `VIDEO`, `VIDEO.2`, `VIDEO.3@95`. The number after the dot is the piece, the number after `@` the start in seconds; a first piece that starts late is `VIDEO.1@40` |
 | title | as published, never translated |
 | artist | artist of the release, or the channel name for videos |
 | instrument | position in `INS` in `index.html`; 8 = "Accordion not confirmed" |
 | styles | positions in `STY` |
-| kind | 0 YouTube video, 1 YouTube album track, 2 Spotify only |
+| kind | 0 YouTube video, 1 YouTube album track, 2 Spotify only, 3 Deezer only. YouTube comes first: use 2 or 3 only when there is no YouTube version |
 | forms | positions in `TYP` (all `DAN` groups joined); a specific form is stored together with its general form (`KID`) |
 
 ## people.json
@@ -30,7 +30,7 @@ One row per track: `[id, title, artist, instrument, [styles], kind, [forms]]`
 
 A row in `r`: `[performers, composers, likely, piece, arrangers, arrangement]`
 
-- performers, composers, arrangers: positions in `n`. Performers is `0` when they equal the artist in `tracks.json`.
+- performers, composers, arrangers: positions in `n`. Performers is `0` when they equal the artist in `tracks.json`, and `[]` when they are unknown, for example on the channel of a publisher.
 - likely: 1 when the composer was taken over from recordings with the same title.
 - piece: position in `w`, or -1. Tracks with the same number are each other's "other versions". They also feed the page "Often recorded pieces", so link only recordings of the same piece: two themes from one game or two songs from one film are different pieces.
 - arrangement: 1 when the track is an arrangement, even if the arranger is unknown.

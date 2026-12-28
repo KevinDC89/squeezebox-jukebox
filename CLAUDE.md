@@ -1,8 +1,8 @@
 # The Squeezebox Jukebox
 
 Static website with about 220,000 links to accordion and free-reed music, in 13 language versions.
-Live: https://squeezebox-jukebox.gtschlckx.be/ (GitHub Pages, branch `main`, folder `/`). A push to `main` is live within minutes.
-The file `CNAME` holds the site's own address: do not remove it. The old address, kevindc89.github.io/squeezebox-jukebox, redirects to it.
+Live: https://music-jukebox.gtschlckx.be/ (GitHub Pages, branch `main`, folder `/`). A push to `main` is live within minutes.
+The file `CNAME` holds the site's own address: do not remove it. The address kevindc89.github.io/squeezebox-jukebox redirects to it. Until 28 December 2026 the site stood at squeezebox-jukebox.gtschlckx.be. If the address changes again, also change it in the three `index.html` files (`og:url`, `og:image`, `setLang()`), here, in `README.md` and in the `publish-site` skill.
 
 Two sister pages stand in their own folders: `plucky/` (The Plucky Jukebox, plucked strings) and `windy/` (The Windy Jukebox, wind instruments). See "The three pages" below.
 

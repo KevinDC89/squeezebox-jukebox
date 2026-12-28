@@ -21,8 +21,8 @@ ids = [t[0] for t in tracks]
 expect(len(ids) == len(set(ids)), "double track ids: " + ", ".join(sorted({i for i in ids if ids.count(i) > 1})[:5])
        if len(ids) != len(set(ids)) else "")
 for n, t in enumerate(tracks):
-    bad = (len(t) != 7 or not re.fullmatch(r"[\w-]{11}(\.\d+(@\d+)?)?" if t[5] < 2 else r"\w{22}", t[0]) or not t[1]
-           or t[3] not in range(len(lab["INS"])) or t[5] not in (0, 1, 2)
+    bad = (len(t) != 7 or not re.fullmatch(r"[\w-]{11}(\.\d+(@\d+)?)?" if t[5] < 2 else r"\w{22}" if t[5] == 2 else r"\d{1,15}", t[0]) or not t[1]
+           or t[3] not in range(len(lab["INS"])) or t[5] not in (0, 1, 2, 3)
            or any(x not in range(len(lab["STY"])) for x in t[4]) or any(x not in range(len(lab["TYP"])) for x in t[6]))
     if bad:
         errors.append(f"tracks.json row {n}: {t}")

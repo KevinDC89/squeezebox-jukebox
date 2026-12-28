@@ -7,7 +7,7 @@ description: Put changes to the Squeezebox Jukebox online and verify them. Use w
 1. `git pull`, then `python3 tools/check.py` and `python3 tools/test_site.py`, for a sister page with `--page plucky` or `--page windy`. Do not continue with errors.
 2. Read `git diff --stat`. Only the intended files should have changed. The JSON files are one long line, so describe their changes yourself in the commit message.
 3. Commit and push to `main` when the maintainer asked for it.
-4. Wait one or two minutes and open https://squeezebox-jukebox.gtschlckx.be/?lang=nl and one other language (sister pages: `/plucky/?lang=nl` and `/windy/?lang=nl`). Check the number of recordings and the change itself.
+4. Wait one or two minutes and open https://music-jukebox.gtschlckx.be/?lang=nl and one other language (sister pages: `/plucky/?lang=nl` and `/windy/?lang=nl`). Check the number of recordings and the change itself.
 
 **Old version still visible?** Files are cached for about 10 minutes. Add `?v=2` to the address of a file to see the current one.
 **Nothing arrives at all?** Look at Actions > pages-build-deployment and at Settings > Pages (branch `main`, folder `/`).
