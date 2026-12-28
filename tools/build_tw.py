@@ -12,7 +12,7 @@ convert = opencc.OpenCC("s2twp").convert
 
 
 def tw(text):
-    text = convert(text)
+    text = convert(text).replace("賬", "帳")
     for word, other in SETTINGS["taiwan"].items():
         text = text.replace(word, other)
     return text

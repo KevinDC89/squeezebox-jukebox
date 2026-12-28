@@ -95,7 +95,7 @@ button,.btn{cursor:pointer;font-weight:600}
 .now{position:sticky;top:0;z-index:2;background:var(--bg);border-block:1px solid var(--line)}
 .now .w{display:flex;flex-wrap:wrap;gap:8px 10px;align-items:center;padding-block:10px}
 .now strong{flex:1 1 190px}
-#miss{padding:28px 0;display:flex;flex-wrap:wrap;gap:12px 18px;align-items:center}
+#script,#links,#ctitles{margin-bottom:6px}#svc{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;padding-top:14px}#svc span{color:var(--soft)}#svc button{min-height:38px;padding:4px 12px}#svc button[aria-pressed=true]{background:var(--pearl);color:var(--deep);border-color:var(--pearl)}#svc p{flex-basis:100%;display:flex;flex-wrap:wrap;gap:4px 14px;align-items:center;max-width:none}#svc p a{display:inline-flex;align-items:center;min-height:38px}#miss{padding:28px 0;display:flex;flex-wrap:wrap;gap:12px 18px;align-items:center}
 :is(#list,.rec){list-style:none;margin:0;padding:0}
 :is(#list,.rec) li{display:grid;grid-template-columns:62px minmax(0,1fr) 170px 44px;gap:4px 14px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
 :is(#list,.rec) b{font-size:18px;font-variant-numeric:tabular-nums;color:var(--link);text-align:right}
@@ -124,7 +124,7 @@ button,.btn{cursor:pointer;font-weight:600}
 <button id="none" disabled>Clear all</button>
 <button id="prev" aria-label="Previous 50">‹</button><button id="next" aria-label="Next 50">›</button>
 <button id="all" hidden>Back to the list</button><button id="mix">Shuffle</button><button id="unmix" hidden>Stop shuffle</button><a class="btn go" id="play" target="_blank" rel="noopener" href="https://www.youtube.com/">Play on YouTube</a></div></div>
-<div class="w"><p id="vnote" hidden>Matched by title, and by composer where known. Some can be a different piece with the same name.</p><div id="roles" hidden></div><div id="miss" hidden></div><ol id="list"></ol><div id="msg"></div></div></div>
+<div class="w"><div id="svc" role="group" aria-label="Open titles in"></div><p id="vnote" hidden>Matched by title, and by composer where known. Some can be a different piece with the same name.</p><div id="roles" hidden></div><div id="miss" hidden></div><ol id="list"></ol><div id="msg"></div></div></div>
 
 <style>
 .keep{background:var(--deep);color:#fff;margin-top:34px;padding:44px 0}
@@ -150,8 +150,8 @@ button,.btn{cursor:pointer;font-weight:600}
 <label><input type="radio" name="n" id="n150" value="150" checked><span>The first 150</span><span>same day</span></label>
 <label><input type="radio" name="n" id="n1000" value="1000"><span>The first 1,000</span><span>about 6 days</span></label>
 <label><input type="radio" name="n" id="n5000" value="5000"><span>The first 5,000</span><span>about 26 days</span></label></fieldset>
-<button class="go" id="script">Copy the script</button> <button id="links">Copy links only</button>
-<p class="note" id="copied" role="status"></p><textarea id="out" readonly hidden aria-label="Text to copy"></textarea>
+<button class="go" id="script">Copy the script</button> <button id="links">Copy links only</button> <button id="ctitles">Copy titles only</button>
+<p class="note" id="copied" role="status"></p><p style="margin-top:14px;max-width:60ch">For Spotify or Deezer: copy the titles and paste them as free text at <a target="_blank" rel="noopener" href="https://www.tunemymusic.com/transfer">Tune My Music</a>. That site fills a playlist in your own account and leaves out recordings that are not on the service.</p><textarea id="out" readonly hidden aria-label="Text to copy"></textarea>
 </div><ol>
 <li>Open <a href="https://script.google.com/home/projects/create" target="_blank" rel="noopener">script.google.com</a>, signed in with your YouTube account.</li>
 <li>Beside <b>Services</b>, press +, choose <b>YouTube Data API v3</b>, then Add.</li>
@@ -382,7 +382,17 @@ function calc(){
 }
 // A video with several pieces has one track per piece: id = video id, then .2 for the second piece, then @95 to start at 95 seconds
 const yt=t=>t.c<2,vid=t=>yt(t)?t.id.slice(0,11):t.id,at0=t=>+t.id.split('@')[1]||0,url=t=>yt(t)?'https://www.youtube.com/watch?v='+vid(t)+(at0(t)?`&t=${at0(t)}s`:''):(t.c==3?'https://www.deezer.com/track/':'https://open.spotify.com/track/')+t.id
+// where a title opens: Spotify and Deezer take no list of tracks in a link, so there a title opens a search for that recording
+const SV={y:'YouTube',s:'Spotify',d:'Deezer'};let svc='y';try{svc=SV[localStorage.getItem('service')]?localStorage.getItem('service'):'y'}catch{}
+const lineOf=t=>{const s=t.t.replace(/[\[(（【][^\])）】]*[\])）】]/g,' ').split(/ [|⎜•] | \/\/ | #/)[0].replace(/[“”"«»„]/g,'').replace(/\s+/g,' ').trim()||t.t,p=t.f.find(Boolean)||(t.c?t.a:'');return[!p||plain(s).includes(plain(p))?'':p,s]}
+const to=t=>svc=='s'&&t.c!=2?'https://open.spotify.com/search/'+enc(t):svc=='d'&&t.c!=3?'https://www.deezer.com/search/'+enc(t):url(t),enc=t=>encodeURIComponent(lineOf(t).filter(Boolean).join(' ').replace(/[\/?%\\]/g,' ').replace(/\s+/g,' ').slice(0,110))
+const titles=L=>L.map(t=>lineOf(t).filter(Boolean).join(' - ')).join('\n')
+const service=cut=>{$('svc').innerHTML=`<span>${T('Open titles in')}</span>`+Object.keys(SV).map(k=>`<button data-s="${k}" aria-pressed="${k==svc}">${SV[k]}</button>`).join('')+(svc=='y'||!cut.length?'':`<p role="status">${T('A title now opens a search on {x}. Not every recording is there.',{x:SV[svc]})} <button data-ct="1">${T('Copy these {n} titles',{n:cut.length})}</button><a href="#keep">${T('Make your own playlist')}</a></p>`)}
+$('svc').onclick=async e=>{const k=e.target.dataset?.s;if(k){svc=k;try{localStorage.setItem('service',k)}catch{}draw();$('svc').querySelector(`[data-s="${k}"]`).focus()}
+  if(e.target.dataset?.ct){const c=view.slice(page*50,page*50+50),b=e.target;await copy(titles(c),T('{n} titles copied.',{n:c.length}));if($('out').hidden)b.textContent=T('{n} titles copied.',{n:c.length});else $('out').scrollIntoView({block:'center'})}}
 const one=L=>{const s=new Set();return L.filter(t=>!s.has(vid(t))&&s.add(vid(t)))},PV=new Map(),part=t=>t.id[11]=='.'&&yt(t)?parseInt(t.id.slice(12)):1
+// names of YouTube playlists are always in English
+const inEn=f=>{const d=TR;TR={};try{return f()}finally{TR=d}}
 const sty=()=>{const G=[...sel].filter(x=>!isMap(x)),m=[1,2].map(k=>{const v=[...sel].filter(x=>dim(x)==k).sort((a,b)=>a-b),g=GRP.findIndex((_,g)=>ids(g).some(x=>dim(x)==k)),full=ids(g).filter(x=>dim(x)==k).length;return (k==1||k==0&&!every)&&v.length==full&&v.length?T(GRP[g][0]):v.map(x=>T(STY[x])).join(every&&k!=1?' + ':T(' or '))}).filter(Boolean).join(', ')
   const w=GRP.findIndex((_,g)=>ids(g).length==G.length&&ids(g).every(x=>sel.has(x)))
   const s=!G.length?'':w>=0&&!isMap(ids(w)[0])?T(GRP[w][0]):G.length>3?T('{n} styles',{n:G.length}):G.map(x=>T(STY[x])).join(every?' + ':T(' or '));return [m,s].filter(Boolean).join(', ')}
@@ -405,7 +415,7 @@ for(const id of MULTI){const c=document.createElement('div');c.id=id+'c';c.class
 
 const label=()=>who?`${who.n} (${T(ROLE[who.r])})`:ver>=0?T('Versions of “{x}”',{x:WK[ver]}):lot.length?T('Random tracks'):[...(loose?[[sty(),vals('dan').map(v=>nameOf('dan',v)).join(joint('dan')),vals('com').map(v=>nameOf('com',v)).join(joint('com')),vals('ins').map(v=>nameOf('ins',v)).join(T(' or '))].filter(Boolean).join(T(' or '))]:[sty(),vals('dan').map(v=>nameOf('dan',v)).join(joint('dan')),vals('com').map(v=>nameOf('com',v)).join(joint('com')),vals('ins').map(v=>nameOf('ins',v)).join(T(' or '))]),$('arr').value&&($('arr').value=='all'?T('arrangements'):T('named arrangers')),$('q').value.trim()+[...new Set(terms($('q').value).flatMap(x=>x.m?x.m.i:[]))].map((x,n)=>(n?T(' or '):' = ')+T(INS[x]).replace(/ ?[(（].*/,'')).join('')].filter(Boolean).join(', ')
 // One record: a row of the list, also shown in the suggestion form when a link is listed already
-const card=t=>`<li><div><a target="_blank" rel="noopener" href="${url(t)}">${esc(t.t)}</a>${yt(t)?PV.get(vid(t))>1?`<i>${T('Piece {n} of {x} in this video',{n:part(t),x:PV.get(vid(t))})}</i>`:'':`<i>${t.c==3?T('Deezer only'):T('Spotify only')}</i>`}<dl><dt>${T('Performer')}</dt><dd>${ppl('f',t.f.filter(Boolean))||'-'}</dd><dt>${T('Composer')}</dt><dd>${ppl('m',t.m)||'-'}${t.l?` <em>${T('(likely)')}</em>`:''}</dd>${t.b||t.g.length?`<dt>${T('Arranger')}</dt><dd>${ppl('g',t.g)||'-'}</dd>`:''}${t.y.length?`<dt>${T('Dance or form')}</dt><dd>${t.x?`${fbt(t.x[0])} <small>${T('(originally {x})',{x:fbt(t.x[1])})}</small>`:fbt(t.y)}</dd>`:''}</dl><small>${T(INS[t.i])}${t.a&&t.f[0]!=t.a&&t.c==0?', '+T('channel: {x}',{x:esc(t.a)}):''}</small><small class="t">${esc([...t.s.map(x=>T(STY[x]))].join(', '))}</small>${(ver<0||who)&&others(t)?`<button data-w="${t.w}">${T(others(t)>1?'{n} other versions':'{n} other version',{n:nf(others(t))})}</button>`:''}</div><button data-x="${t.id}" aria-label="${T('Hide {x}',{x:esc(t.t)})}">×</button></li>`
+const card=t=>`<li><div><a target="_blank" rel="noopener" href="${to(t)}">${esc(t.t)}</a>${yt(t)?PV.get(vid(t))>1?`<i>${T('Piece {n} of {x} in this video',{n:part(t),x:PV.get(vid(t))})}</i>`:'':`<i>${t.c==3?T('Deezer only'):T('Spotify only')}</i>`}<dl><dt>${T('Performer')}</dt><dd>${ppl('f',t.f.filter(Boolean))||'-'}</dd><dt>${T('Composer')}</dt><dd>${ppl('m',t.m)||'-'}${t.l?` <em>${T('(likely)')}</em>`:''}</dd>${t.b||t.g.length?`<dt>${T('Arranger')}</dt><dd>${ppl('g',t.g)||'-'}</dd>`:''}${t.y.length?`<dt>${T('Dance or form')}</dt><dd>${t.x?`${fbt(t.x[0])} <small>${T('(originally {x})',{x:fbt(t.x[1])})}</small>`:fbt(t.y)}</dd>`:''}</dl><small>${T(INS[t.i])}${t.a&&t.f[0]!=t.a&&t.c==0?', '+T('channel: {x}',{x:esc(t.a)}):''}</small><small class="t">${esc([...t.s.map(x=>T(STY[x]))].join(', '))}</small>${(ver<0||who)&&others(t)?`<button data-w="${t.w}">${T(others(t)>1?'{n} other versions':'{n} other version',{n:nf(others(t))})}</button>`:''}</div><button data-x="${t.id}" aria-label="${T('Hide {x}',{x:esc(t.t)})}">×</button></li>`
 function draw(){
   if(kinds()<2)loose=false
   calc();page=Math.max(0,Math.min(page,Math.ceil(view.length/50)-1))
@@ -417,9 +427,9 @@ function draw(){
   if(q&&!view.length){const o=['ins','dan','typ','com','arr'].map(i=>$(i).value),S=sel;['ins','dan','typ','com','arr'].forEach(i=>$(i).value='');sel=new Set();const v=view,b=base,c=cnt;calc();const n=view.length;view=v;base=b;cnt=c;sel=S;['ins','dan','typ','com','arr'].forEach((i,k)=>$(i).value=o[k])
     $('miss').innerHTML=n?`<p>${T(n>1?'Your filters hide {n} matches for this search.':'Your filters hide {n} match for this search.',{n:nf(n)})}</p><button class="go" id="open">${T('Search everything')}</button>`:`<p>${T('Nothing on the page matches this search.')}</p>`}
   $('prev').disabled=!page;$('next').disabled=a+50>=view.length
-  const pl=cut.filter(yt);$('play').hidden=!pl.length
+  service(cut);const pl=cut.filter(yt);$('play').hidden=!pl.length
   $('play').innerHTML=T(pl.length<cut.length?'Play {n}<s>on YouTube</s>':'Play these {n}<s>on YouTube</s>',{n:pl.length}).replace('<s>','<span class="oy">&nbsp;').replace('</s>','</span>')
-  $('play').href='https://www.youtube.com/watch_videos?video_ids='+one(pl).map(vid).join(',')+'&title='+encodeURIComponent(`Plucky Jukebox: ${label()||T('mixed')} ${a+1}-${a+cut.length}`)
+  $('play').href='https://www.youtube.com/watch_videos?video_ids='+one(pl).map(vid).join(',')+'&title='+encodeURIComponent(`Plucky Jukebox: ${inEn(label)||'mixed'} ${a+1}-${a+cut.length}`)
   $('mix').textContent=lot.length&&ver<0&&!who?T('Another 50'):T(seed?'Shuffle again':'Shuffle');$('unmix').hidden=!seed||lot.length&&ver<0&&!who
   document.querySelectorAll('#strings button').forEach(b=>b.setAttribute('aria-pressed',ids(+b.dataset.s).some(x=>sel.has(x))))
   const show=GRP.map((_,g)=>g).filter(g=>wide||ids(g).some(x=>sel.has(x)))
@@ -535,7 +545,8 @@ async function copy(text,done){
   try{await navigator.clipboard.writeText(text);$('copied').textContent=done}
   catch{$('out').hidden=false;$('out').value=text;$('out').select();$('copied').textContent=T('Copying was blocked. The text is selected below, so copy it from there.')}
 }
-$('script').onclick=()=>{const p=pick();p.length?copy(code(p.map(vid),T('The Plucky Jukebox')+(label()?': '+label():'')),T('Script with {n} tracks copied.',{n:nf(p.length)})):$('copied').textContent=T('There are no YouTube tracks in this selection.')}
+$('script').onclick=()=>{const p=pick();p.length?copy(code(p.map(vid),'The Plucky Jukebox'+(label()?': '+inEn(label):'')),T('Script with {n} tracks copied.',{n:nf(p.length)})):$('copied').textContent=T('There are no YouTube tracks in this selection.')}
+$('ctitles').onclick=()=>{const p=view.slice(0,Math.abs(+document.querySelector('[name=n]:checked').value));copy(titles(p),T('{n} titles copied.',{n:nf(p.length)}))}
 $('links').onclick=()=>{const p=view.slice(0,+document.querySelector('[name=n]:checked').value);copy(p.map(url).join('\n'),T('{n} links copied.',{n:nf(p.length)}))}
 
 // ===== Shortcuts: go({q, ins, dan, com, arr, sel:[style names], every, both:[menus where all choices must match], loose, seed}) sets a complete search; ins, dan and com may be lists =====

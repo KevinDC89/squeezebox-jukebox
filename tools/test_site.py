@@ -48,6 +48,10 @@ with sync_playwright() as p:
         need(str(total) not in digits(where()), "a group of styles in the picture does not filter")
         page.click("#nosty"); page.select_option("#dan", "0"); page.click("#nofil"); page.click("#prevs")
         need(page.input_value("#dan") == "0", "Previous search does not restore the filter")
+        page.click("#svc [data-s=d]"); link = page.locator("#list li a[target]").first
+        need("deezer.com/search/" in link.get_attribute("href") or "deezer.com/track/" in link.get_attribute("href"), "a title does not open on Deezer")
+        page.click("#svc [data-s=y]")
+        need("youtube.com/watch" in link.get_attribute("href") or "track/" in link.get_attribute("href"), "a title does not open on YouTube again")
         page.click("#none")
         page.fill("#danq", "polk"); page.press("#danq", "Enter")
         need(page.input_value("#dan") == "2", "typing a dance does not choose it")
