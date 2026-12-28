@@ -1,6 +1,6 @@
 # The Squeezebox Jukebox
 
-A free, searchable collection of 222,909 links to recordings of accordion, bandoneon, bayan, melodeon, concertina, sanfona, harmonica, melodica, harmonium, sheng and khaen, with pipe organ and hurdy-gurdy.
+A free, searchable collection of 223,454 links to recordings of accordion, bandoneon, bayan, melodeon, concertina, sanfona, harmonica, melodica, harmonium, sheng and khaen, with pipe organ and hurdy-gurdy.
 
 Two sister pages use the same script, with their own data, texts and picture:
 

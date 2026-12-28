@@ -62,8 +62,8 @@ button,.btn{cursor:pointer;font-weight:600}
 <div id="home"><header class="hero"><div class="w">
 <h1>The Squeezebox Jukebox</h1>
 <p class="lead">Bach on a bayan. Forró on a sanfona. A Lao khaen, a Breton hurdy‑gurdy, an eight‑piece tango band.</p>
-<p><span id="tot">222,909</span> recordings for everyone who loves music made with air, bellows and reeds, and for everyone about to.</p>
-<p>Do YouTube, Spotify and Deezer keep serving you the same few tunes? Their suggestions tend to circle around what you already played. Here nobody chooses for you: you are the one at the buttons. Pull open a fold, or type a tune, a player or the name of an instrument in your own language. Or let chance take you to a corner you have never heard.</p>
+<p><span id="tot">223,454</span> recordings for everyone who loves music made with air, bellows and reeds, and for everyone about to.</p>
+<p>Do YouTube, Spotify and Deezer keep serving you the same few tunes? Their suggestions tend to circle around what you already played. Here nobody chooses for you: you are the one at the buttons. Pull open a fold, or type a tune, a player or the name of an instrument in your own language. Or leave it to chance, and discover music you never knew you were missing.</p>
 <ul class="intro">
 <li><b>Instruments:</b> piano and button accordion, bayan, bandoneon, melodeon and other diatonic accordions, sanfona, concertina, harmonica, melodica, accordina, harmonium, sheng and khaen. Pipe organ and hurdy‑gurdy join in as relatives.</li>
 <li><b>Music:</b> medieval, baroque, classical and modern concert works, musette, tango, forró, Celtic, Nordic, Alpine, Balkan, klezmer, zydeco, African and Asian music, jazz, blues, reggae, pop, film music, punk and metal.</li>
@@ -75,14 +75,14 @@ button,.btn{cursor:pointer;font-weight:600}
 <div id="folds" role="group" aria-label="Styles"></div>
 <div class="case r" aria-hidden="true"><svg viewBox="0 0 100 220" id="keys" preserveAspectRatio="xMaxYMid slice"></svg></div>
 </div>
-<div class="bar"><input id="q" type="search" aria-label="Search title, performer, composer, style or instrument" placeholder="Search title, performer, composer, arranger…"><button id="wide" aria-expanded="false">Show all periods and styles</button><span id="every" role="group" aria-label="How to combine labels" hidden><span>Match</span><button data-e="0">Any label</button><button data-e="1">All labels</button></span><button id="nosty" disabled>Clear styles</button><button id="tonames">Instrument names in 16 languages</button><button id="tocomp">Composers by period</button><button id="toforms">Dances and forms explained</button><button id="toterms">Tempo and playing terms</button><button id="topieces">Often recorded pieces</button></div>
+<div class="bar"><input id="q" type="search" aria-label="Search title, performer, composer, style or instrument" placeholder="Search title, performer, composer, arranger…"><button id="wide" aria-expanded="false">Show all periods and styles</button><span id="every" role="group" aria-label="How to combine labels" hidden><span>Labels</span><button data-e="1">And (+)</button><button data-e="0">Or</button></span><button id="nosty" disabled>Clear styles</button><button id="tonames">Instrument names in 16 languages</button><button id="tocomp">Composers by period</button><button id="toforms">Dances and forms explained</button><button id="toterms">Tempo and playing terms</button><button id="topieces">Often recorded pieces</button></div>
 <p id="try" class="try"></p><div id="subs" role="group" aria-label="Periods and styles"></div></div></header>
 
 <style>
 .tools{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;padding-block:22px 14px}
 .fh{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px;align-items:center}.fh strong{margin-right:8px}.fh strong{font-size:20px}
 .fd{display:grid;gap:4px;align-content:start;min-width:0}.fd>div{display:flex;justify-content:space-between;align-items:end;min-height:26px;font-size:14px;color:var(--soft)}.fd button{border:0;background:none;min-height:26px;padding:0 4px;font-size:14px;color:var(--link);text-decoration:underline;text-underline-offset:3px}.fd select{width:100%}
-.fd>.ch{display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-start}.fd>.ch[hidden]{display:none}.fd .ch button{border:1px solid var(--line);border-radius:22px;min-height:36px;padding:4px 12px;color:var(--ink);text-decoration:none;font-size:15px;overflow-wrap:anywhere;text-align:start}#mixf{display:flex;flex-wrap:wrap;align-items:center;flex-basis:100%;gap:0}#mixf[hidden]{display:none}#mixf span{margin-inline-end:10px;font-size:15px}@media(max-width:700px){#mixf span{flex-basis:100%;margin-bottom:4px}}#mixf button{min-height:40px;padding:4px 14px}#mixf button:first-of-type{border-radius:22px 0 0 22px}#mixf button:last-of-type{border-radius:0 22px 22px 0;margin-inline-start:-1px}#mixf button[aria-pressed=true]{background:var(--ink);color:light-dark(#fff,#21090e);border-color:var(--ink)}.aa{display:inline-flex;flex-basis:100%}.fd .aa button{padding:4px 10px;overflow-wrap:normal;text-align:center}.fd .aa button:first-child{border-radius:22px 0 0 22px}.fd .aa button:last-child{border-radius:0 22px 22px 0;margin-inline-start:-1px}.fd .aa button[aria-pressed=true]{background:var(--ink);color:light-dark(#fff,#21090e);border-color:var(--ink)}#multi{flex-basis:100%;margin:0;font-size:14px;color:var(--soft)}.fs{position:relative}.fs input{width:100%}.fs ul{position:absolute;z-index:5;left:0;width:max-content;min-width:100%;max-width:min(420px,calc(100vw - 32px));top:calc(100% + 4px);color:var(--ink);font-size:16px;margin:0;padding:4px;list-style:none;background:var(--bg);border:1px solid var(--line);border-radius:8px;box-shadow:0 8px 24px #0004;max-height:min(420px,60vh);overflow-y:auto}
+.fd>.ch{display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-start}.fd>.ch[hidden]{display:none}.fd .ch button{border:1px solid var(--line);border-radius:22px;min-height:36px;padding:4px 12px;color:var(--ink);text-decoration:none;font-size:15px;overflow-wrap:anywhere;text-align:start}#mixf{display:flex;flex-wrap:wrap;align-items:center;flex-basis:100%;gap:0}#mixf[hidden]{display:none}#mixf span{margin-inline-end:10px;font-size:15px}@media(max-width:700px){#mixf span{flex-basis:100%;margin-bottom:4px}}#mixf button{min-height:40px;padding:4px 14px}#mixf button:first-of-type{border-radius:22px 0 0 22px}#mixf button:last-of-type{border-radius:0 22px 22px 0;margin-inline-start:-1px}#mixf button[aria-pressed=true]{background:var(--ink);color:light-dark(#fff,#21090e);border-color:var(--ink)}.aa{display:inline-flex;flex-basis:100%}.fd .aa button{padding:4px 10px;overflow-wrap:normal;text-align:center}.fd .aa button:first-child{border-radius:22px 0 0 22px}.fd .aa button:last-child{border-radius:0 22px 22px 0;margin-inline-start:-1px}.fd .aa button[aria-pressed=true]{background:var(--ink);color:light-dark(#fff,#21090e);border-color:var(--ink)}#multi,#fitn{flex-basis:100%;margin:0;font-size:14px;color:var(--soft)}.fs{position:relative}.fs input{width:100%}.fs ul{position:absolute;z-index:5;left:0;width:max-content;min-width:100%;max-width:min(420px,calc(100vw - 32px));top:calc(100% + 4px);color:var(--ink);font-size:16px;margin:0;padding:4px;list-style:none;background:var(--bg);border:1px solid var(--line);border-radius:8px;box-shadow:0 8px 24px #0004;max-height:min(420px,60vh);overflow-y:auto}
 .fs li{display:flex;justify-content:space-between;gap:12px;align-items:center;min-height:44px;padding:6px 10px;border-radius:6px;cursor:pointer;overflow-wrap:anywhere}.fs li span{white-space:nowrap;color:var(--soft);font-size:14px;font-variant-numeric:tabular-nums}.fs li[aria-selected=true]{outline:2px solid var(--link);outline-offset:-2px}.fs li.no{cursor:default;color:var(--soft)}#insl{left:auto;right:0}@media (max-width:700px){#coml{left:auto;right:0}#insl{left:0;right:auto}}
 .now{position:sticky;top:0;z-index:2;background:var(--bg);border-block:1px solid var(--line)}
 .now .w{display:flex;flex-wrap:wrap;gap:8px 10px;align-items:center;padding-block:10px}
@@ -104,7 +104,7 @@ button,.btn{cursor:pointer;font-weight:600}
 </style>
 <main>
 <div class="w tools" role="group" aria-labelledby="fh">
-<div class="fh"><strong id="fh">Filters</strong><button id="nofil" disabled>Clear filters</button><button id="prevs" hidden>Previous search</button><p id="multi">Choose more than one dance, composer or instrument to see tracks with any of them. For dances and composers you can switch to all of them.</p><div id="mixf" role="group" aria-label="How to combine the labels and filters" hidden><span>Labels and filters</span><button data-l="0">All must match</button><button data-l="1">One is enough</button></div></div>
+<div class="fh"><strong id="fh">Filters</strong><button id="nofil" disabled>Clear filters</button><button id="prevs" hidden>Previous search</button><p id="multi">Choose more than one dance, composer or instrument to see tracks with any of them. For dances and composers you can switch from Or to And (+): then every choice must match.</p><div id="mixf" role="group" aria-label="How to combine the labels and filters" hidden><span>Labels and filters</span><button data-l="0">And (+)</button><button data-l="1">Or</button></div><p id="fitn" role="status" hidden>The lists of dances, composers and instruments now show only what fits your other choices.</p></div>
 <div class="fd"><div><label for="dan">Dance or form</label><button data-c="dan" aria-label="Clear Dance or form" hidden>Clear</button></div><select id="dan"><option value="">All dances and forms</option></select></div>
 <div class="fd"><div><label for="com">Composer</label><button data-c="com" aria-label="Clear Composer" hidden>Clear</button></div><select id="com"><option value="">All composers</option><option value="any">Any well-known composer</option></select></div>
 <div class="fd"><div><label for="ins">Instrument</label><button data-c="ins" aria-label="Clear Instrument" hidden>Clear</button></div><select id="ins"><option value="">All instruments</option><option value="sure">All confirmed instruments</option></select></div>
@@ -164,15 +164,15 @@ button,.btn{cursor:pointer;font-weight:600}
 <div><dt>Browse composers</dt><dd>A separate page lists more than 4,000 composers by period, as a list or a timeline, and links to the recordings. <button id="comp2">Open the composers</button></dd></div>
 <div><dt>Learn the dances and forms</dt><dd>What is the difference between a bourrée and a branle, or a xote and a baião? A separate page explains them and links to the recordings. <button id="form2">Open the dances and forms</button></dd></div>
 <div><dt>Read what the score says</dt><dd>What do allegretto, dal segno and bellows shake mean? A separate page explains 130 terms, from tempo to bellows technique. <button id="term2">Open the playing terms</button></dd></div>
-<div><dt>Pull open the folds</dt><dd>Each fold opens a group of styles. Several styles together show tracks with any of them; switch Match to All labels to find crossovers, such as <button data-go='{"sel":["Baroque","Tango nuevo"],"every":true}'>baroque and tango nuevo at once</button>.</dd></div>
-<div><dt>Combine filters</dt><dd>Dance, composer, arrangements, instrument and style all work together: <button data-go='{"com":"Johann Sebastian Bach","ins":"1"}'>Bach on bandoneon</button>, <button data-go='{"sel":["Klezmer","Trio"]}'>klezmer trios</button>, <button data-go='{"sel":["Metal & hard rock"],"ins":"12"}'>hurdy-gurdy metal</button>. With One is enough, you see tracks that match any one of your labels, dances, composers or instruments: <button data-go='{"sel":["Klezmer"],"dan":"Csárdás","loose":true}'>klezmer or csárdás</button>.</dd></div>
-<div><dt>Choose several at once</dt><dd>Pick a second dance, composer or instrument and the first stays on: you see tracks with any of them. Under the list, the × behind a choice removes only that one. <button data-go='{"dan":["Waltz","Mazurka"],"ins":"9"}'>Waltzes and mazurkas on concertina</button> For dances and composers, All of these shows only tracks that match every choice. <button data-go='{"com":["Joseph Colombo","Tony Murena"],"both":["com"]}'>Tunes by Colombo and Murena together</button></dd></div>
+<div><dt>Pull open the folds</dt><dd>Each fold opens a group of styles. Choose as many as you like: Or shows tracks with any of them, And (+) only crossovers that have them all, such as <button data-go='{"sel":["Baroque","Tango nuevo"],"every":true}'>baroque and tango nuevo at once</button>.</dd></div>
+<div><dt>Combine filters</dt><dd>Dance, composer, arrangements, instrument and style all work together: <button data-go='{"com":"Johann Sebastian Bach","ins":"1"}'>Bach on bandoneon</button>, <button data-go='{"sel":["Klezmer","Trio"]}'>klezmer trios</button>, <button data-go='{"sel":["Metal & hard rock"],"ins":"12"}'>hurdy-gurdy metal</button>. With Or, you see tracks that match any one of your labels, dances, composers or instruments: <button data-go='{"sel":["Klezmer"],"dan":"Csárdás","loose":true}'>klezmer or csárdás</button>.</dd></div>
+<div><dt>Choose several at once</dt><dd>Pick a second dance, composer or instrument and the first stays on: you see tracks with any of them. Under the list, the × behind a choice removes only that one. <button data-go='{"dan":["Waltz","Mazurka"],"ins":"9"}'>Waltzes and mazurkas on concertina</button> For dances and composers, And (+) shows only tracks that match every choice. <button data-go='{"com":["Joseph Colombo","Tony Murena"],"both":["com"]}'>Tunes by Colombo and Murena together</button></dd></div>
 <div><dt>Type in a filter</dt><dd>Dance or form, Composer and Instrument also have a field to type in. Suggestions appear while you type. The number behind each one counts the tracks that fit your other choices too.</dd></div>
 <div><dt>Start again, in part or completely</dt><dd><b>Clear</b> above a list resets that one list. <b>Clear filters</b> resets all the lists. <b>Clear styles</b>, beside the search bar, switches off every style. <b>Clear all</b>, at the top and in the bar that stays on screen while you scroll, does all of this and empties the search bar. Your sort order, shuffle and hidden tracks stay as they are.</dd></div>
 <div><dt>Go back to a search</dt><dd>Cleared too much? <b>Previous search</b> appears beside Clear filters and brings back your words, styles, filters and page. Click again to go further back, up to 20 cleared searches. It remembers them until you reload the page, and skips words you only typed over.</dd></div>
 <div><dt>Follow a name</dt><dd>Click the performer, composer or arranger under a track to see everything by that person. Back to the list returns you to your search.</dd></div>
 <div><dt>Compare versions</dt><dd>“Other versions” under a track lists the same piece by other performers, often on another instrument. Try <button data-ver="Libertango">Libertango</button> or <button data-ver="La cumparsita">La cumparsita</button>.</dd></div>
-<div><dt>Let chance decide</dt><dd>Shuffle mixes whatever you have selected. <button data-go='{"seed":1}'>Shuffle everything</button> Surprise me, at the top, picks one style at random. Rare styles get the same chance as popular ones.</dd></div>
+<div><dt>Let chance decide</dt><dd>Shuffle mixes whatever you have selected. <button data-go='{"seed":1}'>Shuffle everything</button> Surprise me, at the top, picks a combination of two or three labels and filters at random. Rare styles get the same chance as popular ones.</dd></div>
 <div><dt>Fifty at random</dt><dd>The button 50 random tracks, at the top, draws from the whole collection, whatever the style, each time by fifty different performers. Play them all on YouTube in one go, and press Another 50 when you want more.</dd></div>
 </dl></section>
 <section class="w how" id="suggest"><h2>Suggest a recording</h2>
@@ -320,7 +320,7 @@ RL.push(()=>{document.querySelectorAll('#ins option').forEach(o=>{if(/^\d+$/.tes
 const fitF=()=>document.querySelectorAll('#folds button').forEach(b=>{const x=b.firstChild;x.style.fontSize='';const r=(b.clientHeight-22)/x.offsetHeight;if(r<1&&r>0)x.style.fontSize=parseFloat(getComputedStyle(x).fontSize)*r+'px'});addEventListener('resize',fitF)
 let cnt=[],base=[]
 // Styles come in four kinds that narrow each other down (dim): 0 recommended by, 1 ensemble size, 2 line-up, 3 style.
-// Within one kind a track needs any of the chosen labels, or all of them when "All labels" is on.
+// Within one kind a track needs any of the chosen labels, or all of them when "And (+)" is on.
 const ids=g=>GRP[g][1].map(n=>STY.indexOf(n)),RCM=new Set(ids(GRP.length-1)),ENS=new Set(ids(GRP.findIndex(g=>g[0]=='Ensembles'))),LN0=STY.indexOf('Accordions only'),LNP=STY.indexOf('Accordion with plucked strings'),isMap=x=>RCM.has(x)||ENS.has(x),dim=x=>RCM.has(x)?0:x==LN0||x==LN0+1||x==LNP?2:ENS.has(x)?1:3
 
 // ===== Search =====
@@ -343,15 +343,30 @@ const PK=new Map(),pk=n=>{let k=PK.get(n);if(k==null)PK.set(n,k=plain(n)||n);ret
 const by=r=>{const k=pk(who.n);return all.filter(t=>!gone.has(t.id)&&t[r].some(n=>pk(n)==k))},ROLE={f:'Performer',m:'Composer',g:'Arranger'}
 const ppl=(r,v)=>v.map(n=>`<button class="fm" data-p="${r}" data-n="${esc(n)}">${esc(n)}</button>`).join(', ')
 
+// ===== Shorter menus: Dance or form, Composer and Instrument list only what occurs together with the other choices =====
+// NOW holds the tests of the last calc(): [search bar, service and arrangements, labels, one test per menu]. A menu set to Or does not limit
+// itself; a menu set to And (+) does. With Or between the filters nothing is left out, because every choice then adds tracks.
+// The options stay in the page (hidden and disabled), so that a saved search or a button can still select them.
+const SF={},MEN=['dan','com','ins'];let NOW=null,trimT=0
+const shorten=()=>{clearTimeout(trimT);trimT=setTimeout(()=>{const [fix,lab,P]=NOW,free=loose||lot.length||ver>=0||who,act=$('q').value.trim()||sel.size||['arr','typ','src'].some(i=>$(i)?.value)
+  MEN.forEach((k,n)=>SF[k]=!free&&(act||P.some((p,m)=>p&&m!=n)||P[n]&&how(k)=='every')?new Set():null)
+  if(MEN.some(k=>SF[k]))for(const t of all){const bad=[0,1,2].filter(n=>P[n]&&!P[n](t));if(bad.length>1||!lab(t)||!fix(t))continue
+    MEN.forEach((k,n)=>{if(SF[k]&&(!bad.length||bad[0]==n&&how(k)=='some'))for(const x of k=='dan'?t.y:k=='com'?t.m:[t.i])SF[k].add(String(x))})}
+  for(const k of MEN){const own=vals(k);for(const o of $(k).options)o.hidden=o.disabled=!!SF[k]&&!['','any','sure',...own].includes(o.value)&&!SF[k].has(o.value)
+    for(const g of $(k).querySelectorAll('optgroup'))g.hidden=[...g.children].every(o=>o.hidden)}
+  $('fitn').hidden=!MEN.some(k=>SF[k])},30)}
+
 // ===== Result: calc() fills view, draw() shows it =====
 // Track object: id, t title, a channel or artist, i instrument, s styles, c 0 video / 1 album track / 2 Spotify / 3 Deezer, y forms,
 // f m g people, l composer is likely, w piece (index in WK) or -1, b arrangement, x [performed, original] forms,
 // k search text, z the same without spaces, r position in tracks.json.
 function calc(){
   const flat=plain($('q').value),w=terms($('q').value),known=w.some(x=>x.m?.i.length&&/[a-zа-я]/.test(x.w)),z=flat.replaceAll(' ',''),i=vals('ins'),on=svSet($('typ').value),d=vals('dan'),co=vals('com'),ar=$('arr').value,G=[...sel]
-  const PR=[d.length&&(t=>d[how('dan')](x=>t.y.includes(+x))),co.length&&(t=>co[how('com')](c=>c=='any'?t.m.some(x=>KC.has(x)):t.m.includes(c))),i.length&&(t=>i.some(v=>v=='sure'?t.i!=8:t.i==v))].filter(Boolean)
-  base=all.filter(t=>!gone.has(t.id)&&(!ar||t.b&&(ar=='all'||t.g.length))&&(loose||PR.every(f=>f(t)))&&(!on||on.includes(t.c))&&(w.every(x=>fits(t,x))||z.length>2&&!known&&t.z.includes(z)))
+  const PD=[d.length&&(t=>d[how('dan')](x=>t.y.includes(+x))),co.length&&(t=>co[how('com')](c=>c=='any'?t.m.some(x=>KC.has(x)):t.m.includes(c))),i.length&&(t=>i.some(v=>v=='sure'?t.i!=8:t.i==v))],PR=PD.filter(Boolean)
+  const fix=t=>!gone.has(t.id)&&(!ar||t.b&&(ar=='all'||t.g.length))&&(!on||on.includes(t.c))&&(w.every(x=>fits(t,x))||z.length>2&&!known&&t.z.includes(z))
+  base=all.filter(t=>(loose||PR.every(f=>f(t)))&&fix(t))
   const D=[0,1,2,3].map(k=>G.filter(x=>dim(x)==k)),ok=(t,k)=>!D[k].length||(every&&k!=1?D[k].every(x=>t.s.includes(x)):D[k].some(x=>t.s.includes(x)))
+  NOW=[fix,t=>[0,1,2,3].every(k=>ok(t,k)),PD]
   cnt=STY.map(()=>0);view=[]
   for(const t of base){const f=[0,1,2,3].filter(k=>!ok(t,k));if(loose){if(G.length&&!f.length||PR.some(p=>p(t)))view.push(t);for(const x of t.s)cnt[x]++;continue}if(!f.length)view.push(t);if(f.length<2)for(const x of t.s)if(!f.length||dim(x)==f[0])cnt[x]++}
   if(lot.length){const S=new Set(lot);view=(document.getElementById('ord')?.value?all.filter(t=>S.has(t)):lot).filter(t=>!gone.has(t.id))}   // lot: the fifty random tracks, or empty
@@ -392,7 +407,7 @@ const kinds=()=>[sel.size,...MULTI.map(i=>$(i).value)].filter(Boolean).length
 const how=id=>plus[id]?.a&&vals(id).length>1?'every':'some',joint=id=>how(id)=='every'?' + ':T(' or ')
 const add=id=>{const v=$(id).value,a=(was[id]||[]).length>1&&!!plus[id]?.a;plus[id]=v===''||v=='any'||v=='sure'?null:{v,a,x:(was[id]||[]).filter(x=>x!==v&&x!='any'&&x!='sure')}}
 const drop=(id,v)=>{const l=vals(id).filter(x=>x!==v),n=l.pop()??'';$(id).value=n;plus[id]={v:n,x:l,a:!!plus[id]?.a}}
-const chips=()=>{for(const id of MULTI){const l=vals(id),c=$(id+'c');was[id]=l;c.setAttribute('aria-label',document.querySelector(`label[for=${id}]`).textContent);c.hidden=l.length<2;c.innerHTML=l.length<2?'':(id=='ins'?'':`<span class="aa" role="group" aria-label="${T('How to combine the choices')}"><button data-a="0" aria-pressed="${how(id)=='some'}">${T('Any of these')}</button><button data-a="1" aria-pressed="${how(id)=='every'}">${T('All of these')}</button></span>`)+l.map(v=>`<button data-v="${esc(v)}" aria-label="${esc(T('Remove {x}',{x:nameOf(id,v)}))}">${esc(nameOf(id,v))} <span aria-hidden="true">×</span></button>`).join('')}}
+const chips=()=>{for(const id of MULTI){const l=vals(id),c=$(id+'c');was[id]=l;c.setAttribute('aria-label',document.querySelector(`label[for=${id}]`).textContent);c.hidden=l.length<2;c.innerHTML=l.length<2?'':(id=='ins'?'':`<span class="aa" role="group" aria-label="${T('How to combine the choices')}"><button data-a="1" aria-pressed="${how(id)=='every'}">${T('And (+)')}</button><button data-a="0" aria-pressed="${how(id)=='some'}">${T('Or')}</button></span>`)+l.map(v=>`<button data-v="${esc(v)}" aria-label="${esc(T('Remove {x}',{x:nameOf(id,v)}))}">${esc(nameOf(id,v))} <span aria-hidden="true">×</span></button>`).join('')}}
 for(const id of MULTI){const c=document.createElement('div');c.id=id+'c';c.className='ch';c.hidden=true;c.setAttribute('role','group');$(id).parentNode.append(c)
   c.onclick=e=>{const a=e.target.closest('[data-a]')?.dataset.a;if(a){plus[id].a=a=='1';reset();c.querySelector(`[data-a="${a}"]`).focus({preventScroll:true});return}const b=e.target.closest('[data-v]');if(!b)return;keep();drop(id,b.dataset.v);reset();(c.querySelector('[data-v]')||$(id)).focus({preventScroll:true})}}
 
@@ -402,7 +417,7 @@ const card=t=>`<li><div><a target="_blank" rel="noopener" href="${to(t)}">${esc(
 function draw(){
   svFit()
   if(kinds()<2)loose=false
-  calc();page=Math.max(0,Math.min(page,Math.ceil(view.length/50)-1))
+  calc();const real=NOW;page=Math.max(0,Math.min(page,Math.ceil(view.length/50)-1))
   const a=page*50,cut=view.slice(a,a+50)
   $('where').textContent=view.length?T('{x}: {a}–{b} of {n}',{a:nf(a+1),b:nf(a+cut.length),n:nf(view.length),x:label()||T('All tracks')}):T('No tracks match')
   $('list').innerHTML=cut.map(card).join('')
@@ -424,6 +439,7 @@ function draw(){
   chips();$('nofil').disabled=!['ins','typ','dan','com','arr'].some(i=>$(i).value);document.querySelectorAll('[data-c]').forEach(b=>b.hidden=!$(b.dataset.c).value);$('nosty').disabled=!sel.size;$('none').disabled=$('nil').disabled=!lot.length&&!sel.size&&ver<0&&!who&&!['q','ins','typ','dan','com','arr'].some(i=>$(i)?.value)
   $('tot').textContent=nf(all.length);$('cur').textContent=T('({n} tracks)',{n:nf(view.length)})
   $('msg').innerHTML=gone.size?`<span>${T('{n} hidden.',{n:nf(gone.size)})}</span>${last?`<button id="undo">${T('Undo last')}</button>`:''}<button id="back">${T('Restore all')}</button>`:''
+  NOW=real;shorten()
 }
 
 // ===== Controls =====
@@ -479,7 +495,7 @@ for(const id in HINT){const box=document.createElement('div'),lab=document.query
   const close=()=>{ul.hidden=true;inp.setAttribute('aria-expanded',false);inp.removeAttribute('aria-activedescendant')}
   const mark=()=>{[...ul.children].forEach((x,k)=>x.setAttribute('aria-selected',k==at));if(L.length){inp.setAttribute('aria-activedescendant',`${id}l${at}`);ul.children[at].scrollIntoView({block:'nearest'})}else inp.removeAttribute('aria-activedescendant')}
   const show=()=>{const q=plain(inp.value);if(!q||!all.length)return close();C??=count(id)
-    L=near(id,q).filter(x=>x[2]<9).map(x=>[...x,C.get(x[0])||0]).sort((a,b)=>!a[4]-!b[4]||a[2]-b[2]||b[4]-a[4]||b[3]-a[3]).slice(0,8);at=0
+    L=near(id,q).filter(x=>x[2]<9).map(x=>[...x,C.get(x[0])||0]).filter(x=>x[4]||!SF[id]).sort((a,b)=>!a[4]-!b[4]||a[2]-b[2]||b[4]-a[4]||b[3]-a[3]).slice(0,8);at=0
     ul.innerHTML=L.length?L.map((x,k)=>`<li role="option" id="${id}l${k}">${esc(x[1])} <span>${nf(x[4])}</span></li>`).join(''):`<li class="no" role="option" aria-disabled="true">${T('No suggestions')}</li>`
     ul.setAttribute('aria-label',lab.textContent);ul.hidden=false;inp.setAttribute('aria-expanded',true);mark()}
   const take=k=>{const x=L[k];if(!x)return;const s=$(id);if(![...s.options].some(o=>o.value==x[0]))s.insertAdjacentHTML('beforeend',`<option>${esc(x[0])}</option>`);s.value=x[0];add(id);inp.value='';close();reset()}
@@ -537,7 +553,21 @@ $('links').onclick=()=>{const p=view.slice(0,+document.querySelector('[name=n]:c
 const go=d=>{plus={};for(const i of ['ins','typ','dan','com','arr']){const v=[].concat(d[i]??[]).map(x=>i=='dan'&&TYP.includes(x)?String(TYP.indexOf(x)):String(x)),n=v.pop()??'';$(i).value=n;if(v.length)plus[i]={v:n,x:v,a:!!d.both?.includes(i)}}$('q').value=d.q||'';sel=new Set((d.sel||[]).map(n=>STY.indexOf(n)));every=!!d.every;loose=!!d.loose;seed=d.seed?1+Math.floor(Math.random()*2e9):0;lot=[];ver=-1;who=null;page=0;draw();document.querySelector('.tools').scrollIntoView();$('where').focus({preventScroll:true})}
 const versions=n=>{go({});ver=WK.indexOf(n);from=0;draw()}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-go],[data-ver]');if(b)b.dataset.go?go(JSON.parse(b.dataset.go)):versions(b.dataset.ver);const a=e.target.closest('.jump2 a');if(a){e.preventDefault();$(a.hash.slice(1)).scrollIntoView()}})
-$('wow').onclick=()=>{const c={};for(const t of all)for(const x of t.s)c[x]=(c[x]||0)+1;const p=Object.keys(c).filter(x=>dim(+x)==3&&c[x]>=60&&!sel.has(+x));go({sel:[STY[p[Math.floor(Math.random()*p.length)]]],seed:1})}
+// Surprise me: never one label alone. It starts from one style (rare ones as often as popular ones) and adds one or two labels or filters
+// that occur together with it in at least eight recordings
+const mix=()=>{const R=a=>a[Math.floor(Math.random()*a.length)],c={};for(const t of all)for(const x of t.s)c[x]=(c[x]||0)+1
+  const P=Object.keys(c).map(Number).filter(x=>dim(x)==3&&c[x]>=60&&!sel.has(x))
+  for(let n=0;n<40;n++){
+    const d={sel:[R(P)],every:true,seed:1},want=Math.random()<.5?1:2;let L=all.filter(t=>t.s.includes(d.sel[0])&&!gone.has(t.id)&&!/not confirmed/.test(INS[t.i])),k=0
+    while(k<want){
+      const C={sel:{},ins:{},dan:{},com:{}},up=(f,x)=>C[f][x]=(C[f][x]||0)+1
+      for(const t of L){for(const x of t.s)if(dim(x)&&!d.sel.includes(x))up('sel',x);up('ins',t.i);for(const x of t.y)up('dan',x);for(const x of t.m)if(KC.has(x))up('com',x)}
+      const nm=(f,x)=>(f=='sel'?STY[x]:f=='ins'?INS[x]:f=='dan'?TYP[x]:x).toLowerCase(),H=[...d.sel.map(x=>nm('sel',x)),...['ins','dan','com'].filter(f=>d[f]).map(f=>nm(f,d[f]))],same=n=>H.some(h=>h.includes(n)||n.includes(h))
+      const O=Object.keys(C).filter(f=>f=='sel'||!d[f]).map(f=>[f,Object.keys(C[f]).filter(x=>C[f][x]>=8&&C[f][x]<=L.length*.8&&!same(nm(f,x)))]).filter(o=>o[1].length);if(!O.length)break
+      const [f,V]=R(O),x=R(V);if(f=='sel')d.sel.push(+x);else d[f]=x
+      L=L.filter(t=>f=='sel'?t.s.includes(+x):f=='ins'?t.i==x:f=='dan'?t.y.includes(+x):t.m.includes(x));k++}
+    if(k)return {...d,sel:d.sel.map(x=>STY[x])}}}
+$('wow').onclick=()=>{const d=mix();if(d)go(d)}
 const link=(o,n,c)=>`<li><button data-go="${esc(JSON.stringify(o))}">${esc(n)}</button><span>${nf(c)}</span></li>`
 function shelves(){
   const I={},S={},A={};for(const t of all){I[t.i]=(I[t.i]||0)+1;for(const x of t.s)S[x]=(S[x]||0)+1;if(t.b)for(const x of t.m)if(KC.has(x))A[x]=(A[x]||0)+1}

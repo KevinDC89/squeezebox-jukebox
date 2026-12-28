@@ -74,4 +74,8 @@ Code: GPL-3.0-or-later (`LICENSE`). Data, texts, translations and pictures: CC B
 - Names of YouTube playlists are in English on every language version (`inEn()`).
 - Page text is British English. Track titles and names are never translated. Lesser-known dance names keep their original spelling.
 - Do not replace or hide an existing button; add the new one beside it.
+- "And (+)" always means that every choice must match, "Or" that one is enough. This is set in three places: between labels (`every`), within dances and composers (`plus[menu].a`), and between the labels and filters as a whole (`loose`). A track has one instrument, so instruments always use Or.
+- "Surprise me" (`mix()`) always picks two or three labels and filters that occur together in at least eight recordings, never one alone.
+- With other choices active, the menus for dances, composers and instruments list only what still gives tracks (`shorten()`). The options stay in the page, hidden and disabled, so set a menu with `.value` as before.
+- Titles from the channel Musette Accordion end with "Sheet music with fingering, grade N": the score is on screen and the sound seems to come from notation software, so the performer is "-".
 - Check facts about people and pieces before adding them, and never publish private information.
