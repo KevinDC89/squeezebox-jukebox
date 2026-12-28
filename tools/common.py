@@ -10,12 +10,13 @@ PAGE = ""
 if "--page" in sys.argv:
     at = sys.argv.index("--page")
     PAGE = sys.argv[at + 1] if at + 1 < len(sys.argv) else "?"
-    if PAGE not in ("plucky", "windy"):
-        sys.exit("--page must be plucky or windy")
     del sys.argv[at:at + 2]
 ROOT = TOP / PAGE
 # What differs per page: words for the search bar, names of instruments in Taiwan, words for the browser test
-SETTINGS = json.loads((TOP / "tools/data/pages.json").read_text(encoding="utf-8"))[PAGE]
+SETTINGS = json.loads((TOP / "tools/data/pages.json").read_text(encoding="utf-8"))
+if PAGE not in SETTINGS:
+    sys.exit("--page must be one of: " + ", ".join(p for p in SETTINGS if p))
+SETTINGS = SETTINGS[PAGE]
 LANGS = "nl fr de it es pt br ru zh tw ja ko".split()  # English lives in index.html
 
 
