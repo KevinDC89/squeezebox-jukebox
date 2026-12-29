@@ -7,7 +7,8 @@
 
 Needs: pip install playwright && playwright install chromium
 """
-import functools, http.server, sys, threading
+import functools, http.server, re, sys, threading
+from urllib.parse import unquote
 from playwright.sync_api import sync_playwright
 from common import LANGS, PAGE, SETTINGS, TOP, load
 
@@ -72,6 +73,9 @@ with sync_playwright() as p:
         title = page.locator("#aout [data-aw]").first.text_content(); page.locator("#aout [data-aw]").first.click()
         need(page.locator("#list li").count() > 9 and title in page.text_content("#where"), "an album does not show its recordings")
         need("music.youtube.com/browse/" in page.locator("#clk a").first.get_attribute("href"), "no link to the whole album")
+        for site in ("spotify", "deezer"):  # the apps read what stands after the last "/" as the search text
+            last = unquote(page.locator(f"#clk a[href*='{site}']").first.get_attribute("href").rsplit("/search/")[-1])
+            need("/" not in last and re.findall(r"\w+", title)[0] in last, f"{site} does not search for the album title")
         page.click("#all"); need(page.is_visible("#albums"), "no way back to the albums"); page.click(".aback")
         page.fill("#sugl", "https://youtu.be/" + listed); page.click("#sugb"); page.wait_for_selector("#sugs .rec li")
         need(page.locator("#sugs .rec dl").count() == 1, "a link that is listed already does not show its record")
