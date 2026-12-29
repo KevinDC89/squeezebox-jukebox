@@ -18,7 +18,7 @@ The maintainer may paste suggestions from visitors (`suggestion: youtu.be/... | 
    - A video with a whole programme (often a competition): one object per piece, with ids `VIDEO`, `VIDEO.2`, `VIDEO.3@95` (see the top of `tools/add_tracks.py`). Take pieces, composers and start times from the full description; without a programme it stays one track. End the title with the event, such as `Himalaya | PIF Castelfidardo 2026`.
    - Performances at a competition get the label "Competition recordings". For young players in a video of a school, teacher or parent, give the piece and the composer, `"performers": []`, and no name or age in the title.
    - Look for other recordings of the same piece (`python3 tools/lookup.py --search`) and link them with `piece`: the list shows every piece once, so unlinked versions appear as doubles.
-   - Give a track with winds, plucked strings or other bellows and free reeds that label too, next to "With other instruments".
+   - Give a track with winds, plucked strings or other bellows and free reeds that label. Add "With other instruments" only when more instruments play along that you do not know or that these three labels do not cover.
 4. Write `new.json` outside the repository, in the format described at the top of `tools/add_tracks.py`. Use label names exactly as in `index.html` (`INS`, `STY`, `DAN`) and people's names exactly as in `people.json`.
 5. `python3 tools/add_tracks.py new.json` shows the result. Look closely at "new names": a different spelling of an existing person splits their list in two. Then repeat with `--write`.
 6. `python3 tools/check.py`, then report how many were added, what was left out and why. Push only when asked.

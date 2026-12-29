@@ -67,7 +67,7 @@ button,.btn{cursor:pointer;font-weight:600}
 <div id="home"><header class="hero"><div class="w">
 <h1>The Windy Jukebox</h1>
 <p class="lead">Mozart on a clarinet. Balkan brass at full tilt. An Armenian duduk, a Japanese shakuhachi, a whole band of bagpipes.</p>
-<p><span id="tot">68,541</span> recordings for everyone who loves music made with lips and lungs, and for everyone about to fall in love with it.</p>
+<p><span id="tot">68,715</span> recordings for everyone who loves music made with lips and lungs, and for everyone about to fall in love with it.</p>
 <p>Do YouTube, Spotify and Deezer keep serving you the same few tunes? Their suggestions tend to circle around what you already played. Here nobody chooses for you: you set the tune. Press a key, or type a tune, a player or the name of an instrument in your own language. Or leave it to chance, and discover music you never knew you were missing.</p>
 <ul class="intro">
 <li><b>Instruments:</b> clarinet, oboe, English horn, flute, piccolo, recorder, bassoon, saxophone, trumpet, cornet, trombone, French horn, tuba, euphonium, cornett, shawm, tin whistle, bagpipes, pan flute, quena, duduk, ney, kaval, bansuri, dizi, suona, shakuhachi, daegeum, ocarina, alphorn and didgeridoo.</li>
@@ -92,6 +92,7 @@ button,.btn{cursor:pointer;font-weight:600}
 .now{position:sticky;top:0;z-index:2;background:var(--bg);border-block:1px solid var(--line)}
 .now .w{display:flex;flex-wrap:wrap;gap:8px 10px;align-items:center;padding-block:10px}
 .now strong{flex:1 1 190px}
+#rel{margin:10px 0 0}#rel[hidden]{display:none}#rel a,.ins .rl a{color:var(--link)}#ms{margin:0 0 18px}#ms a{color:inherit}#ms summary{cursor:pointer;min-height:44px;display:inline-flex;align-items:center;text-decoration:underline;text-underline-offset:4px}#msl{margin:4px 0 0;padding:0;list-style:none;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:12px 28px}#msl a{display:inline-block;padding-block:3px;font-weight:600}#msl small{color:inherit}
 #oncen{margin:10px 0 0;color:var(--soft);font-size:15px}#oncen button{border:0;background:none;padding:0;min-height:32px;color:var(--link);font-size:15px;text-decoration:underline;text-underline-offset:4px}#clk{margin:10px 0 0;display:flex;flex-wrap:wrap;gap:4px 24px}#clk[hidden],#oncen[hidden]{display:none}#clk a,.cl a{margin-inline-start:12px;display:inline-block;padding-block:3px;color:var(--link)}.cl a{font-size:14px}.cl .lk{display:block;margin-inline-start:-12px}
 #script,#links,#ctitles{margin-bottom:6px}#svc{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;padding-top:14px}#svc span{color:var(--soft)}#svc button{min-height:38px;padding:4px 12px}#svc button[aria-pressed=true]{background:var(--pearl);color:var(--deep);border-color:var(--pearl)}#svc p{flex-basis:100%;display:flex;flex-wrap:wrap;gap:4px 14px;align-items:center;max-width:none}#svc p a{display:inline-flex;align-items:center;min-height:38px}#miss{padding:28px 0;display:flex;flex-wrap:wrap;gap:12px 18px;align-items:center}
 :is(#list,.rec){list-style:none;margin:0;padding:0}
@@ -116,13 +117,13 @@ button,.btn{cursor:pointer;font-weight:600}
 <div class="fd"><div><label for="ins">Instrument</label><button data-c="ins" aria-label="Clear Instrument" hidden>Clear</button></div><select id="ins"><option value="">All instruments</option></select></div>
 <div class="fd"><div><label for="ord">Sort by</label></div><select id="ord"><option value="">Mixed</option><option value="t">Title</option><option value="f">Performer</option><option value="m">Composer</option></select></div>
 <div class="fd"><div><label for="arr">Arrangements</label><button data-c="arr" aria-label="Clear Arrangements" hidden>Clear</button></div><select id="arr"><option value="">Originals and arrangements</option><option value="all">Arrangements only</option><option value="named">Arrangements with a named arranger</option></select></div>
-<div class="fd"><div><label for="typ">Where it plays</label><button data-c="typ" aria-label="Clear Where it plays" hidden>Clear</button></div><select id="typ"><option value="">Everywhere</option><option value="y">YouTube</option><option value="s">Spotify</option><option value="d">Deezer</option><option value="ys">YouTube + Spotify</option><option value="yd">YouTube + Deezer</option><option value="sd">Spotify + Deezer</option><option value="ysd">YouTube + Spotify + Deezer</option><option value="0">YouTube performance videos</option><option value="1">YouTube album tracks</option><option value="2">Spotify only</option><option value="3">Deezer only</option></select></div>
+<div class="fd"><div><label for="typ">Where it plays</label><button data-c="typ" aria-label="Clear Where it plays" hidden>Clear</button></div><select id="typ"><option value="">Everywhere</option></select></div>
 </div>
 <div><div class="now"><div class="w"><strong id="where" tabindex="-1" aria-live="polite">Loading tracks…</strong>
 <button id="none" disabled>Clear all</button>
 <button id="prev" aria-label="Previous 50">‹</button><button id="next" aria-label="Next 50">›</button>
 <button id="all" hidden>Back to the list</button><button id="mix">Shuffle</button><button id="unmix" hidden>Stop shuffle</button><a class="btn go" id="play" target="_blank" rel="noopener" href="https://www.youtube.com/">Play on YouTube</a></div></div>
-<div class="w"><div id="svc" role="group" aria-label="Open titles in"></div><p id="vnote" hidden>Matched by title, and by composer where known. Some can be a different piece with the same name.</p><p id="oncen" hidden></p><p id="clk" hidden></p><div id="roles" hidden></div><div id="miss" hidden></div><ol id="list"></ol><div id="msg"></div></div></div>
+<div class="w"><div id="svc" role="group" aria-label="Open titles in"></div><p id="vnote" hidden>Matched by title, and by composer where known. Some can be a different piece with the same name.</p><p id="oncen" hidden></p><p id="clk" hidden></p><p id="rel" hidden></p><div id="roles" hidden></div><div id="miss" hidden></div><ol id="list"></ol><div id="msg"></div></div></div>
 
 <style>
 .keep{background:var(--deep);color:#fff;margin-top:34px;padding:44px 0}
@@ -242,7 +243,8 @@ button,.btn{cursor:pointer;font-weight:600}
 <div id="comps" class="cp" hidden>
 <header class="hero"><div class="w"><button class="go cback">Back to the music</button>
 <h1 style="margin-top:20px" tabindex="-1">Composers by period</h1><p>4,115 composers from 840 to now, whether or not they wrote for wind instruments. An underlined name has recordings here: click it to hear them.</p>
-<p>The links lead to Wikipedia, in your language where possible, and to free scores on IMSLP.</p>
+<p>The links lead to Wikipedia, in your language where possible, and to free scores on IMSLP. Choose a composer and you will also find other music sites, above the results.</p>
+<details id="ms"><summary>Other good music sites</summary><ul id="msl"></ul></details>
 <input id="cq" type="search" aria-label="Search a name, work or place" placeholder="Search a name, work or place…">
 <div class="row" id="cper"></div><div class="row"><button data-cv="list">List</button><button data-cv="bars">Timeline</button><button id="conly" aria-pressed="false">Only with recordings</button></div></div></header>
 <main><div class="now"><div class="w"><strong id="cwhere" aria-live="polite"></strong></div></div><div class="w" id="cout" style="padding-bottom:56px"></div></main></div>
@@ -512,14 +514,42 @@ const once=L=>{const s=new Set();return L.filter(t=>t.w<0||!s.has(t.w)&&s.add(t.
 const onceNote=n=>{const h=ver>=0||lot.length&&!who||(single?!n:once(view).length==view.length);$('oncen').hidden=h;if(!h)$('oncen').innerHTML=`<span role="status">${single?T('Each piece is listed once; other versions left out here: {n}.',{n:nf(n)}):T('Every version is listed separately.')}</span> <button>${single?T('Show every version'):T('Show each piece once')}</button>`}
 $('oncen').onclick=e=>{if(!e.target.closest('button'))return;single=!single;try{localStorage.setItem('versions',single?'once':'all')}catch{}page=0;draw();$('oncen').querySelector('button')?.focus({preventScroll:true})}
 // ===== Links for composers (links.json) =====
-// {name: [languages whose Wikipedia article has this very name, {language: another title}, IMSLP page or 0]}. Page language first, then English, then any other.
+// {name: [languages whose Wikipedia article has this very name, {language: another title}, IMSLP page or 0, {letter of MORE: page number}]}. Page language first, then English, then any other.
 let LK=null,lkw=null;const lkload=()=>lkw??=get('links.json').then(r=>r.json()).then(j=>LK=j).catch(()=>{lkw=null})
-const lks=n=>{const e=LK?.[n];if(!e)return '';const w={...Object.fromEntries(e[0].split(' ').filter(Boolean).map(k=>[k,n])),...e[1]},l={br:'pt',tw:'zh'}[LG]||LG,k=w[l]?l:w.en?'en':Object.keys(w)[0],a=(h,u,x)=>`<a target="_blank" rel="noopener"${h} href="${u}" aria-label="${esc(n)}: ${esc(x)}">${esc(x)}</a>`;let x='Wikipedia'
-  if(k&&k!=l)try{x+=` (${new Intl.DisplayNames([loc()],{type:'language'}).of(k)})`}catch{x+=` (${k})`}
-  return (k?a(` hreflang="${k}"`,`https://${k}.wikipedia.org/${k=='zh'?LG=='tw'?'zh-tw':'zh-cn':'wiki'}/${encodeURIComponent(w[k].replaceAll(' ','_'))}`,x):'')+(e[2]?a('',`https://imslp.org/wiki/Category:${encodeURIComponent(e[2].replaceAll(' ','_'))}`,'IMSLP'):'')}
+// other music sites: letter: [name, address of a person, languages of the site, address of the site, what it is, 1 = subscription]
+const pg=()=>({br:'pt',tw:'zh'}[LG]||LG),MORE={
+c:['ChoralWiki',v=>'https://www.cpdl.org/wiki/index.php/'+encodeURIComponent(v.replaceAll(' ','_')),['en'],()=>'https://www.cpdl.org/',()=>T('Free choral scores, with texts and translations.')],
+l:['LiederNet',v=>'https://www.lieder.net/lieder/get_settings.html?ComposerId='+v,['en'],()=>'https://www.lieder.net/',()=>T('Texts of art songs and choral works, often with translations.')],
+b:['BRAHMS (IRCAM)',v=>`https://brahms.ircam.fr/${pg()=='fr'?'fr':'en'}/${v}`,['fr','en'],()=>`https://brahms.ircam.fr/${pg()=='fr'?'fr':'en'}`,()=>T('Composers of the 20th and 21st centuries and their works, by IRCAM in Paris.')],
+t:['Todotango',v=>/es|pt/.test(pg())?`https://www.todotango.com/creadores/ficha/${v}/-`:`https://www.todotango.com/english/artists/info/${v}/-`,['es','en'],()=>'https://www.todotango.com/'+(/es|pt/.test(pg())?'':'english/'),()=>T('Everything about tango: life stories, lyrics and history.')],
+a:['Dicionário Cravo Albin',v=>'https://dicionariompb.com.br/'+v,['pt'],()=>'https://dicionariompb.com.br/',()=>T('Dictionary of Brazilian popular music, from choro to forró.')],
+s:['The Session',v=>'https://thesession.org/tunes/composers/'+v,['en'],()=>'https://thesession.org/',()=>T('Irish tunes with notation, recordings and discussion.')],
+h:['Swedish Musical Heritage',v=>`https://www.swedishmusicalheritage.com/composers/${v}/`,['en'],()=>'https://www.swedishmusicalheritage.com/',()=>T('Swedish composers and their works.')],
+o:['',v=>v],
+d:['Discogs',v=>'https://www.discogs.com/artist/'+v,0,()=>'https://www.discogs.com/',()=>T('Records and CDs: who plays on them and when they came out.')],
+i:['MusicBrainz',v=>'https://musicbrainz.org/artist/'+v,0,()=>'https://musicbrainz.org/',()=>T('Open encyclopaedia of recordings, kept up by volunteers.')],
+g:['Grove Music Online',v=>'https://doi.org/10.1093/gmo/9781561592630.article.'+v,['en'],()=>'https://www.oxfordmusiconline.com/grovemusic',()=>T('The great music encyclopaedia in English. You need a subscription; your library may have one.'),1],
+m:['MGG Online',v=>'https://www.mgg-online.com/mgg/stable/'+v,['de'],()=>'https://www.mgg-online.com/',()=>T('The great music encyclopaedia in German. You need a subscription; your library may have one.'),1]}
+const lname=k=>{try{return new Intl.DisplayNames([loc()],{type:'language'}).of(k)}catch{return k}}
+// brief = on the page of composers: Wikipedia and IMSLP, or the alternative when Wikipedia has nothing; find = with nothing at all, offer a search
+const lks=(n,brief,find=1)=>{if(!LK||!n||/^(trad|anon|various|unknown)/i.test(n))return '';const e=LK[n]||['',{},0],w={...Object.fromEntries(e[0].split(' ').filter(Boolean).map(k=>[k,n])),...e[1]},l=pg(),k=w[l]?l:w.en?'en':Object.keys(w)[0],a=(h,u,x)=>`<a target="_blank" rel="noopener"${h} href="${esc(u)}" aria-label="${esc(n)}: ${esc(x)}">${esc(x)}</a>`,m=Object.keys(MORE).filter(x=>e[3]?.[x])
+  let o=(k?a(` hreflang="${k}"`,`https://${k}.wikipedia.org/${k=='zh'?LG=='tw'?'zh-tw':'zh-cn':'wiki'}/${encodeURIComponent(w[k].replaceAll(' ','_'))}`,'Wikipedia'+(k!=l?` (${lname(k)})`:'')):'')+(e[2]?a('',`https://imslp.org/wiki/Category:${encodeURIComponent(e[2].replaceAll(' ','_'))}`,'IMSLP'):'')
+  if(!brief||!k)o+=m.map(x=>{const [s,u,g,,,p]=MORE[x],i=[g&&!g.includes(l)?lname(g.includes('en')?'en':g[0]):'',p?T('subscription'):''].filter(Boolean).join(', ');return a('',u(e[3][x]),(s||T('Website'))+(i?` (${i})`:''))}).join('')
+  if(!o&&find){const q=encodeURIComponent(n.replace(/\s*\(.*/,''));o=a('',`https://${l}.wikipedia.org/w/index.php?search=%22${q}%22`,T('Search {site}',{site:'Wikipedia'}))+a('',`https://www.discogs.com/search/?type=artist&q=${q}`,T('Search {site}',{site:'Discogs'}))}
+  return o}
 // under the search bar: the links of the chosen composer, of the person whose tracks are listed, or of the composer of a piece
-const lkline=()=>{const L=who?[who.n]:ver>=0?[...new Set(view.slice(0,20).flatMap(t=>t.m))].slice(0,3):lot.length?[]:vals('com').filter(x=>x!='any').slice(0,6),p=$('clk'),h=LK?L.map(n=>[n,lks(n)]).filter(x=>x[1]).map(([n,x])=>`<span><b>${esc(n)}</b>${x}</span>`).join(''):'';p.hidden=!h;p.innerHTML=h;if(L.length&&!LK&&!lkw)lkload().then(()=>LK&&lkline())}
+const lkline=()=>{const L=who?[who.n]:ver>=0?[...new Set(view.slice(0,20).flatMap(t=>t.m))].slice(0,3):lot.length?[]:vals('com').filter(x=>x!='any').slice(0,6),p=$('clk'),h=LK?L.map(n=>[n,lks(n,0,who?.r!='f')]).filter(x=>x[1]).map(([n,x])=>`<span><b>${esc(n)}</b>${x}</span>`).join(''):'';p.hidden=!h;p.innerHTML=h;if(L.length&&!LK&&!lkw)lkload().then(()=>LK&&lkline())
+  const r=$('rel');r.hidden=!REL||!!who||ver>=0||!!lot.length||![...vals('ins').map(Number),...terms($('q').value).flatMap(x=>x.m?x.m.i:[])].includes(REL.i);if(!r.hidden)r.innerHTML=relh()}
+// An instrument that belongs with one on a sister page: i = its number here, d = its name on the page of instrument names, n and j = name and number there, s and u = that page
+const REL={i:18,d:'Bagpipes',n:'Hurdy-gurdy',j:12,s:'The Squeezebox Jukebox',u:'../'}
+const relh=()=>`${T('Also with a drone')}: <a target="_blank" rel="noopener" href="${REL.u}?lang=${LG}#ins=${REL.j}">${T(REL.n)} (${T(REL.s)})</a>`
+RL.push(()=>{$('msl').innerHTML=['p',...Object.keys(MORE).filter(x=>x!='o')].map(x=>x=='p'?['IMSLP',0,0,()=>'https://imslp.org/',()=>T('Free scores of music that is out of copyright.')]:MORE[x]).flatMap(x=>x[0]=='The Session'?[x,['Traditional Tune Archive',0,['en'],()=>'https://tunearch.org/',()=>T('Traditional tunes from Ireland, Britain and North America, with their history.')]]:[x]).map(([s,,g,u,d])=>`<li><a target="_blank" rel="noopener" href="${u()}">${s}</a>${g?` <small>(${g.map(lname).join(', ')})</small>`:''}<br>${d()}</li>`).join('')})
 
+// The menu "Where it plays", with the number of recordings; a kind without recordings is shown but cannot be chosen
+const typs=()=>{const s=$('typ'),v=s.value,N=[0,0,0,0],n=k=>svSet(k).reduce((x,c)=>x+N[c],0),o=(k,x)=>{const c=all.length?n(k):-1;return `<option value="${k}"${c?'':' disabled'}>${x}${c<0?'':` (${nf(c)})`}</option>`},g=(x,L)=>`<optgroup label="${x}">${L.map(a=>o(...a)).join('')}</optgroup>`
+  for(const t of all)N[t.c]++
+  s.innerHTML=`<option value="">${T('Everywhere')}</option>`+g(T('Can be played on'),[['y','YouTube'],['s','Spotify'],['d','Deezer'],['ys','YouTube + Spotify'],['yd','YouTube + Deezer'],['sd','Spotify + Deezer'],['ysd','YouTube + Spotify + Deezer'],['1',T('YouTube album tracks')]])+g(T('On one service only'),[['0',T('YouTube only (performance videos)')],['2',T('Spotify only')],['3',T('Deezer only')]]);s.value=v}
+RL.push(typs)
 function draw(){
   svFit()
   if(kinds()<2)loose=false;if(kinds()<3)alt=null
@@ -731,12 +761,12 @@ const start=async(d={})=>{
     const H=await u.json();WK=H.w;KC=new Set(H.c.map(x=>H.n[x]))
     if($('com').length<3)$('com').insertAdjacentHTML('beforeend',[...KC].map(n=>`<option>${esc(n)}</option>`).join(''))
     all=(await r.json()).map(([id,t,a,i,s,c,y],n)=>{const [f0,m0,l,w,g0,b]=H.r[n],f=f0?f0.map(x=>H.n[x]):[a],m=m0.map(x=>H.n[x]),g=g0.map(x=>H.n[x]);return {x:H.v?.[n],g,b,id,t,a,i,s,c,y,f,m,l,w,v:norm(f[0]||a),r:n+1,k:plain([t,a,...f,...m,...g,INS[i],...s.map(x=>STY[x]),...y.map(x=>TYP[x])].join(' ')),z:plain(a+' '+t).replaceAll(' ','')}})
-    if(!all.some(t=>t.c==3))$('typ').querySelector('[value="3"]')?.remove()
+    typs()
     for(const t of all)if(yt(t))PV.set(vid(t),(PV.get(vid(t))||0)+1)
     for(const t of all)if(t.w>=0)BY.has(t.w)?BY.get(t.w).push(t):BY.set(t.w,[t])
     if(d.q)$('q').value=d.q;if(d.ins)$('ins').value=d.ins;if(d.ord){$('ord').value=d.ord;order()};if(d.typ)$('typ').value=d.typ;if(d.dan)$('dan').value=d.dan;if(d.com)$('com').value=d.com;if(d.arr)$('arr').value=d.arr
     plus=d.plus||{};sel=new Set(d.sel||[]);wide=!!d.wide;every=!!d.every;loose=!!d.loose;alt=d.alt||null;page=d.page||0;seed=d.seed||0;{const M=new Map(all.map(t=>[t.id,t]));lot=(d.lot||[]).map(x=>M.get(x)).filter(Boolean)};ver=d.ver??-1;from=d.from||0;if(!BY.has(ver))ver=-1;who=d.who||null;if(d.n&&$(d.n))$(d.n).checked=true
-    await LP;shelves();draw()
+    await LP;const hi=/^#ins=(\d+)$/.exec(location.hash)?.[1];if(INS[hi])$('ins').value=hi;shelves();draw();if(INS[hi])document.querySelector('.tools').scrollIntoView()
   }catch{$('where').textContent=T('The track list did not load. Reload the page to try again.')}
 }
 start({})
@@ -751,7 +781,7 @@ const HM={en:1,nl:0,fr:2,de:3,it:8,es:9,pt:10,br:10,zh:11,tw:11,ko:12,ja:13,ru:1
 const LNM=(c,n)=>{if(LG=='en')return n;try{const s=new Intl.DisplayNames([loc()],{type:'language'}).of(c);return s[0].toLocaleUpperCase(loc())+s.slice(1)}catch{return n}}
 RL.push(()=>{const h=HM[LG],o=[h,...L.map((_,k)=>k)].filter((k,n)=>!n||k!=h)
 document.querySelector('.jump').innerHTML=D.map((d,i)=>`<a href="#i${i}">${T(d[0])}</a>`).join('')+`<a href="#streek">${T('Regional names')}</a><a href="#zelfde">${T('Same word, other instrument')}</a>`
-$('nlist').innerHTML=D.map((d,i)=>`<section class="ins" id="i${i}"><h3>${T(d[0])}</h3><p>${T(d[1])}</p><dl>${o.map(k=>d[2][k]?`<div><dt>${LNM(C[k],L[k])}</dt><dd>${nb(d[2][k],C[k])}</dd></div>`:'').join('')}</dl></section>`).join('')
+$('nlist').innerHTML=D.map((d,i)=>`<section class="ins" id="i${i}"><h3>${T(d[0])}</h3><p>${T(d[1])}</p>${REL?.d==d[0]?`<p class="rl">${relh()}</p>`:''}<dl>${o.map(k=>d[2][k]?`<div><dt>${LNM(C[k],L[k])}</dt><dd>${nb(d[2][k],C[k])}</dd></div>`:'').join('')}</dl></section>`).join('')
 $('nreg').innerHTML=R.map(([a,b,c])=>`<tr><th scope="row">${RG(a)}</th><td>${nb(b)}</td><td>${T(c)}</td></tr>`).join('')
 $('nsame').innerHTML=F.map(([w,v])=>`<section><h3>${w}</h3><dl>${v.map(([a,b])=>`<div><dt>${RG(a)}</dt><dd>${T(b)}</dd></div>`).join('')}</dl></section>`).join('')})
 const show=n=>{$('names').hidden=!n;$('home').hidden=n;scrollTo(0,0)}
@@ -788,7 +818,7 @@ function comps(){
       if(w.length)o+=`<h3>${T(X.wk)}</h3>`+tab(TA(X.wh),w.map(x=>[x[1],x[2],T(X.ty[x[3]]||x[3]),T(x[4]),x[5],x[6]].slice(0,X.wh.length)))
     }}
   $('cwhere').textContent=T('{n} composers, {m} with recordings',{n:num(n),m:num(m)});$('cout').innerHTML=o||`<p style="padding-top:28px">${T(X.none)}</p>`}
-const lk=c=>{const x=lks(c[0])||c[4]&&lks(c[4]);return x?`<span class="lk">${x}</span>`:''}
+const lk=c=>{const x=lks(LK?.[c[4]]&&!LK[c[0]]?c[4]:c[0],1);return x?`<span class="lk">${x}</span>`:''}
 const extra={}
 RL.push(()=>C&&comps());const cshow=n=>{$('comps').hidden=!n;$('home').hidden=n;scrollTo(0,0)}
 $('tocomp').onclick=async()=>{cshow(true);document.querySelector('#comps h1').focus({preventScroll:true});if(!LK)lkload().then(()=>LK&&C&&comps())

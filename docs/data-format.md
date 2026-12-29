@@ -44,11 +44,14 @@ A few titles occur more than once in `w`, for different pieces with the same nam
 
 ## links.json
 
-One object: `{name: [same, titles, imslp]}`. The name is written as in `composers.json` or `people.json`.
+One object: `{name: [same, titles, imslp, more]}`; `more` may be left out. The name is written as in `composers.json` or `people.json`.
 
 - `same`: Wikipedia languages, separated by spaces, whose article has exactly this name as its title: `"en nl de fr"`.
 - `titles`: other titles by language: `{"ru": "Бах, Иоганн Себастьян"}`. Languages: en, nl, de, fr, es, it, pt, ru, zh, ja, ko.
 - `imslp`: the name of the IMSLP category, such as `"Bach, Johann Sebastian"`, or 0.
+- `more`: page numbers on other music sites, by the letter used in `MORE` in `index.html`: `{"g": "45192", "t": "26"}`. g Grove, m MGG, c ChoralWiki, l LiederNet, b BRAHMS (IRCAM), t Todotango, a Dicionário Cravo Albin, s The Session, h Swedish Musical Heritage. Only for people without a Wikipedia page: o own website (full address), d Discogs, i MusicBrainz.
+
+A composer who is not in the file gets a search on Wikipedia and Discogs.
 
 The same file is used on the three pages. Sources: Wikidata and Wikipedia (CC0 data) and the sitemap of IMSLP.
 
