@@ -23,6 +23,7 @@ threading.Thread(target=server.serve_forever, daemon=True).start()
 home = f"http://127.0.0.1:{server.server_port}/"
 url, words = home + (PAGE and PAGE + "/"), SETTINGS["test"]
 total, problems = len(load("tracks.json")), []
+SV = {"y": "YouTube", "s": "Spotify", "d": "Deezer"}
 rows = load("people.json")["r"]
 spelt = load("people.json").get("o", {})  # somebody with another spelling, for the search
 other = next((x, n) for x, n in sorted(table().items(), key=lambda p: p[1]) if n in spelt and x.isascii() and len(x) > 12 and set(spelt[n].split()) & set(plain(x).split()))
@@ -62,6 +63,8 @@ with sync_playwright() as p:
         need(page.input_value("#dan") == "0", "Previous search does not restore the filter")
         page.click("#svc [data-s=d]"); link = page.locator("#list li a[target]").first
         need("deezer.com/search/" in link.get_attribute("href") or "deezer.com/track/" in link.get_attribute("href"), "a title does not open on Deezer")
+        page.click("#svc [data-s=m]"); links = page.locator("#list li a[target]").evaluate_all("l=>l.map(a=>a.href)")
+        need(all(re.match(r"https://(music|www)\.youtube\.com/|https://open\.spotify|https://www\.deezer", x) for x in links) and any("//music.youtube.com/watch?v=" in x for x in links), "album tracks do not open in YT Music")
         page.click("#svc [data-s=y]")
         need("youtube.com/watch" in link.get_attribute("href") or "track/" in link.get_attribute("href"), "a title does not open on YouTube again")
         page.click("#none")
@@ -77,10 +80,11 @@ with sync_playwright() as p:
         need(page.locator("#aout li").count() == 200, "the page of albums does not show 200 albums")
         title = page.locator("#aout [data-aw]").first.text_content(); page.locator("#aout [data-aw]").first.click()
         need(page.locator("#list li").count() > 9 and title in page.text_content("#where"), "an album does not show its recordings")
-        need("music.youtube.com/browse/" in page.locator("#clk a").first.get_attribute("href"), "no link to the whole album")
-        for site in ("spotify", "deezer"):  # the apps read what stands after the last "/" as the search text
-            last = unquote(page.locator(f"#clk a[href*='{site}']").first.get_attribute("href").rsplit("/search/")[-1])
-            need("/" not in last and re.findall(r"\w+", title)[0] in last, f"{site} does not search for the album title")
+        album = {k: page.locator(f"#svc a[data-s={k}]").get_attribute("href") for k in "ymsd"}
+        need(re.search(r"music\.youtube\.com/(browse/MPRE|search\?q=)", album["m"]), "YT Music does not open the whole album")
+        for site, mark in (("y", "search_query="), ("s", "/search/"), ("d", "/search/")):  # the apps read what stands last as the search text
+            last = unquote(album[site].rsplit(mark)[-1])
+            need(not set("/&") & set(last) and re.findall(r"\w+", title)[0] in last, f"{SV[site]} does not search for the album title")
         page.click("#all"); need(page.is_visible("#albums"), "no way back to the albums"); page.click(".aback")
         page.fill("#sugl", "https://youtu.be/" + listed); page.click("#sugb"); page.wait_for_selector("#sugs .rec li")
         need(page.locator("#sugs .rec dl").count() == 1, "a link that is listed already does not show its record")
