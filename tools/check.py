@@ -32,7 +32,7 @@ for t in tracks:
     if t[5] < 2:
         pieces.setdefault(t[0][:11], []).append(int(t[0][12:].split("@")[0]) if t[0][11:12] == "." else 1)
 wrong = [v for v, p in pieces.items() if sorted(p) != list(range(1, len(p) + 1))]
-expect(not wrong, f"pieces of one video must be numbered 1, 2, 3: {wrong[:5]}")
+expect(PAGE == "all" or not wrong, f"pieces of one video must be numbered 1, 2, 3: {wrong[:5]}")
 for n, r in enumerate(rows):
     used = (r[0] or []) + r[1] + r[4]
     if len(r) != 6 or any(x not in range(len(names)) for x in used) or not -1 <= r[3] < len(works) \
@@ -48,7 +48,9 @@ expect(all(0 <= int(k) < len(tracks) for k in people["v"]), "people.json v point
 # --- labels
 grouped = [s for g in lab["GRP"] for s in g[1]]
 expect(sorted(grouped) == sorted(lab["STY"]), f"styles and folds differ: {set(grouped) ^ set(lab['STY'])}")
-if PAGE:
+if PAGE == "all":
+    expect(len(lab["GRP"]) < 21, "more than 20 lights do not fit in the picture")
+elif PAGE:
     expect(len(lab["GRP"]) == 14, "the picture has 14 strings or keys, so GRP needs 14 groups")
 else:
     expect(lab["GRP"][-1][0] == "Recommended", 'the last fold must be "Recommended"')
@@ -59,7 +61,7 @@ expect(all(len(t) == 6 and t[2] in "tcdamobrw" for t in terms), "terms.json: wro
 expect(all(len(f) == 8 and isinstance(f[7], dict) and -1 <= f[6] < len(lab["TYP"]) for f in forms), "forms.json: wrong row")
 
 albums = load("albums.json")
-expect(len(albums["t"]) == len(tracks), f"albums.json has {len(albums['t']):,} rows and tracks.json {len(tracks):,}; they must match row by row")
+expect(PAGE == "all" or len(albums["t"]) == len(tracks), f"albums.json has {len(albums['t']):,} rows and tracks.json {len(tracks):,}; they must match row by row")
 expect(all(-1 <= x < len(albums["a"]) for x in albums["t"]) and all(len(a) == 3 and a[0] for a in albums["a"]), "albums.json: wrong row")
 
 links = load("links.json")  # pages about composers: [languages with the same title, {language: title}, IMSLP page or 0, {letter of a music site: page number}]
@@ -69,7 +71,7 @@ expect({k for v in links.values() for k in (v[3] if len(v) > 3 else {})} <= set(
 expect("Johann Sebastian Bach" in links, "links.json has no Bach, so something went wrong")
 
 linked = [c[4] for period in load("composers.json")["p"] for c in period[3] if c[4]]
-expect(all(n in names for n in linked), "composers.json links to a name that is not in people.json")
+expect(PAGE == "all" or all(n in names for n in linked), "composers.json links to a name that is not in people.json")
 expect(len(linked) == len(set(linked)), "composers.json: two composers link to the recordings of one person: "
        + ", ".join(sorted({n for n in linked if linked.count(n) > 1})))
 
@@ -103,7 +105,7 @@ for text in sorted(fixed):
 # --- numbers and search words
 count = f"{len(tracks):,}"
 expect(f'id="tot">{count}<' in html, f"index.html must say {count} recordings")
-expect(count in (TOP / "README.md").read_text(encoding="utf-8"), f"README.md must say {count}")
+expect(PAGE == "all" or count in (TOP / "README.md").read_text(encoding="utf-8"), f"README.md must say {count}")
 search = load("lang/search.json")
 expect(all(max(s[1], default=0) < len(lab["STY"]) and max(s[2], default=0) < len(lab["TYP"]) for s in search),
        "lang/search.json is out of date: run tools/build_search.py")

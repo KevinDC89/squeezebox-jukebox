@@ -21,7 +21,66 @@ LANGS = "nl fr de it es pt br ru zh tw ja ko".split()  # English lives in index.
 
 
 def load(name):
+    if PAGE == "all" and not (ROOT / name).exists():  # all/ has no data of its own
+        return joined()[name] if name in ("tracks.json", "people.json", "albums.json", "composers.json") else json.loads((TOP / name).read_text(encoding="utf-8"))
     return json.loads((ROOT / name).read_text(encoding="utf-8"))
+
+
+JOINED = {}
+
+
+def joined():
+    """The data of the three pages in one list, as join() in all/index.html makes it (needed for the checks only)."""
+    if JOINED:
+        return JOINED
+    html = (TOP / "all/index.html").read_text(encoding="utf-8")
+    offset, place = json.loads(re.search(r"IO=(\[.*?\])", html)[1]), json.loads(re.search(r"SM=(\[\[.*?\]\])", html)[1])
+    rows, seen, works, at, names, number, top, other, sheets, linked = [], {}, [], {}, [], {}, [], {}, [], {}
+    pos = lambda n: number.setdefault(n, len(number))
+    for b, folder in enumerate(("", "plucky/", "windy/")):
+        get = lambda f: json.loads((TOP / (folder + f)).read_text(encoding="utf-8"))
+        tracks, people, used, found = get("tracks.json"), get("people.json"), set(), {}
+        n, r = people["n"], people["r"]
+        for x in r:
+            if x[3] >= 0:
+                for m in x[1]:
+                    c = found.setdefault(x[3], {})
+                    c[m] = c.get(m, 0) + 1
+        piece = []
+        for i, title in enumerate(people["w"]):
+            c = found.get(i)
+            m = n[max(c, key=c.get)] if c else ""
+            key = plain(title.replace(f" ({m})", "", 1)) + "|" + (plain(m) if m else f"{b} {i}")
+            while key in used:
+                key += "+"
+            used.add(key)
+            if key not in at:
+                at[key] = len(works)
+                works.append(title)
+            piece.append(at[key])
+        top += [n[x] for x in people["c"]]
+        other.update(people.get("o", {}))
+        for i, (t, x) in enumerate(zip(tracks, r)):
+            styles, w = [place[b][s] for s in t[4]], piece[x[3]] if x[3] >= 0 else -1
+            if t[0] in seen:
+                old = seen[t[0]]
+                old[1][4] = sorted({*old[1][4], *styles})
+                old[2][3] = w if old[2][3] < 0 else old[2][3]
+                continue
+            row = [(i + .5) / len(tracks), [t[0], t[1], t[2], t[3] + offset[b], styles, t[5], t[6]],
+                   [[pos(n[y]) for y in x[0]] if x[0] else x[0], [pos(n[y]) for y in x[1]], x[2], w, [pos(n[y]) for y in x[4]], x[5]]]
+            seen[t[0]] = row
+            rows.append(row)
+        for period in get("composers.json")["p"]:
+            for c in period[3]:
+                linked.setdefault((c[0], c[1]), c)
+                linked[c[0], c[1]][4] = linked[c[0], c[1]][4] or c[4]
+    rows.sort(key=lambda x: x[0])
+    names = list(number)
+    JOINED.update({"tracks.json": [x[1] for x in rows], "albums.json": {"a": [], "t": []}, "composers.json": {"p": [["", "", "", list(linked.values())]]},
+                   "people.json": {"n": names, "w": works, "r": [x[2] for x in rows], "c": [number[x] for x in dict.fromkeys(top) if x in number], "v": {},
+                                   "o": {k: v for k, v in other.items() if k in number or k in {x[1][2] for x in rows}}}})
+    return JOINED
 
 
 def save(name, data):

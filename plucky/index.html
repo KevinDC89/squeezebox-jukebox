@@ -36,7 +36,7 @@ button,.btn{cursor:pointer;font-weight:600}
 :lang(ru) :is(h1,h2),:lang(zh) :is(h1,h2),:lang(ja) :is(h1,h2),:lang(ko) :is(h1,h2){font-family:Figtree,system-ui,sans-serif;font-style:normal;font-weight:700;line-height:1.2}:lang(zh) :is(h1,h2,.lead),:lang(ja) :is(h1,h2,.lead){word-break:auto-phrase}body:lang(ko){word-break:keep-all}:lang(ja) h1{font-size:clamp(26px,7vw,48px)}
 @media(max-width:480px){.now .w>button,.now .btn{padding-inline:10px}#prev,#next{min-width:38px}.now .w{gap:6px}.now button,.now .btn{font-size:15px;padding-inline:8px}}
 .lang .w{flex-wrap:wrap}.sib{display:flex;flex-wrap:wrap;align-items:center;gap:0 18px;margin-inline-end:auto}.sib a{color:inherit;font-weight:600;text-underline-offset:4px;display:inline-flex;align-items:center;min-height:44px}@media(max-width:700px){.sib span{flex-basis:100%;margin-bottom:-10px}}</style></head><body>
-<div class="lang"><div class="w"><nav class="sib" aria-label="Other jukeboxes"><span>Other jukeboxes</span><a href="../">The Squeezebox Jukebox</a><a href="../windy/">The Windy Jukebox</a></nav><label for="lang">Language</label><select id="lang"></select></div></div>
+<div class="lang"><div class="w"><nav class="sib" aria-label="Other jukeboxes"><span>Other jukeboxes</span><a href="../all/">The Music Jukebox</a><a href="../">The Squeezebox Jukebox</a><a href="../windy/">The Windy Jukebox</a></nav><label for="lang">Language</label><select id="lang"></select></div></div>
 
 <style>
 .hero{background:var(--red);color:#fff;padding:32px 0 36px}
@@ -714,7 +714,7 @@ const start=async(d={})=>{
     for(const t of all)if(t.w>=0)BY.has(t.w)?BY.get(t.w).push(t):BY.set(t.w,[t])
     if(d.q)$('q').value=d.q;if(d.ins)$('ins').value=d.ins;if(d.ord){$('ord').value=d.ord;order()};if(d.typ)$('typ').value=d.typ;if(d.dan)$('dan').value=d.dan;if(d.com)$('com').value=d.com;if(d.arr)$('arr').value=d.arr
     plus=d.plus||{};sel=new Set(d.sel||[]);wide=!!d.wide;every=!!d.every;loose=!!d.loose;alt=d.alt||null;page=d.page||0;seed=d.seed||0;{const M=new Map(all.map(t=>[t.id,t]));lot=(d.lot||[]).map(x=>M.get(x)).filter(Boolean)};ver=d.ver??-1;from=d.from||0;if(!BY.has(ver))ver=-1;who=d.who||null;if(d.n&&$(d.n))$(d.n).checked=true
-    await LP;const hi=/^#ins=(\d+)$/.exec(location.hash)?.[1];if(INS[hi])$('ins').value=hi;shelves();draw();get('albums.json').then(r=>r.json()).then(j=>{AL=j;draw()}).catch(()=>{});if(INS[hi])document.querySelector('.tools').scrollIntoView()
+    await LP;const hi=/^#ins=(\d+)$/.exec(location.hash)?.[1];if(INS[hi])$('ins').value=hi;shelves();draw();get('albums.json').then(r=>r.json()).then(j=>{AL=j;draw()}).catch(()=>{});if(INS[hi])document.querySelector('.tools').scrollIntoView();if(location.hash=='#names')$('tonames').onclick()
   }catch{$('where').textContent=T('The track list did not load. Reload the page to try again.')}
 }
 start({})

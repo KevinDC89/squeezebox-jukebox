@@ -4,7 +4,7 @@ description: Change or add text and translations of the Squeezebox Jukebox. Use 
 ---
 # Texts and translations
 
-The three pages (`/`, `plucky/`, `windy/`) each have their own `lang/`. Most texts are shared: change them in all three. The tools take `--page plucky` or `--page windy`.
+The three pages (`/`, `plucky/`, `windy/`) each have their own `lang/`. Most texts are shared: change them in all three, then run `python3 tools/build_all.py` for the joint page `all/` (its own texts are in `tools/data/all-texts.json`). The tools take `--page plucky` or `--page windy`.
 
 **Better wording in one language:** find the key in `lang/xx.json` and change only the value. For Simplified Chinese (`zh`), also run `python3 tools/build_tw.py`.
 

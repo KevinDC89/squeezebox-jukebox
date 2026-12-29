@@ -10,7 +10,7 @@ Needs: pip install playwright && playwright install chromium
 import functools, http.server, re, sys, threading
 from urllib.parse import unquote
 from playwright.sync_api import sync_playwright
-from common import LANGS, PAGE, SETTINGS, TOP, load, plain
+from common import LANGS, PAGE, SETTINGS, TOP, js_list, load, plain
 from same_names import table
 
 
@@ -22,7 +22,7 @@ server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), functools.partial(Qui
 threading.Thread(target=server.serve_forever, daemon=True).start()
 home = f"http://127.0.0.1:{server.server_port}/"
 url, words = home + (PAGE and PAGE + "/"), SETTINGS["test"]
-total, problems = len(load("tracks.json")), []
+total, problems, INS = len(load("tracks.json")), [], js_list("INS")
 SV = {"y": "YouTube", "s": "Spotify", "d": "Deezer"}
 rows = load("people.json")["r"]
 spelt = load("people.json").get("o", {})  # somebody with another spelling, for the search
@@ -94,12 +94,20 @@ with sync_playwright() as p:
         page.wait_for_function("!document.querySelector('#sugb').disabled")  # the test blocks other servers, so nothing is sent
         need(page.locator("#sugs p.bad").count() == 2, "a wrong link or a failed suggestion gives no message")
         links = page.locator(".sib a").evaluate_all("l=>l.map(a=>a.href)")
-        need(len(links) == 2 and all(x.startswith(home) and x.endswith("?lang=" + lang) for x in links), f"the links to the other jukeboxes are wrong: {links}")
+        need(len(links) == 3 and all(x.startswith(home) and x.endswith("?lang=" + lang) for x in links), f"the links to the other jukeboxes are wrong: {links}")
         if PAGE:
             page.click("#tonames"); page.wait_for_selector("#nlist section")
             need((page.locator("#nlist section").count(), page.locator("#nreg tr").count()) == (words["names"], words["regions"]), "the names page is not complete")
             page.locator("#nlist section:nth-child(3) button").first.click()
             need(page.locator("#list li").count() > 5, "a name on the names page finds nothing"); page.click("#none")
+        if PAGE == "all":
+            seen = []
+            for family, name in (("b0", ("Accordion", "Bandoneon", "Bayan")), ("b1", ("Harp",)), ("b2", ("Clarinet",))):  # a family, and then one instrument of it
+                page.select_option("#ins", family); seen.append(int(digits(where().split(":")[-1])[-6:]))
+                page.select_option("#ins", str(INS.index(name[0]))); need(page.locator("#list li").count() == 50, f"no recordings for {name[0]}")
+            need(len(set(seen)) == 3, "the three families do not give three different lists"); page.click("#none")
+            page.fill("#q", words["search"]); page.press("#q", "Enter")
+            need(page.evaluate("document.activeElement.id") == "where", "Enter does not go to the results"); page.click("#none")
         if PAGE == "windy":
             page.select_option("#ins", "18")
             need(page.input_value("#im") == "18" and page.locator("#art path").count() > 5, "the picture does not follow the instrument filter")
