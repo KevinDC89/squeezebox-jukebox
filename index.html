@@ -76,7 +76,7 @@ button,.btn{cursor:pointer;font-weight:600}
 <div id="folds" role="group" aria-label="Styles"></div>
 <div class="case r" aria-hidden="true"><svg viewBox="0 0 100 220" id="keys" preserveAspectRatio="xMaxYMid slice"></svg></div>
 </div>
-<div class="bar"><input id="q" type="search" aria-label="Search title, performer, composer, style or instrument" placeholder="Search title, performer, composer, arranger…"><button id="wide" aria-expanded="false">Show all periods and styles</button><span id="every" role="group" aria-label="How to combine labels" hidden><span>Labels</span><button data-e="1">And (+)</button><button data-e="0">Or</button></span><button id="nosty" disabled>Clear styles</button><button id="tonames">Instrument names in 16 languages</button><button id="tocomp">Composers by period</button><button id="toforms">Dances and forms explained</button><button id="toterms">Tempo and playing terms</button><button id="topieces">Often recorded pieces</button><button id="snd" aria-pressed="false">Let the accordion sound</button><p id="sndh" role="status" hidden>The sound is on: play the keys and the bass buttons in the picture.</p></div>
+<div class="bar"><input id="q" type="search" aria-label="Search title, performer, composer, style or instrument" placeholder="Search title, performer, composer, arranger…"><button id="wide" aria-expanded="false">Show all periods and styles</button><span id="every" role="group" aria-label="How to combine labels" hidden><span>Labels</span><button data-e="1">And (+)</button><button data-e="0">Or</button></span><button id="nosty" disabled>Clear styles</button><button id="tonames">Instrument names in 16 languages</button><button id="tocomp">Composers by period</button><button id="toforms">Dances and forms explained</button><button id="toterms">Tempo and playing terms</button><button id="topieces">Often recorded pieces</button><button id="toalbums">Albums</button><button id="snd" aria-pressed="false">Let the accordion sound</button><p id="sndh" role="status" hidden>The sound is on: play the keys and the bass buttons in the picture.</p></div>
 <p id="try" class="try"></p><div id="subs" role="group" aria-label="Periods and styles"></div></div></header>
 
 <style>
@@ -261,13 +261,19 @@ button,.btn{cursor:pointer;font-weight:600}
 <input id="tq" type="search" aria-label="Search a term or meaning" placeholder="Search a term or meaning…">
 <div class="row" id="tkind"></div></div></header>
 <main><div class="now"><div class="w"><strong id="twhere" aria-live="polite"></strong></div></div><div class="w" style="padding-bottom:56px"><div id="tout"></div><h2>The same in other languages</h2><p>Not every score uses Italian. French, German and Russian composers often write in their own language.</p><div class="wt"><table id="tlang"></table></div></div></main></div>
-<style>#pout small{display:block;margin-top:1px}#pout li{padding:9px 0}#pmore{margin-top:22px}.sv{margin-top:12px}</style>
+<style>#pout small,#aout small{display:block;margin-top:1px}#pout li,#aout li{padding:9px 0}#pmore{margin-top:22px}.sv{margin-top:12px}</style>
 <div id="pieces" class="cp" hidden>
 <header class="hero"><div class="w"><button class="go pback">Back to the music</button>
 <h1 style="margin-top:20px" tabindex="-1">Often recorded pieces</h1><p id="pint"></p>
 <input id="pq" type="search" aria-label="Search a title or composer" placeholder="Search a title or composer…">
 <div class="row" id="pkind" role="group" aria-label="Number of versions"></div><div class="row" id="psort" role="group" aria-label="Sort by"><button data-po="n">Most versions</button><button data-po="s">Title</button><button data-po="cs">Composer</button></div></div></header>
 <main><div class="now"><div class="w"><strong id="pwhere" aria-live="polite"></strong></div></div><div class="w" style="padding-bottom:56px"><ul class="cl" id="pout"></ul><button id="pmore" hidden>Show more</button></div></main></div>
+<div id="albums" class="cp" hidden>
+<header class="hero"><div class="w"><button class="go aback">Back to the music</button>
+<h1 style="margin-top:20px" tabindex="-1">Albums</h1><p id="aint"></p>
+<input id="aq" type="search" aria-label="Search an album or performer" placeholder="Search an album or performer…">
+<div class="row" id="akind" role="group" aria-label="Number of recordings"></div><div class="row" id="asort" role="group" aria-label="Sort by"><button data-ao="n">Most recordings</button><button data-ao="s">Title</button><button data-ao="ps">Performer</button><button data-ao="y">Year</button></div></div></header>
+<main><div class="now"><div class="w"><strong id="awhere" aria-live="polite"></strong></div></div><div class="w" style="padding-bottom:56px"><ul class="cl" id="aout"></ul><button id="amore" hidden>Show more</button></div></main></div>
 <script>
 {
 // Data files: ask the server whether the browser's copy is still current, so that page, data and translations always match after an update.
@@ -368,7 +374,7 @@ const fits=(t,x)=>(x.m?.i.length&&/[a-zа-я]/.test(x.w)?` ${t.k} `.includes(` $
 // ===== Everything by one person =====
 // Track fields: f performers, m composers, g arrangers. Names match when plain() is equal.
 const PK=new Map(),pk=n=>{let k=PK.get(n);if(k==null)PK.set(n,k=plain(n)||n);return k}
-const by=r=>{const k=pk(who.n);return all.filter(t=>!gone.has(t.id)&&t[r].some(n=>pk(n)==k))},ROLE={f:'Performer',m:'Composer',g:'Arranger'}
+const by=r=>{if(r=='a')return all.filter(t=>!gone.has(t.id)&&alb(t)==who.i);const k=pk(who.n);return all.filter(t=>!gone.has(t.id)&&t[r].some(n=>pk(n)==k))},ROLE={f:'Performer',m:'Composer',g:'Arranger',a:'Album'}
 const ppl=(r,v)=>v.map(n=>`<button class="fm" data-p="${r}" data-n="${esc(n)}">${esc(n)}</button>`).join(', ')
 
 // ===== Shorter menus: Dance or form, Composer and Instrument list only what occurs together with the other choices =====
@@ -442,12 +448,12 @@ for(const id of MULTI){const c=document.createElement('div');c.id=id+'c';c.class
 
 const label=()=>who?`${who.n} (${T(ROLE[who.r])})`:ver>=0?T('Versions of “{x}”',{x:WK[ver]}):lot.length?T('Random tracks'):[...((W=>{if(!loose&&!alt)return W;const A=W.filter((x,i)=>x&&!loose&&!alt[KN[i]]),O=W.filter((x,i)=>x&&(loose||alt[KN[i]]));return [[A.length>1&&O.length?`(${A.join(' + ')})`:A.join(' + '),...O].filter(Boolean).join(T(' or '))]})([sty(),vals('dan').map(v=>nameOf('dan',v)).join(joint('dan')),vals('com').map(v=>nameOf('com',v)).join(joint('com')),vals('ins').map(v=>nameOf('ins',v)).join(T(' or '))])),$('arr').value&&($('arr').value=='all'?T('arrangements'):T('named arrangers')),$('q').value.trim()+[...new Set(terms($('q').value).flatMap(x=>x.m?x.m.i:[]))].map((x,n)=>(n?T(' or '):' = ')+T(INS[x]).replace(/ ?[(（].*/,'')).join('')].filter(Boolean).join(', ')
 // One record: a row of the list, also shown in the suggestion form when a link is listed already
-const card=t=>`<li><div><a target="_blank" rel="noopener" href="${to(t)}">${esc(t.t)}</a>${yt(t)?PV.get(vid(t))>1?`<i>${T('Piece {n} of {x} in this video',{n:part(t),x:PV.get(vid(t))})}</i>`:'':`<i>${t.c==3?T('Deezer only'):T('Spotify only')}</i>`}<dl><dt>${T('Performer')}</dt><dd>${ppl('f',t.f.filter(Boolean))||'-'}</dd><dt>${T('Composer')}</dt><dd>${ppl('m',t.m)||'-'}${t.l?` <em>${T('(likely)')}</em>`:''}</dd>${t.b||t.g.length?`<dt>${T('Arranger')}</dt><dd>${ppl('g',t.g)||'-'}</dd>`:''}${t.y.length?`<dt>${T('Dance or form')}</dt><dd>${t.x?`${fbt(t.x[0])} <small>${T('(originally {x})',{x:fbt(t.x[1])})}</small>`:fbt(t.y)}</dd>`:''}</dl><small>${T(INS[t.i])}${t.a&&t.f[0]!=t.a&&t.c==0?', '+T('channel: {x}',{x:esc(t.a)}):''}</small><small class="t">${esc([...t.s.map(x=>T(STY[x]))].join(', '))}</small>${(ver<0||who)&&others(t)?`<button data-w="${t.w}">${T(others(t)>1?'{n} other versions':'{n} other version',{n:nf(others(t))})}</button>`:''}</div><button data-x="${t.id}" aria-label="${T('Hide {x}',{x:esc(t.t)})}">×</button></li>`
+const card=t=>`<li><div><a target="_blank" rel="noopener" href="${to(t)}">${esc(t.t)}</a>${yt(t)?PV.get(vid(t))>1?`<i>${T('Piece {n} of {x} in this video',{n:part(t),x:PV.get(vid(t))})}</i>`:'':`<i>${t.c==3?T('Deezer only'):T('Spotify only')}</i>`}<dl><dt>${T('Performer')}</dt><dd>${ppl('f',t.f.filter(Boolean))||'-'}</dd><dt>${T('Composer')}</dt><dd>${ppl('m',t.m)||'-'}${t.l?` <em>${T('(likely)')}</em>`:''}</dd>${t.b||t.g.length?`<dt>${T('Arranger')}</dt><dd>${ppl('g',t.g)||'-'}</dd>`:''}${alrow(t)}${t.y.length?`<dt>${T('Dance or form')}</dt><dd>${t.x?`${fbt(t.x[0])} <small>${T('(originally {x})',{x:fbt(t.x[1])})}</small>`:fbt(t.y)}</dd>`:''}</dl><small>${T(INS[t.i])}${t.a&&t.f[0]!=t.a&&t.c==0?', '+T('channel: {x}',{x:esc(t.a)}):''}</small><small class="t">${esc([...t.s.map(x=>T(STY[x]))].join(', '))}</small>${(ver<0||who)&&others(t)?`<button data-w="${t.w}">${T(others(t)>1?'{n} other versions':'{n} other version',{n:nf(others(t))})}</button>`:''}</div><button data-x="${t.id}" aria-label="${T('Hide {x}',{x:esc(t.t)})}">×</button></li>`
 // ===== Each piece once =====
 // The list shows one recording of every piece (w); the others stand behind "other versions". With single = false every version is listed.
 let single=true;try{single=localStorage.getItem('versions')!='all'}catch{}
 const once=L=>{const s=new Set();return L.filter(t=>t.w<0||!s.has(t.w)&&s.add(t.w))}
-const onceNote=n=>{const h=ver>=0||lot.length&&!who||(single?!n:once(view).length==view.length);$('oncen').hidden=h;if(!h)$('oncen').innerHTML=`<span role="status">${single?T('Each piece is listed once; other versions left out here: {n}.',{n:nf(n)}):T('Every version is listed separately.')}</span> <button>${single?T('Show every version'):T('Show each piece once')}</button>`}
+const onceNote=n=>{const h=ver>=0||who?.r=='a'||lot.length&&!who||(single?!n:once(view).length==view.length);$('oncen').hidden=h;if(!h)$('oncen').innerHTML=`<span role="status">${single?T('Each piece is listed once; other versions left out here: {n}.',{n:nf(n)}):T('Every version is listed separately.')}</span> <button>${single?T('Show every version'):T('Show each piece once')}</button>`}
 $('oncen').onclick=e=>{if(!e.target.closest('button'))return;single=!single;try{localStorage.setItem('versions',single?'once':'all')}catch{}page=0;draw();$('oncen').querySelector('button')?.focus({preventScroll:true})}
 // ===== Links for composers (links.json) =====
 // {name: [languages whose Wikipedia article has this very name, {language: another title}, IMSLP page or 0, {letter of MORE: page number}]}. Page language first, then English, then any other.
@@ -474,7 +480,7 @@ const lks=(n,brief,find=1)=>{if(!LK||!n||/^(trad|anon|various|unknown)/i.test(n)
   if(!o&&find){const q=encodeURIComponent(n.replace(/\s*\(.*/,''));o=a('',`https://${l}.wikipedia.org/w/index.php?search=%22${q}%22`,T('Search {site}',{site:'Wikipedia'}))+a('',`https://www.discogs.com/search/?type=artist&q=${q}`,T('Search {site}',{site:'Discogs'}))}
   return o}
 // under the search bar: the links of the chosen composer, of the person whose tracks are listed, or of the composer of a piece
-const lkline=()=>{const L=who?[who.n]:ver>=0?[...new Set(view.slice(0,20).flatMap(t=>t.m))].slice(0,3):lot.length?[]:vals('com').filter(x=>x!='any').slice(0,6),p=$('clk'),h=LK?L.map(n=>[n,lks(n,0,who?.r!='f')]).filter(x=>x[1]).map(([n,x])=>`<span><b>${esc(n)}</b>${x}</span>`).join(''):'';p.hidden=!h;p.innerHTML=h;if(L.length&&!LK&&!lkw)lkload().then(()=>LK&&lkline())
+const lkline=()=>{const al=who?.r=='a',L=al?[]:who?[who.n]:ver>=0?[...new Set(view.slice(0,20).flatMap(t=>t.m))].slice(0,3):lot.length?[]:vals('com').filter(x=>x!='any').slice(0,6),p=$('clk');let h=LK?L.map(n=>[n,lks(n,0,who?.r!='f')]).filter(x=>x[1]).map(([n,x])=>`<span><b>${esc(n)}</b>${x}</span>`).join(''):'';if(al)h=alline();p.hidden=!h;p.innerHTML=h;if(L.length&&!LK&&!lkw)lkload().then(()=>LK&&lkline())
   const r=$('rel');r.hidden=!REL||!!who||ver>=0||!!lot.length||![...vals('ins').map(Number),...terms($('q').value).flatMap(x=>x.m?x.m.i:[])].includes(REL.i);if(!r.hidden)r.innerHTML=relh()}
 // An instrument that belongs with one on a sister page: i = its number here, d = its name on the page of instrument names, n and j = name and number there, s and u = that page
 const REL={i:12,d:'Hurdy-gurdy',n:'Bagpipes & uilleann pipes',j:18,s:'The Windy Jukebox',u:'windy/'}
@@ -486,14 +492,19 @@ const typs=()=>{const s=$('typ'),v=s.value,N=[0,0,0,0],n=k=>svSet(k).reduce((x,c
   for(const t of all)N[t.c]++
   s.innerHTML=`<option value="">${T('Everywhere')}</option>`+g(T('Can be played on'),[['y','YouTube'],['s','Spotify'],['d','Deezer'],['ys','YouTube + Spotify'],['yd','YouTube + Deezer'],['sd','Spotify + Deezer'],['ysd','YouTube + Spotify + Deezer'],['1',T('YouTube album tracks')]])+g(T('On one service only'),[['0',T('YouTube only (performance videos)')],['2',T('Spotify only')],['3',T('Deezer only')]]);s.value=v}
 RL.push(typs)
+// ===== Albums (albums.json) =====
+// {a: [[title, page on YouTube Music, year]], t: [number in a or -1, for every row of tracks.json]}. Loaded after the list, so that the first page appears quickly.
+let AL=null;const alb=t=>AL?.t[t.r-1]??-1,alrow=t=>{const k=alb(t);return k<0?'':`<dt>${T('Album')}</dt><dd><button class="fm" data-p="a" data-i="${k}" data-n="${esc(AL.a[k][0])}">${esc(AL.a[k][0])}</button></dd>`}
+const most=L=>{const c=new Map();for(const x of L)c.set(x,(c.get(x)||0)+1);const [n,k]=[...c].sort((a,b)=>b[1]-a[1])[0]||['',0];return k*2>=L.length?n:T('Various performers')}
+const alline=()=>{const [n,p,y]=AL?.a[who.i]||[who.n],by1=view.length?most(view.map(t=>t.f[0]||t.a)):'',q=encodeURIComponent(n+(by1&&by1!=T('Various performers')&&!n.includes(by1)?' '+by1:'')),a=(u,x)=>`<a target="_blank" rel="noopener" href="${u}">${x}</a>`;return `<span><b>${esc(n)}</b>${[by1,y].filter(Boolean).map(x=>', '+esc(x)).join('')}${p?a('https://music.youtube.com/browse/'+esc(p),T('Whole album on YouTube Music')):''}${a('https://open.spotify.com/search/'+q+'/albums',T('Search {site}',{site:'Spotify'}))}${a('https://www.deezer.com/search/'+q+'/album',T('Search {site}',{site:'Deezer'}))}</span>`}
 function draw(){
   svFit()
   if(kinds()<2)loose=false;if(kinds()<3)alt=null
-  calc();const real=NOW,left=single&&ver<0&&(who||!lot.length)?view.length-(view=once(view)).length:0;onceNote(left);lkline();page=Math.max(0,Math.min(page,Math.ceil(view.length/50)-1))
+  calc();const real=NOW,left=single&&ver<0&&(who?who.r!='a':!lot.length)?view.length-(view=once(view)).length:0;onceNote(left);lkline();page=Math.max(0,Math.min(page,Math.ceil(view.length/50)-1))
   const a=page*50,cut=view.slice(a,a+50)
   $('where').textContent=view.length?T('{x}: {a}–{b} of {n}',{a:nf(a+1),b:nf(a+cut.length),n:nf(view.length),x:label()||T('All tracks')}):T('No tracks match')
   $('list').innerHTML=cut.map(card).join('')
-  $('all').hidden=ver<0&&!who;$('vnote').hidden=ver<0||!!who;$('roles').hidden=true;if(who){const o=['f','m','g'].filter(r=>r!=who.r).map(r=>[r,by(r).length]).filter(x=>x[1]);$('roles').hidden=!o.length;$('roles').innerHTML=o.map(([r,c])=>`<button data-p="${r}" data-n="${esc(who.n)}">${T(ROLE[r])}: ${T('({n} tracks)',{n:nf(c)}).replace(/[()（）]/g,'')}</button>`).join('')}
+  $('all').hidden=ver<0&&!who;$('vnote').hidden=ver<0||!!who;$('roles').hidden=true;if(who&&who.r!='a'){const o=['f','m','g'].filter(r=>r!=who.r).map(r=>[r,by(r).length]).filter(x=>x[1]);$('roles').hidden=!o.length;$('roles').innerHTML=o.map(([r,c])=>`<button data-p="${r}" data-n="${esc(who.n)}">${T(ROLE[r])}: ${T('({n} tracks)',{n:nf(c)}).replace(/[()（）]/g,'')}</button>`).join('')}
   const q=ver<0&&!who?$('q').value.trim():'';$('miss').hidden=!q||!!view.length
   if(q&&!view.length){const o=['ins','dan','typ','com','arr'].map(i=>$(i).value),S=sel;['ins','dan','typ','com','arr'].forEach(i=>$(i).value='');sel=new Set();const v=view,b=base,c=cnt;calc();const n=view.length;view=v;base=b;cnt=c;sel=S;['ins','dan','typ','com','arr'].forEach((i,k)=>$(i).value=o[k])
     $('miss').innerHTML=n?`<p>${T(n>1?'Your filters hide {n} matches for this search.':'Your filters hide {n} match for this search.',{n:nf(n)})}</p><button class="go" id="open">${T('Search everything')}</button>`:`<p>${T('Nothing on the page matches this search.')}</p>`}
@@ -546,7 +557,7 @@ $('mix').onclick=()=>{if(lot.length&&ver<0&&!who)return lucky();seed=1+Math.floo
 $('unmix').onclick=()=>{seed=0;page=0;draw();$('mix').focus()}
 $('all').onclick=()=>{const w=ver,p=who;ver=-1;who=null;page=from;draw();const b=p?p.id&&$('list').querySelector(`[data-x="${p.id}"]`)?.closest('li').querySelector(`[data-p="${p.r0}"]`):$('list').querySelector(`[data-w="${w}"]`);b?b.focus():$('q').focus();(b?b.closest('li'):document.querySelector('.tools')).scrollIntoView({block:'center'})}
 $('list').onclick=$('sugs').onclick=e=>{const w=e.target.dataset?.w,x=e.target.dataset?.x;if(w!=null){if(!who&&ver<0)from=page;who=null;ver=+w;page=0;draw();document.querySelector('.tools').scrollIntoView();$('all').focus({preventScroll:true})}if(x){gone.add(last=x);save();draw()}}
-const open=(d,li)=>{const f=who||ver>=0;who={r:d.p,n:d.n,id:f?who?.id:li?.querySelector('[data-x]').dataset.x,r0:f?who?.r0:d.p};if(!f)from=page;ver=-1;page=0;draw();document.querySelector('.tools').scrollIntoView();$('all').focus({preventScroll:true})}
+const open=(d,li)=>{const f=who||ver>=0;who={r:d.p,n:d.n,i:+d.i,id:f?who?.id:li?.querySelector('[data-x]').dataset.x,r0:f?who?.r0:d.p};if(!f)from=page;ver=-1;page=0;draw();document.querySelector('.tools').scrollIntoView();$('all').focus({preventScroll:true})}
 for(const x of ['list','sugs'])$(x).addEventListener('click',e=>{const b=e.target.closest('[data-p]');if(b)open(b.dataset,b.closest('li'))})
 $('roles').onclick=e=>{const b=e.target.closest('[data-p]');if(b)open(b.dataset)}
 $('miss').onclick=e=>{if(e.target.id=='open'){['ins','dan','typ','com','arr'].forEach(i=>$(i).value='');sel.clear();every=false;reset()}}
@@ -703,7 +714,7 @@ const start=async(d={})=>{
     for(const t of all)if(t.w>=0)BY.has(t.w)?BY.get(t.w).push(t):BY.set(t.w,[t])
     if(d.q)$('q').value=d.q;if(d.ins)$('ins').value=d.ins;if(d.ord){$('ord').value=d.ord;order()};if(d.typ)$('typ').value=d.typ;if(d.dan)$('dan').value=d.dan;if(d.com)$('com').value=d.com;if(d.arr)$('arr').value=d.arr
     plus=d.plus||{};sel=new Set(d.sel||[]);wide=!!d.wide;every=!!d.every;loose=!!d.loose;alt=d.alt||null;page=d.page||0;seed=d.seed||0;{const M=new Map(all.map(t=>[t.id,t]));lot=(d.lot||[]).map(x=>M.get(x)).filter(Boolean)};ver=d.ver??-1;from=d.from||0;if(!BY.has(ver))ver=-1;who=d.who||null;if(d.n&&$(d.n))$(d.n).checked=true
-    await LP;const hi=/^#ins=(\d+)$/.exec(location.hash)?.[1];if(INS[hi])$('ins').value=hi;shelves();draw();if(INS[hi])document.querySelector('.tools').scrollIntoView()
+    await LP;const hi=/^#ins=(\d+)$/.exec(location.hash)?.[1];if(INS[hi])$('ins').value=hi;shelves();draw();get('albums.json').then(r=>r.json()).then(j=>{AL=j;draw()}).catch(()=>{});if(INS[hi])document.querySelector('.tools').scrollIntoView()
   }catch{$('where').textContent=T('The track list did not load. Reload the page to try again.')}
 }
 start({})
@@ -833,6 +844,28 @@ $('pieces').addEventListener('click',e=>{const b=e.target.closest('button');if(!
   else if(d.pw){py=scrollY;fw=+d.pw;pshow(false);for(const i of ['q','ins','typ','dan','com','arr'])$(i).value='';sel.clear();every=loose=false;alt=null;plus={};seed=0;who=null;ver=fw;page=from=0;draw();document.querySelector('.tools').scrollIntoView();$('all').focus({preventScroll:true})}})
 // "Back to the list" returns to this page when the versions were opened from here
 $('all').addEventListener('click',()=>{back=ver==fw&&fw>=0},true);$('all').addEventListener('click',()=>{if(back){fw=-1;pieces();pshow(true,py)}})}
+// ===== Page: albums =====
+{const G=[[1,1],[2,4],[5,9],[10,19],[20,Infinity]];let L=[],kind=-1,sort='n',lim=200,at=0,py=0,fw=-1,back=false
+const build=()=>{L=[];const M=new Map();for(const t of all){const k=alb(t);if(k>=0&&!gone.has(t.id))M.has(k)?M.get(k).push(t):M.set(k,[t])}
+  for(const [k,v] of M){const [n,,y]=AL.a[k],p=most(v.map(t=>t.f[0]||t.a));L.push({k,n:v.length,t:n,p,y:y||'',s:plain(n)||n,ps:plain(p)||'\uffff',q:plain([n,...new Set(v.flatMap(t=>t.f))].join(' '))})}}
+const albums=()=>{const q=plain($('aq').value).split(' '),A=L.filter(x=>q.every(y=>x.q.includes(y))),of=i=>A.filter(x=>x.n>=G[i][0]&&x.n<=G[i][1]),v=kind<0?A:of(kind),z=(a,b)=>a<b?-1:a>b?1:0
+  v.sort((a,b)=>sort=='n'?b.n-a.n||z(a.s,b.s):sort=='y'?z(b.y,a.y)||z(a.s,b.s):z(a[sort],b[sort])||z(a.s,b.s))
+  $('aint').textContent=AL?T('{n} albums with {m} of the recordings in this list. Click an album to see its recordings; the album itself can hold more.',{n:nf(L.length),m:nf(L.reduce((m,x)=>m+x.n,0))}):''
+  $('akind').innerHTML=[[-1,T('All'),A.length],...G.map(([a,b],i)=>[i,T(b==1?'{n} recording':'{n} recordings',{n:a==b?a:b==Infinity?a+'+':a+'–'+b}),of(i).length])].filter(x=>x[0]<0||x[2]||x[0]==kind).map(([i,l,n])=>`<button data-ak="${i}" aria-pressed="${kind==i}">${l} <span>${nf(n)}</span></button>`).join('')
+  document.querySelectorAll('[data-ao]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.ao==sort))
+  $('awhere').textContent=T('{n} albums',{n:nf(v.length)});$('amore').hidden=v.length<=lim
+  $('aout').innerHTML=v.slice(0,lim).map(x=>`<li><span><button class="on" data-aw="${x.k}">${esc(x.t)}</button><small>${[x.p,x.y].filter(Boolean).map(esc).join(' · ')}</small></span><span>${nf(x.n)}</span></li>`).join('')||`<li>${T('Nothing found.')}</li>`}
+const ashow=(n,y=0)=>{$('albums').hidden=!n;$('home').hidden=n;scrollTo(0,y)}
+const aopen=()=>{at=scrollY;$('aq').value='';kind=-1;lim=200;build();albums();ashow(true);document.querySelector('#albums h1').focus({preventScroll:true})}
+RL.push(()=>{if(!$('albums').hidden){build();albums()}})
+$('toalbums').onclick=aopen
+document.querySelector('.aback').onclick=()=>ashow(false,at)
+$('aq').oninput=()=>{lim=200;albums()};$('amore').onclick=()=>{lim+=400;albums()}
+$('albums').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset
+  if(d.ak){kind=+d.ak;lim=200;albums();document.querySelector(`[data-ak="${kind}"]`).focus()}else if(d.ao){sort=d.ao;lim=200;albums()}
+  else if(d.aw){py=scrollY;fw=+d.aw;ashow(false);for(const i of ['q','ins','typ','dan','com','arr'])$(i).value='';sel.clear();every=loose=false;alt=null;plus={};seed=0;ver=-1;who={r:'a',n:AL.a[fw][0],i:fw};page=from=0;draw();document.querySelector('.tools').scrollIntoView();$('all').focus({preventScroll:true})}})
+// "Back to the list" returns to this page when the album was opened from here
+$('all').addEventListener('click',()=>{back=who?.r=='a'&&who.i==fw&&fw>=0},true);$('all').addEventListener('click',()=>{if(back){fw=-1;albums();ashow(true,py)}})}
 }</script>
 <!-- Visitor counter: GoatCounter on the maintainer's own server. It does not count visits on localhost. -->
 <script data-goatcounter="https://stats.gtschlckx.be/count"

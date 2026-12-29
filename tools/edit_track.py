@@ -70,7 +70,8 @@ if a.piece is not None:
         r[3] = many(a.piece, works, True)[0] if a.piece else -1
 before = len(tracks)
 if a.remove:
-    del tracks[n], people["r"][n]
+    albums = load("albums.json")
+    del tracks[n], people["r"][n], albums["t"][n]
     # v is keyed by row number, so everything after the removed row moves up
     people["v"] = {str(int(k) - (int(k) > n)): v for k, v in people["v"].items() if int(k) != n}
     print("\nremoved")
@@ -81,6 +82,7 @@ if a.write:
     save("tracks.json", tracks)
     save("people.json", people)
     if a.remove:
+        save("albums.json", albums)
         for f in (ROOT / "index.html", TOP / "README.md"):
             f.write_text(f.read_text(encoding="utf-8").replace(f"{before:,}", f"{len(tracks):,}"), encoding="utf-8")
     print("\nWritten. Now run: python3 tools/check.py")

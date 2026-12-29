@@ -21,6 +21,7 @@ The maintainer may paste suggestions from visitors (`suggestion: youtu.be/... | 
    - Give a track with winds, plucked strings or other bellows and free reeds that label. Add "With other instruments" only when more instruments play along that you do not know or that these three labels do not cover.
 4. Write `new.json` outside the repository, in the format described at the top of `tools/add_tracks.py`. Use label names exactly as in `index.html` (`INS`, `STY`, `DAN`) and people's names exactly as in `people.json`.
 5. `python3 tools/add_tracks.py new.json` shows the result. Look closely at "new names": a different spelling of an existing person splits their list in two. Then repeat with `--write`.
-6. `python3 tools/check.py`, then report how many were added, what was left out and why. Push only when asked.
+6. For album tracks: `python3 tools/albums.py --write` looks up the album titles.
+7. `python3 tools/check.py`, then report how many were added, what was left out and why. Push only when asked.
 
 Add what was asked. If the search finds much more, say how many and ask first.

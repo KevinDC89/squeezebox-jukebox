@@ -14,6 +14,7 @@ for the second, "ptkuDvL1y0w.3@95" for a third piece that starts at 95 seconds.
    "instrument": "Accordion",             a name from INS in index.html (default Accordion)
    "styles": ["Concert accordion"],       names from STY
    "forms": ["Waltz"],                    names from DAN; a general form is added by itself
+   "album": "...",                        title of the album; tools/albums.py looks it up for album tracks
    "performers": ["..."],                 only when they differ from "artist"; [] = unknown, shown as "-"
    "composers": ["..."], "arrangers": ["..."],
    "arrangement": true,                   default: true when there is an arranger
@@ -33,6 +34,7 @@ def main():
     new = json.loads(open(sys.argv[1], encoding="utf-8").read())
     lab, tracks, people = labels(), load("tracks.json"), load("people.json")
     names, works, rows = people["n"], people["w"], people["r"]
+    albums = load("albums.json")
     seen, at = {t[0] for t in tracks}, {}
     for i, n in enumerate(names):
         at.setdefault(n, i)
@@ -82,6 +84,10 @@ def main():
         rows.append([0 if performers == [x["artist"]] else [person(n) for n in performers],
                      [person(n) for n in x.get("composers", [])], int(x.get("likely", False)), piece(x["piece"]) if x.get("piece") else -1,
                      arrangers, int(x.get("arrangement", bool(arrangers)))])
+        title = x.get("album", "")
+        if title and title not in [a[0] for a in albums["a"]]:
+            albums["a"].append([title, "", ""])
+        albums["t"].append([a[0] for a in albums["a"]].index(title) if title else -1)
         print("add:", x["id"], x["title"], "|", x["artist"])
 
     print(f"\n{before:,} -> {len(tracks):,} tracks")
@@ -94,6 +100,7 @@ def main():
         return
     save("tracks.json", tracks)
     save("people.json", people)
+    save("albums.json", albums)
     for path in (ROOT / "index.html", TOP / "README.md"):
         path.write_text(path.read_text(encoding="utf-8").replace(f"{before:,}", f"{len(tracks):,}"), encoding="utf-8")
     print("Written. Now run: python3 tools/check.py")

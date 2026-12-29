@@ -32,6 +32,7 @@ There is no build step and no framework. `index.html` holds all HTML, CSS and Ja
 |---|---|---|
 | `index.html` | the page; the lists `INS`, `STY`, `GRP`, `DAN` hold all labels | by hand |
 | `tracks.json`, `people.json` | tracks and credits, **same order row by row** | only with `tools/add_tracks.py` and `tools/edit_track.py` |
+| `albums.json` | album titles; `t` has one number per row of `tracks.json`, **in the same order** | `tools/albums.py`, `add_tracks.py`, `edit_track.py` |
 | `composers.json` | composers by period | by hand or script |
 | `forms.json` | explanations of dances and forms | by hand or script |
 | `terms.json` | tempo and playing terms; not linked to the tracks | by hand or script |
@@ -44,7 +45,7 @@ Exact formats: [docs/data-format.md](docs/data-format.md).
 
 ## Rules that prevent broken pages
 
-- `tracks.json` and `people.json` belong together by position. Never sort, insert or delete in only one of them.
+- `tracks.json`, `people.json` and `t` in `albums.json` belong together by position. Never sort, insert or delete in only one of them.
 - The data refers to instruments, styles and forms **by position** in the lists in `index.html`. Never reorder or remove entries there. Add at the end: a style at the end of `STY` (and in one `GRP` group), a form at the end of the last `DAN` group. `GRP` itself may be reordered, but "Recommended" stays last.
 - An English text on the page is the key of its translations. If you change one, change the key in every `lang/*.json` too and update the translations, otherwise that text falls back to English.
 - Child elements are numbered in translations: `<0>Clear</0>` is the first child element. `<0/>` keeps the English content of that element, for names and examples. Keep all numbers and all `{n}` placeholders.
@@ -73,6 +74,7 @@ Code: GPL-3.0-or-later (`LICENSE`). Data, texts, translations and pictures: CC B
 - One video can hold several pieces, each with its own row (`VIDEO`, `VIDEO.2`, `VIDEO.3@95`); see [docs/data-format.md](docs/data-format.md).
 - New tracks go at the end. The "Mixed" order is the order of the file.
 - The list shows every piece once: of recordings with the same piece in `people.json` only the first one is shown, the rest stands behind "other versions". The button `#oncen` lists every version. So linking versions well also keeps the list short.
+- An album track shows its album. A click on the title lists the recordings of that album (`who.r=='a'`), every version included; the page "Albums" lists them all. After adding album tracks, run `python3 tools/albums.py --write` for their titles. `albums.json` is loaded after the first page of results.
 - "With other instruments" is divided into winds, plucked strings, and bellows and free reeds. The general label "With other instruments" is only for tracks of which the other instruments are not (all) known, or not covered by these three.
 - A chosen composer gets links to Wikipedia (page language, then English, then any other), IMSLP and other music sites (`MORE` in `index.html`). Without a Wikipedia page there is an alternative: an own website, Discogs or MusicBrainz, and with nothing at all a search on Wikipedia and Discogs. Only add a page that is surely about that person; check the years for namesakes.
 - Bagpipes are wind instruments and stand on the Windy Jukebox. The hurdy-gurdy here and the bagpipes there link to each other (`REL`). `#ins=18` after an address opens the page with that instrument chosen.

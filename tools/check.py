@@ -53,6 +53,10 @@ terms = load("terms.json")
 expect(all(len(t) == 6 and t[2] in "tcdamobrw" for t in terms), "terms.json: wrong row")
 expect(all(len(f) == 8 and isinstance(f[7], dict) and -1 <= f[6] < len(lab["TYP"]) for f in forms), "forms.json: wrong row")
 
+albums = load("albums.json")
+expect(len(albums["t"]) == len(tracks), f"albums.json has {len(albums['t']):,} rows and tracks.json {len(tracks):,}; they must match row by row")
+expect(all(-1 <= x < len(albums["a"]) for x in albums["t"]) and all(len(a) == 3 and a[0] for a in albums["a"]), "albums.json: wrong row")
+
 links = load("links.json")  # pages about composers: [languages with the same title, {language: title}, IMSLP page or 0, {letter of a music site: page number}]
 CODES = set("en nl de fr es it pt ru zh ja ko".split())
 expect(all(len(v) in (3, 4) and set(v[0].split()) | set(v[1]) <= CODES and (v[0] or v[1] or v[2] or v[3]) for v in links.values()), "links.json: wrong row")

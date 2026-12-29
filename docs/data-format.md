@@ -42,6 +42,10 @@ A few titles occur more than once in `w`, for different pieces with the same nam
 - `p`: periods `[code, name, years, [[name, born, died, flag, name in people.json]]]`. Born or died can be a number or empty; died `-1` = "b." with only a birth year. Flag `"1"` shows a question mark (dates or person uncertain); `"c"` marks approximate years and is not shown. The last value is 0 when there are no recordings.
 - `w`: works `[period code, title, date, type, place, composer, origin]` with type H manuscript, D print, T treatise, A anonymous repertoire, V collection.
 
+## albums.json
+
+`{"a": [[title, page, year]], "t": [number, ...]}`. `t` has one number for every row of `tracks.json`, in the same order: the position of the album in `a`, or -1. `page` is the address of the album on YouTube Music (`https://music.youtube.com/browse/PAGE`) or an empty text, `year` a text such as `"2013"` or empty. The same title can occur more than once, for different albums. Album titles come from YouTube Music; tracks that are only on Spotify have a title without a page.
+
 ## links.json
 
 One object: `{name: [same, titles, imslp, more]}`; `more` may be left out. The name is written as in `composers.json` or `people.json`.

@@ -22,6 +22,7 @@ Add `?lang=` to the address of any of the three pages to link to one language: `
 | `index.html` | page, styles and script |
 | `tracks.json`, `people.json` | the recordings and their performers, composers and arrangers |
 | `composers.json`, `forms.json`, `terms.json` | composers by period, dances and forms, tempo and playing terms |
+| `albums.json` | Album titles, in the order of `tracks.json` |
 | `links.json` | Pages about composers on Wikipedia, IMSLP and other music sites |
 | `lang/` | translations and the multilingual search words |
 | `plucky/`, `windy/` | the two sister pages, with the same files |
