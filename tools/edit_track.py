@@ -10,6 +10,7 @@ Options: --title --artist --instrument --styles --forms --performers --composers
 """
 import argparse
 from common import ROOT, TOP, labels, load, save
+from same_names import table
 
 p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
 p.add_argument("id")
@@ -19,6 +20,7 @@ p.add_argument("--remove", action="store_true")
 p.add_argument("--write", action="store_true")
 a = p.parse_args()
 lab, tracks, people = labels(), load("tracks.json"), load("people.json")
+same = table()  # tools/data/same_names.json
 names, works = people["n"], people["w"]
 n = next((i for i, t in enumerate(tracks) if t[0] == a.id), None)
 if n is None:
@@ -34,21 +36,22 @@ def show():
           f"\n piece       {works[r[3]] if r[3] >= 0 else '-'}")
 
 
-def many(text, table, grow=False):
+def many(text, values, grow=False):
     out = []
     for v in filter(None, (x.strip() for x in text.split(";"))):
-        if v not in table:
+        v = same.get(v, v) if values is names else v  # one spelling per person
+        if v not in values:
             if not grow:
                 p.exit(1, f"{v!r} is not a known label\n")
-            table.append(v)
+            values.append(v)
             print("new name:", v)
-        out.append(table.index(v))
+        out.append(values.index(v))
     return out
 
 
 show()
 if a.title: t[1] = a.title
-if a.artist: t[2] = a.artist
+if a.artist: t[2] = same.get(a.artist, a.artist)
 if a.instrument: t[3] = many(a.instrument, lab["INS"])[0]
 if a.styles is not None: t[4] = many(a.styles, lab["STY"])
 if a.forms is not None:

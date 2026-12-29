@@ -10,7 +10,8 @@ Needs: pip install playwright && playwright install chromium
 import functools, http.server, re, sys, threading
 from urllib.parse import unquote
 from playwright.sync_api import sync_playwright
-from common import LANGS, PAGE, SETTINGS, TOP, load
+from common import LANGS, PAGE, SETTINGS, TOP, load, plain
+from same_names import table
 
 
 class Quiet(http.server.SimpleHTTPRequestHandler):
@@ -23,6 +24,8 @@ home = f"http://127.0.0.1:{server.server_port}/"
 url, words = home + (PAGE and PAGE + "/"), SETTINGS["test"]
 total, problems = len(load("tracks.json")), []
 rows = load("people.json")["r"]
+spelt = load("people.json").get("o", {})  # somebody with another spelling, for the search
+other = next((x, n) for x, n in sorted(table().items(), key=lambda p: p[1]) if n in spelt and x.isascii() and len(x) > 12 and set(spelt[n].split()) & set(plain(x).split()))
 pieces = sum(r[3] < 0 for r in rows) + len({r[3] for r in rows if r[3] >= 0})  # the list shows every piece once
 listed = next(t[0] for t in load("tracks.json") if t[5] == 1 and len(t[0]) == 11)  # an album track that stands alone
 digits = lambda s: "".join(c for c in s if c.isdigit())
@@ -46,6 +49,8 @@ with sync_playwright() as p:
         need(page.locator("#list li").count(), f"searching for {words['search']} gives nothing")
         page.click("#oncen button"); need(page.locator("#list li").count() >= words["least"], f"searching for {words['search']} gives too little")
         page.click("#oncen button"); need(where() == found, "Show each piece once does not return to the search")
+        page.fill("#q", other[0]); need(other[1] in page.inner_text("#list"), f"searching for {other[0]} does not find {other[1]}")
+        page.fill("#q", words["search"])
         page.locator("#list [data-p=m]").first.click()
         need(page.is_visible("#all"), "clicking a composer does not open the person view")
         page.click("#all"); need(where() == found, "Back to the list does not return to the search")

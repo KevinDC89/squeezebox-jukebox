@@ -52,8 +52,11 @@ def labels():
             "KID": {int(k): v for k, v in js_list("KID", html).items()}}
 
 
+LETTERS = str.maketrans({"ø": "o", "ł": "l", "đ": "d", "ð": "d", "ı": "i", "ß": "ss", "æ": "ae", "œ": "oe", "þ": "th"})  # LT in index.html
+
+
 def plain(text):
-    """Same as plain() in index.html: no accents, lower case, only letters and digits."""
-    text = re.sub("[\u0300-\u036f]", "", unicodedata.normalize("NFKD", text)).lower()
+    """Same as plain() in index.html: no accents, lower case, ø as o and so on, only letters and digits."""
+    text = re.sub("[\u0300-\u036f]", "", unicodedata.normalize("NFKD", text)).lower().translate(LETTERS)
     text = "".join(c if unicodedata.category(c)[0] in "LNM" else " " for c in text)
     return re.sub(r"\s+", " ", text).strip()

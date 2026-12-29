@@ -26,6 +26,7 @@ One row per track: `[id, title, artist, instrument, [styles], kind, [forms]]`
 | `w` | titles of pieces that link "other versions" |
 | `r` | one row per track, in the same order as `tracks.json` |
 | `c` | positions in `n` of the composers in the Composer menu |
+| `o` | words of other spellings, for the search only: `{name: "words"}`; made by `tools/same_names.py` |
 | `v` | forms of pieces that were recast: `{row number: [[forms of this version], [original forms]]}` |
 
 A row in `r`: `[performers, composers, likely, piece, arrangers, arrangement]`
@@ -34,6 +35,8 @@ A row in `r`: `[performers, composers, likely, piece, arrangers, arrangement]`
 - likely: 1 when the composer was taken over from recordings with the same title.
 - piece: position in `w`, or -1. Tracks with the same number are each other's "other versions". They also feed the page "Often recorded pieces", so link only recordings of the same piece: two themes from one game or two songs from one film are different pieces.
 - arrangement: 1 when the track is an arrangement, even if the arranger is unknown.
+
+Every person has one spelling. `tools/data/same_names.json` lists the other spellings, `{"name as shown": ["other spelling", ...]}`, one file for the three pages. `add_tracks.py` and `edit_track.py` change a known other spelling by themselves, and `check.py` reports one that got in.
 
 A few titles occur more than once in `w`, for different pieces with the same name; the tools then ask for the id of a track that is already linked. A new piece with a common title gets the composer behind it, such as `Romance (Franck Angelis)`, so that it is not mixed up with another piece.
 

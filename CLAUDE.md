@@ -32,6 +32,7 @@ There is no build step and no framework. `index.html` holds all HTML, CSS and Ja
 |---|---|---|
 | `index.html` | the page; the lists `INS`, `STY`, `GRP`, `DAN` hold all labels | by hand |
 | `tracks.json`, `people.json` | tracks and credits, **same order row by row** | only with `tools/add_tracks.py` and `tools/edit_track.py` |
+| `tools/data/same_names.json` | other spellings of names; one file for the three pages | `tools/same_names.py --join` |
 | `albums.json` | album titles; `t` has one number per row of `tracks.json`, **in the same order** | `tools/albums.py`, `add_tracks.py`, `edit_track.py` |
 | `composers.json` | composers by period | by hand or script |
 | `forms.json` | explanations of dances and forms | by hand or script |
@@ -68,6 +69,8 @@ Code: GPL-3.0-or-later (`LICENSE`). Data, texts, translations and pictures: CC B
 
 - Links only: no audio, lyrics, sheet music or cover pictures in this repository.
 - Unknown performer, composer or arranger is shown as "-". Never guess a name; use `likely` when a composer is taken over from another recording with the same title.
+- One person has one spelling, so that all recordings stand together and the search finds them under every spelling. `tools/data/same_names.json` holds the other spellings (accents, transliteration, surname first, initials, typing errors). Join with `python3 tools/same_names.py --join "Right name" "Other name"`, then `--write` for each of the three pages. Only join what surely is one person: Santiago Jiménez Sr. and Jr., Pascal and Pascale, or two players with nearly the same name stay apart.
+- "Traditional", "Trad." or "Unknown artist" is not a performer. A recording credited to "Trad." gets Traditional as its composer.
 - Performer, composer and arranger are separate. A classical piece played on another instrument than it was written for counts as an arrangement.
 - A piece deliberately recast in another form keeps the form of that version; the original form goes in `v` in `people.json`.
 - Tracks labelled "Accordion not confirmed" stay in the list. Do not remove groups of tracks (lesson videos included) unless the maintainer asks.

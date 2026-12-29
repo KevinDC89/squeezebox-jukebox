@@ -23,7 +23,8 @@ for the second, "ptkuDvL1y0w.3@95" for a third piece that starts at 95 seconds.
                                           a new title, or the id of a listed version
 """
 import json, re, sys
-from common import ROOT, TOP, labels, load, page, save
+from common import ROOT, TOP, labels, load, page, plain, save
+from same_names import table
 
 KINDS = {"video": 0, "album": 1, "spotify": 2, "deezer": 3}
 
@@ -35,9 +36,14 @@ def main():
     lab, tracks, people = labels(), load("tracks.json"), load("people.json")
     names, works, rows = people["n"], people["w"], people["r"]
     albums = load("albums.json")
+    same = table()  # other spellings of people that are listed
     seen, at = {t[0] for t in tracks}, {}
     for i, n in enumerate(names):
         at.setdefault(n, i)
+    near = {}  # the same name with other accents, capitals or signs
+    artists = {t[2] for t in tracks}
+    for n in [*names, *artists]:
+        near.setdefault(plain(n), n)
     before, new_names, new_works = len(tracks), [], []
 
     def pos(kind, values):
@@ -48,7 +54,15 @@ def main():
             out.append(lab[kind].index(v))
         return out
 
+    def spelling(n):
+        n = same.get(n.strip(), n.strip())
+        if n not in at and n not in artists and plain(n) in near and near[plain(n)] != n:
+            print(f"{n!r} becomes {near[plain(n)]!r}, as it is listed already")
+            n = near[plain(n)]
+        return n
+
     def person(n):
+        n = spelling(n)
         if n not in at:
             at[n] = len(names)
             names.append(n)
@@ -77,10 +91,11 @@ def main():
         forms = pos("TYP", x.get("forms", []))
         for f in list(forms):  # "Musette waltz" also counts as "Waltz"
             forms += [p for p, kids in lab["KID"].items() if f in kids and p not in forms]
-        tracks.append([x["id"], x["title"].strip(), x["artist"].strip(), pos("INS", [x.get("instrument", "Accordion")])[0],
+        x["artist"] = spelling(x["artist"])
+        tracks.append([x["id"], x["title"].strip(), x["artist"], pos("INS", [x.get("instrument", "Accordion")])[0],
                        pos("STY", x.get("styles", [])), KINDS[x.get("kind", "video")], sorted(forms)])
         arrangers = [person(n) for n in x.get("arrangers", [])]
-        performers = x.get("performers", [x["artist"]])
+        performers = [spelling(n) for n in x.get("performers", [x["artist"]])]
         rows.append([0 if performers == [x["artist"]] else [person(n) for n in performers],
                      [person(n) for n in x.get("composers", [])], int(x.get("likely", False)), piece(x["piece"]) if x.get("piece") else -1,
                      arrangers, int(x.get("arrangement", bool(arrangers)))])

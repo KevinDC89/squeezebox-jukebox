@@ -2,6 +2,7 @@
 """Checks data, labels and translations. Run before every commit; exit code 1 means something is wrong."""
 import re, sys
 from common import LANGS, PAGE, TOP, js_list, labels, load, page
+from same_names import table
 
 errors, warnings = [], []
 
@@ -38,6 +39,10 @@ for n, r in enumerate(rows):
             or r[2] not in (0, 1) or r[5] not in (0, 1):
         errors.append(f"people.json row {n}: {r}")
 expect(len(names) == len(set(names)), "people.json: a name is listed twice in n")
+other = table()
+wrong = sorted({n for n in names + [t[2] for t in tracks] if n in other})
+expect(not wrong, f"another spelling than in tools/data/same_names.json: {wrong[:5]}; run python3 tools/same_names.py --write")
+expect(set(people.get("o", {})) <= set(names) | {t[2] for t in tracks}, "people.json o has a name that is not listed")
 expect(all(0 <= int(k) < len(tracks) for k in people["v"]), "people.json v points outside the track list")
 
 # --- labels
