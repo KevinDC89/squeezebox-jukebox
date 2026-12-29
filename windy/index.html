@@ -36,7 +36,7 @@ button,.btn{cursor:pointer;font-weight:600}
 :lang(ru) :is(h1,h2),:lang(zh) :is(h1,h2),:lang(ja) :is(h1,h2),:lang(ko) :is(h1,h2){font-family:Figtree,system-ui,sans-serif;line-height:1.2}:lang(zh) :is(h1,h2,.lead),:lang(ja) :is(h1,h2,.lead){word-break:auto-phrase}body:lang(ko){word-break:keep-all}:lang(ja) h1{font-size:clamp(26px,7vw,48px)}
 @media(max-width:480px){.now .w>button,.now .btn{padding-inline:10px}#prev,#next{min-width:38px}.now .w{gap:6px}.now button,.now .btn{font-size:15px;padding-inline:8px}}
 .lang .w{flex-wrap:wrap}.sib{display:flex;flex-wrap:wrap;align-items:center;gap:0 18px;margin-inline-end:auto}.sib a{color:inherit;font-weight:600;text-underline-offset:4px;display:inline-flex;align-items:center;min-height:44px}@media(max-width:700px){.sib span{flex-basis:100%;margin-bottom:-10px}}</style></head><body>
-<div class="lang"><div class="w"><nav class="sib" aria-label="Other jukeboxes"><span>Other jukeboxes</span><a href="../all/">The Music Jukebox</a><a href="../">The Squeezebox Jukebox</a><a href="../plucky/">The Plucky Jukebox</a></nav><label for="lang">Language</label><select id="lang"></select></div></div>
+<div class="lang"><div class="w"><nav class="sib" aria-label="Other jukeboxes"><span>Other jukeboxes</span><a href="../">The Music Jukebox</a><a href="../squeezebox/">The Squeezebox Jukebox</a><a href="../plucky/">The Plucky Jukebox</a></nav><label for="lang">Language</label><select id="lang"></select></div></div>
 
 <style>
 .hero{background:var(--red);color:#fff;padding:32px 0 36px}
@@ -549,7 +549,7 @@ const lks=(n,brief,find=1)=>{if(!LK||!n||/^(trad|anon|various|unknown)/i.test(n)
 const lkline=()=>{const al=who?.r=='a',L=al?[]:who?[who.n]:ver>=0?[...new Set(view.slice(0,20).flatMap(t=>t.m))].slice(0,3):lot.length?[]:vals('com').filter(x=>x!='any').slice(0,6),p=$('clk');let h=LK?L.map(n=>[n,lks(n,0,who?.r!='f')]).filter(x=>x[1]).map(([n,x])=>`<span><b>${esc(n)}</b>${x}</span>`).join(''):'';if(al)h=alline();p.hidden=!h;p.innerHTML=h;if(L.length&&!LK&&!lkw)lkload().then(()=>LK&&lkline())
   const r=$('rel');r.hidden=!REL||!!who||ver>=0||!!lot.length||![...vals('ins').map(Number),...terms($('q').value).flatMap(x=>x.m?x.m.i:[])].includes(REL.i);if(!r.hidden)r.innerHTML=relh()}
 // An instrument that belongs with one on a sister page: i = its number here, d = its name on the page of instrument names, n and j = name and number there, s and u = that page
-const REL={i:18,d:'Bagpipes',n:'Hurdy-gurdy',j:12,s:'The Squeezebox Jukebox',u:'../'}
+const REL={i:18,d:'Bagpipes',n:'Hurdy-gurdy',j:12,s:'The Squeezebox Jukebox',u:'../squeezebox/'}
 const relh=()=>`${T('Also with a drone')}: <a target="_blank" rel="noopener" href="${REL.u}?lang=${LG}#ins=${REL.j}">${T(REL.n)} (${T(REL.s)})</a>`
 RL.push(()=>{$('msl').innerHTML=['p',...Object.keys(MORE).filter(x=>x!='o')].map(x=>x=='p'?['IMSLP',0,0,()=>'https://imslp.org/',()=>T('Free scores of music that is out of copyright.')]:MORE[x]).flatMap(x=>x[0]=='The Session'?[x,['Traditional Tune Archive',0,['en'],()=>'https://tunearch.org/',()=>T('Traditional tunes from Ireland, Britain and North America, with their history.')]]:[x]).map(([s,,g,u,d])=>`<li><a target="_blank" rel="noopener" href="${u()}">${s}</a>${g?` <small>(${g.map(lname).join(', ')})</small>`:''}<br>${d()}</li>`).join('')})
 

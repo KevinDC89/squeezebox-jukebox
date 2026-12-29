@@ -1,6 +1,6 @@
 # Data formats
 
-The Squeezebox Jukebox and the pages in `plucky/` and `windy/` use the same formats. "Accordion not confirmed" (instrument 8) exists only on the Squeezebox Jukebox; on the other pages 8 is an ordinary instrument.
+The pages in `squeezebox/`, `plucky/` and `windy/` use the same formats. The joint page in the root has no data of its own. "Accordion not confirmed" (instrument 8) exists only on the Squeezebox Jukebox; on the other pages 8 is an ordinary instrument.
 
 All JSON is written without spaces to keep the download small. Use the scripts in `tools/`, which keep it that way.
 

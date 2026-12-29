@@ -10,7 +10,7 @@ Needs: pip install playwright && playwright install chromium
 import functools, http.server, re, sys, threading
 from urllib.parse import unquote
 from playwright.sync_api import sync_playwright
-from common import LANGS, PAGE, SETTINGS, TOP, js_list, load, plain
+from common import FOLDER, LANGS, PAGE, SETTINGS, TOP, js_list, load, plain
 from same_names import table
 
 
@@ -21,7 +21,7 @@ class Quiet(http.server.SimpleHTTPRequestHandler):
 server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), functools.partial(Quiet, directory=str(TOP)))
 threading.Thread(target=server.serve_forever, daemon=True).start()
 home = f"http://127.0.0.1:{server.server_port}/"
-url, words = home + (PAGE and PAGE + "/"), SETTINGS["test"]
+url, words = home + (FOLDER[PAGE] and FOLDER[PAGE] + "/"), SETTINGS["test"]
 total, problems, INS = len(load("tracks.json")), [], js_list("INS")
 SV = {"y": "YouTube", "s": "Spotify", "d": "Deezer"}
 rows = load("people.json")["r"]

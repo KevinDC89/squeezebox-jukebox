@@ -1,6 +1,7 @@
 """Shared helpers for the maintenance tools. The lists in index.html are the only source of labels.
 
 Every tool works on the Squeezebox Jukebox. Add --page plucky or --page windy to work on that page instead.
+--page all is the Music Jukebox on the main address, which joins the three (made by build_all.py, no data of its own).
 """
 import json, re, sys, unicodedata
 from pathlib import Path
@@ -11,18 +12,19 @@ if "--page" in sys.argv:
     at = sys.argv.index("--page")
     PAGE = sys.argv[at + 1] if at + 1 < len(sys.argv) else "?"
     del sys.argv[at:at + 2]
-ROOT = TOP / PAGE
+FOLDER = {"": "squeezebox", "plucky": "plucky", "windy": "windy", "all": ""}  # where each page stands
 # What differs per page: words for the search bar, names of instruments in Taiwan, words for the browser test
 SETTINGS = json.loads((TOP / "tools/data/pages.json").read_text(encoding="utf-8"))
 if PAGE not in SETTINGS:
     sys.exit("--page must be one of: " + ", ".join(p for p in SETTINGS if p))
 SETTINGS = SETTINGS[PAGE]
+ROOT = TOP / FOLDER[PAGE]
 LANGS = "nl fr de it es pt br ru zh tw ja ko".split()  # English lives in index.html
 
 
 def load(name):
-    if PAGE == "all" and not (ROOT / name).exists():  # all/ has no data of its own
-        return joined()[name] if name in ("tracks.json", "people.json", "albums.json", "composers.json") else json.loads((TOP / name).read_text(encoding="utf-8"))
+    if PAGE == "all" and not (ROOT / name).exists():  # the joint page has no data of its own
+        return joined()[name] if name in ("tracks.json", "people.json", "albums.json", "composers.json") else json.loads((TOP / "squeezebox" / name).read_text(encoding="utf-8"))
     return json.loads((ROOT / name).read_text(encoding="utf-8"))
 
 
@@ -30,14 +32,14 @@ JOINED = {}
 
 
 def joined():
-    """The data of the three pages in one list, as join() in all/index.html makes it (needed for the checks only)."""
+    """The data of the three pages in one list, as join() in index.html of the joint page makes it (needed for the checks only)."""
     if JOINED:
         return JOINED
-    html = (TOP / "all/index.html").read_text(encoding="utf-8")
+    html = (TOP / "index.html").read_text(encoding="utf-8")
     offset, place = json.loads(re.search(r"IO=(\[.*?\])", html)[1]), json.loads(re.search(r"SM=(\[\[.*?\]\])", html)[1])
     rows, seen, works, at, names, number, top, other, sheets, linked = [], {}, [], {}, [], {}, [], {}, [], {}
     pos = lambda n: number.setdefault(n, len(number))
-    for b, folder in enumerate(("", "plucky/", "windy/")):
+    for b, folder in enumerate(("squeezebox/", "plucky/", "windy/")):
         get = lambda f: json.loads((TOP / (folder + f)).read_text(encoding="utf-8"))
         tracks, people, used, found = get("tracks.json"), get("people.json"), set(), {}
         n, r = people["n"], people["r"]
