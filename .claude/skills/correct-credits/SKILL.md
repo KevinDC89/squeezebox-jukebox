@@ -11,6 +11,7 @@ The commands work on the Squeezebox Jukebox. For a sister page add `--page pluck
 - Many tracks: write a small script with the helpers in `tools/common.py`. Change `tracks.json` and `people.json` by the same row number, print every change first, and read that list before writing. Titles mislead: "Angelis" also matches "Vangelis" and "Missa de Angelis".
 - Other versions: tracks share a `piece`. Only link the same piece by the same composer, not just the same title.
 - Recast pieces (La paloma as a tango): put the form of this version in the track and both in `v` in `people.json`, see `docs/data-format.md`.
+- "Video unavailable": `python3 tools/regions.py ID` tells whether YouTube blocks it in some countries or everywhere. Add `--write` to save that; the page then opens a search for visitors in those countries. Withdrawn everywhere: look for the same recording on another release first.
 - Removing: `python3 tools/edit_track.py ID --remove --write`. It keeps both files and `v` in step. Never delete rows by hand, and confirm the list with the maintainer first.
 
 Finish with `python3 tools/check.py`.

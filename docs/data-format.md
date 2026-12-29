@@ -49,6 +49,10 @@ A few titles occur more than once in `w`, for different pieces with the same nam
 
 `{"a": [[title, page, year]], "t": [number, ...]}`. `t` has one number for every row of `tracks.json`, in the same order: the position of the album in `a`, or -1. `page` is the address of the album on YouTube Music (`https://music.youtube.com/browse/PAGE`) or an empty text, `year` a text such as `"2013"` or empty. The same title can occur more than once, for different albums. Album titles come from YouTube Music; tracks that are only on Spotify have a title without a page.
 
+## regions.json
+
+One file in the root, for all pages: `{"z": {time zone: country}, "s": [[countries, albums, videos], ...]}`. `z` tells the country from the time zone of a visitor's device. A row of `s` names the countries (two letters, separated by spaces; `"*"` = nowhere any more) where YouTube does not play these albums (their page in `albums.json` without `MPREb_`) and single videos. Only the 123 countries of `z` are looked at. What is not listed plays everywhere, or was not looked up. Made with `tools/regions.py`.
+
 ## links.json
 
 One object: `{name: [same, titles, imslp, more]}`; `more` may be left out. The name is written as in `composers.json` or `people.json`.

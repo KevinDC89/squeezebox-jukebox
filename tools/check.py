@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Checks data, labels and translations. Run before every commit; exit code 1 means something is wrong."""
-import re, sys
+import json, re, sys
 from common import LANGS, PAGE, TOP, js_list, labels, load, page
 from same_names import table
 
@@ -63,6 +63,10 @@ expect(all(len(f) == 8 and isinstance(f[7], dict) and -1 <= f[6] < len(lab["TYP"
 albums = load("albums.json")
 expect(PAGE == "all" or len(albums["t"]) == len(tracks), f"albums.json has {len(albums['t']):,} rows and tracks.json {len(tracks):,}; they must match row by row")
 expect(all(-1 <= x < len(albums["a"]) for x in albums["t"]) and all(len(a) == 3 and a[0] for a in albums["a"]), "albums.json: wrong row")
+
+regions = json.loads((TOP / "regions.json").read_text(encoding="utf-8"))  # where YouTube does not play something: one file for all pages
+expect(all(len(r) == 3 and (r[0] == "*" or set(r[0].split()) <= set(regions["z"].values())) for r in regions["s"]), "regions.json: wrong row")
+expect(all(len(v) == n for r in regions["s"] for v, n in [(a, 11) for a in r[1].split()] + [(v, 11) for v in r[2].split()]), "regions.json: a page or video number has the wrong length")
 
 links = load("links.json")  # pages about composers: [languages with the same title, {language: title}, IMSLP page or 0, {letter of a music site: page number}]
 CODES = set("en nl de fr es it pt ru zh ja ko".split())

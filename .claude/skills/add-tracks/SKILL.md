@@ -22,6 +22,7 @@ The maintainer may paste suggestions from visitors (`suggestion: youtu.be/... | 
 4. Write `new.json` outside the repository, in the format described at the top of `tools/add_tracks.py`. Use label names exactly as in `index.html` (`INS`, `STY`, `DAN`) and people's names exactly as in `people.json`.
 5. `python3 tools/add_tracks.py new.json` shows the result. Look closely at "new names": a different spelling of an existing person splits their list in two (join them with `tools/same_names.py`, see `correct-credits`). Then repeat with `--write`.
 6. For album tracks: `python3 tools/albums.py --write` looks up the album titles.
-7. `python3 tools/check.py`, then report how many were added, what was left out and why. Push only when asked.
+7. `python3 tools/regions.py --last N --write` (N = the number of new tracks) looks up in which countries they do not play.
+8. `python3 tools/check.py`, then report how many were added, what was left out and why. Push only when asked.
 
 Add what was asked. If the search finds much more, say how many and ask first.
