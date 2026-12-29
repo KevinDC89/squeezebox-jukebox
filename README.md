@@ -5,7 +5,7 @@ A free, searchable collection of 223,544 links to recordings of accordion, bando
 Two sister pages use the same script, with their own data, texts and picture:
 
 - [The Plucky Jukebox](https://music-jukebox.gtschlckx.be/plucky/): 42,196 recordings of guitar, lute, theorbo, mandolin, banjo, harp, harpsichord, oud, kora, sitar, pipa, koto and other plucked strings.
-- [The Windy Jukebox](https://music-jukebox.gtschlckx.be/windy/): 68,541 recordings of clarinet, oboe, flute, recorder, bassoon, saxophone, trumpet, trombone, horn, bagpipes, duduk, shakuhachi and other wind instruments.
+- [The Windy Jukebox](https://music-jukebox.gtschlckx.be/windy/): 68,542 recordings of clarinet, oboe, flute, recorder, bassoon, saxophone, trumpet, trombone, horn, bagpipes, duduk, shakuhachi and other wind instruments.
 
 The site is static: no server and no build step. A self-hosted [GoatCounter](https://www.goatcounter.com) counts visits. The music itself stays on YouTube, Spotify or Deezer.
 
