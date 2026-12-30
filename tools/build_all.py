@@ -171,6 +171,7 @@ for a, b in (("#21090e", "#1b1024"), ("#56303a", "#4d3566"), ("#e5c3ca", "#dccbe
              ("#1d0a0e", "#1a0d26")):
     h = h.replace(a, b)
 # introduction
+rep('<p class="sub">Pushing, pulling and drawing air through bellows, reeds and buttons</p>\n', "")
 rep(text("Bach on a bayan"), own("Bellows, strings and breath: three jukeboxes, one search bar."))
 between('<p><span id="tot">', "</p>", '<p><span id="tot">' + count + "</span>" + own("<0/> recordings to search at once, for everyone who can’t choose between squeezing, plucking and blowing.")[4:])
 # the search bar comes first on this page, with a button that goes to the results
