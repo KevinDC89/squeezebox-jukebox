@@ -112,7 +112,7 @@ li i.no{display:block;width:fit-content;margin:3px 0 5px!important;white-space:n
 <div class="fd"><div><label for="dan">Dance or form</label><button data-c="dan" aria-label="Clear Dance or form" hidden>Clear</button></div><select id="dan"><option value="">All dances and forms</option></select></div>
 <div class="fd"><div><label for="com">Composer</label><button data-c="com" aria-label="Clear Composer" hidden>Clear</button></div><select id="com"><option value="">All composers</option><option value="any">Any well-known composer</option></select></div>
 <div class="fd"><div><label for="ins">Instrument</label><button data-c="ins" aria-label="Clear Instrument" hidden>Clear</button></div><select id="ins"><option value="">All instruments</option><option value="sure">All confirmed instruments</option></select></div>
-<div class="fd"><div><label for="ord">Sort by</label></div><select id="ord"><option value="">Mixed</option><option value="t">Title</option><option value="f">Performer</option><option value="m">Composer</option></select></div>
+<div class="fd"><div><label for="ord">Sort by</label></div><select id="ord"><option value="">Mixed</option><option value="t">Title</option><option value="f">Performer</option><option value="m">Composer</option><option value="g">Arranger</option><option value="l">Album</option></select></div>
 <div class="fd"><div><label for="arr">Arrangements</label><button data-c="arr" aria-label="Clear Arrangements" hidden>Clear</button></div><select id="arr"><option value="">Originals and arrangements</option><option value="all">Arrangements only</option><option value="named">Arrangements with a named arranger</option></select></div>
 <div class="fd"><div><label for="typ">Where it plays</label><button data-c="typ" aria-label="Clear Where it plays" hidden>Clear</button></div><select id="typ"><option value="">Everywhere</option></select></div>
 </div>
@@ -602,7 +602,11 @@ for(const id in HINT){const box=document.createElement('div'),lab=document.query
 
 // ===== Sorting, playlist script and links =====
 const pick=()=>one(view.filter(plays)).slice(0,+document.querySelector('[name=n]:checked').value)
-const order=()=>{const o=$('ord').value;for(const t of all)t.q=o=='t'?t.k:o=='f'?(t.f[0]?plain(t.f[0]):'\uffff')+' '+t.k:o=='m'?(t.m[0]?plain(t.m[0]).split(' ').at(-1)+' '+plain(t.m[0]):'\uffff')+' '+t.k:'';all.sort(o?(a,b)=>a.q<b.q?-1:a.q>b.q?1:0:(a,b)=>a.r-b.r)}
+const order=()=>{const o=$('ord').value,f=(a,b)=>a<b?-1:a>b?1:0;if(!o){all.sort((a,b)=>a.r-b.r);return}
+  if(all[0]&&all[0].u==null)[...all].sort((a,b)=>f(a.k,b.k)).forEach((t,i)=>t.u=i)   // the order of the titles, once
+  const K=new Map(),sur=n=>plain(n).split(' ').at(-1)+'\u0001'+plain(n),nm={f:t=>t.f[0],m:t=>t.m[0],g:t=>t.g[0],l:t=>alb(t)<0?'':alb(t)}[o]
+  if(nm){for(const t of all){const n=nm(t);if(!K.has(n))K.set(n,n||n===0?(o=='f'?plain(n):o=='l'?plain(AL.a[n][0])||'\uffff':sur(n)):'\uffff\uffff')}[...K].sort((a,b)=>f(a[1],b[1])||(o=='l'?a[0]-b[0]:f(a[0],b[0]))).forEach((x,i)=>K.set(x[0],i));for(const t of all)t.q=K.get(nm(t))}
+  all.sort(nm?(a,b)=>a.q-b.q||a.u-b.u:(a,b)=>a.u-b.u)}
 $('ord').onchange=()=>{order();seed=0;page=0;draw()}
 function code(ids,name){return `// Fills one YouTube playlist in your account, then removes its own timer.
 const TITLE = ${JSON.stringify(name)};
@@ -733,7 +737,7 @@ const start=async(d={})=>{
     for(const t of all)if(t.w>=0)BY.has(t.w)?BY.get(t.w).push(t):BY.set(t.w,[t])
     if(d.q)$('q').value=d.q;if(d.ins)$('ins').value=d.ins;if(d.ord){$('ord').value=d.ord;order()};if(d.typ)$('typ').value=d.typ;if(d.dan)$('dan').value=d.dan;if(d.com)$('com').value=d.com;if(d.arr)$('arr').value=d.arr
     plus=d.plus||{};sel=new Set(d.sel||[]);wide=!!d.wide;every=!!d.every;loose=!!d.loose;alt=d.alt||null;page=d.page||0;seed=d.seed||0;{const M=new Map(all.map(t=>[t.id,t]));lot=(d.lot||[]).map(x=>M.get(x)).filter(Boolean)};ver=d.ver??-1;from=d.from||0;if(!BY.has(ver))ver=-1;who=d.who||null;if(d.n&&$(d.n))$(d.n).checked=true
-    await LP;const hi=/^#ins=(\d+)$/.exec(location.hash)?.[1];if(INS[hi])$('ins').value=hi;shelves();draw();get('albums.json').then(r=>r.json()).then(j=>{AL=j;draw();return get('../regions.json')}).then(r=>r.json()).then(j=>{regions(j);draw()}).catch(()=>{});if(INS[hi])document.querySelector('.tools').scrollIntoView();if(location.hash=='#names')$('tonames').onclick()
+    await LP;const hi=/^#ins=(\d+)$/.exec(location.hash)?.[1];if(INS[hi])$('ins').value=hi;shelves();draw();get('albums.json').then(r=>r.json()).then(j=>{AL=j;if($('ord').value=='l')order();draw();return get('../regions.json')}).then(r=>r.json()).then(j=>{regions(j);draw()}).catch(()=>{});if(INS[hi])document.querySelector('.tools').scrollIntoView();if(location.hash=='#names')$('tonames').onclick()
   }catch{$('where').textContent=T('The track list did not load. Reload the page to try again.')}
 }
 start({})

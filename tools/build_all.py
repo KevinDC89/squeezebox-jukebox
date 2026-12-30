@@ -317,7 +317,7 @@ rep("get('links.json')", "get('squeezebox/links.json')")
 between("    const [r,u]=await Promise.all([get('tracks.json')", "    typs()\n", """    await join()
     if($('com').length<3)$('com').insertAdjacentHTML('beforeend',[...KC].sort((a,b)=>last1(a)<last1(b)?-1:1).map(n=>`<option>${esc(n)}</option>`).join(''))
 """)
-rep("get('albums.json').then(r=>r.json()).then(j=>{AL=j;draw();", "joinAlbums().then(()=>{draw();")
+rep("get('albums.json').then(r=>r.json()).then(j=>{AL=j;if($('ord').value=='l')order();draw();", "joinAlbums().then(()=>{if($('ord').value=='l')order();draw();")
 rep("get('../regions.json')", "get('regions.json')")
 i = h.index("// Joins tracks.json and people.json by position")
 h = h[:i] + """// ===== The three pages in one list =====

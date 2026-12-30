@@ -87,6 +87,12 @@ with sync_playwright() as p:
             last = unquote(album[site].rsplit(mark)[-1])
             need(not set("/&") & set(last) and re.findall(r"\w+", title)[0] in last, f"{SV[site]} does not search for the album title")
         page.click("#all"); need(page.is_visible("#albums"), "no way back to the albums"); page.click(".aback")
+        for by, role, key in (("l", "a", lambda x: x), ("g", "g", lambda x: x.split(" ")[-1])):  # by album, and by surname of the arranger
+            page.select_option("#ord", by)
+            names = page.evaluate("p=>[...document.querySelectorAll('#list li')].map(l=>l.querySelector(`[data-p=${p}]`)?.textContent||'')", role)
+            order = [key(plain(x)) for x in names]
+            need(len(names) > 9 and all(names) and order == sorted(order), f"sorting by {'album' if by == 'l' else 'arranger'} does not work: {names[:4]}")
+        page.select_option("#ord", "")
         page.fill("#sugl", "https://youtu.be/" + listed); page.click("#sugb"); page.wait_for_selector("#sugs .rec li")
         need(page.locator("#sugs .rec dl").count() == 1, "a link that is listed already does not show its record")
         page.locator("#sugs .rec [data-p]").first.click()
