@@ -5,6 +5,7 @@
 - [The Squeezebox Jukebox](https://music-jukebox.gtschlckx.be/squeezebox/): a collection of 232,970 links to recordings of accordion, bandoneon, bayan, melodeon, concertina, sanfona, harmonica, melodica, harmonium, sheng and khaen, with pipe organ and hurdy-gurdy.
 - [The Plucky Jukebox](https://music-jukebox.gtschlckx.be/plucky/): 41,978 recordings of guitar, lute, theorbo, mandolin, banjo, harp, harpsichord, oud, kora, sitar, pipa, koto and other plucked strings.
 - [The Windy Jukebox](https://music-jukebox.gtschlckx.be/windy/): 68,715 recordings of clarinet, oboe, flute, recorder, bassoon, saxophone, trumpet, trombone, horn, bagpipes, duduk, shakuhachi and other wind instruments.
+- [The new version](https://music-jukebox.gtschlckx.be/new/all/) of these pages, beside the current ones: a faster start, a player in the page, saved recordings, links to every search, and versions of a piece side by side.
 
 The site is static: no server and no build step. A self-hosted [GoatCounter](https://www.goatcounter.com) counts visits. The music itself stays on YouTube, Spotify or Deezer.
 

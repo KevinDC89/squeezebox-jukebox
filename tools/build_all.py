@@ -165,6 +165,7 @@ between('<nav class="sib"', "</nav>", '<nav class="sib" aria-label="Other jukebo
 for i, (p, n) in enumerate(BOXES):
     for lang in zh_done:
         words[lang][n] = box_words[i][lang][n]
+rep('href="../new/squeezebox/"', 'href="new/all/"')
 # colours of this page
 for a, b in (("#21090e", "#1b1024"), ("#56303a", "#4d3566"), ("#e5c3ca", "#dccbee"), ("#2c1218", "#2a1838"), ("#190a0d", "#140b1c"), ("#fbecee", "#f3ecfa"), ("#6d4a51", "#5d4a70"),
              ("#cfa9b0", "#bfa9d6"), ("#ecd5d9", "#ddd0ea"), ("#47222a", "#3d2a52"), ("#b80f2e", "#5b2a8c"), ("#9c0d27", "#43206b"), ("#a10c27", "#6a2aa8"), ("#ff9dac", "#d2b0ff"),

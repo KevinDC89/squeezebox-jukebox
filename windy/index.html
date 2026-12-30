@@ -35,8 +35,9 @@ button,.btn{cursor:pointer;font-weight:600}
 .lang{background:var(--red);color:#fff}.lang .w{display:flex;justify-content:flex-end;align-items:center;gap:10px;padding-block:10px 0}.lang select{color-scheme:light;background:#fff;color:#171a3a;border-color:#fff;max-width:60vw}.lang :focus-visible{outline-color:#fff}
 :lang(ru) :is(h1,h2),:lang(zh) :is(h1,h2),:lang(ja) :is(h1,h2),:lang(ko) :is(h1,h2){font-family:Figtree,system-ui,sans-serif;line-height:1.2}:lang(zh) :is(h1,h2,.lead),:lang(ja) :is(h1,h2,.lead){word-break:auto-phrase}body:lang(ko){word-break:keep-all}:lang(ja) h1{font-size:clamp(26px,7vw,48px)}
 @media(max-width:480px){.now .w>button,.now .btn{padding-inline:10px}#prev,#next{min-width:38px}.now .w{gap:6px}.now button,.now .btn{font-size:15px;padding-inline:8px}}
-.lang .w{flex-wrap:wrap}.sib{display:flex;flex-wrap:wrap;align-items:center;gap:0 18px;margin-inline-end:auto}.sib a{color:inherit;font-weight:600;text-underline-offset:4px;display:inline-flex;align-items:center;min-height:44px}@media(max-width:700px){.sib span{flex-basis:100%;margin-bottom:-10px}}</style></head><body>
+.lang .w{flex-wrap:wrap}.sib{display:flex;flex-wrap:wrap;align-items:center;gap:0 18px;margin-inline-end:auto}.sib a{color:inherit;font-weight:600;text-underline-offset:4px;display:inline-flex;align-items:center;min-height:44px}@media(max-width:700px){.sib span{flex-basis:100%;margin-bottom:-10px}}.newv{background:var(--pearl);color:var(--deep);padding:8px 16px;text-align:center}.newv a{color:inherit;font-weight:700;display:inline-block;padding:8px 6px;text-underline-offset:4px}.newv :focus-visible{outline-color:var(--deep)}</style></head><body>
 <div class="lang"><div class="w"><nav class="sib" aria-label="Other jukeboxes"><span>Other jukeboxes</span><a href="../">The Music Jukebox</a><a href="../squeezebox/">The Squeezebox Jukebox</a><a href="../plucky/">The Plucky Jukebox</a></nav><label for="lang">Language</label><select id="lang"></select></div></div>
+<p class="newv"><span>There is a new version of this page: it loads faster, plays the videos in the page and lets you save recordings.</span> <a href="../new/windy/">Try the new version</a></p>
 
 <style>
 .hero{background:var(--red);color:#fff;padding:32px 0 36px}
@@ -774,7 +775,7 @@ let LQ=0
 // The "await 0" lets the rest of this script run first; without it the English start skipped parts of the page
 // The canonical address makes the visitor counter count every language as its own page, also when it was chosen automatically
 // The other jukeboxes open in the same language: the links get it at once, before its file has loaded, and also when that fails
-const carry=c=>document.querySelectorAll('.sib a').forEach(a=>a.search='?lang='+c)
+const carry=c=>document.querySelectorAll('.sib a,.newv a').forEach(a=>a.search='?lang='+c)
 const isLang=c=>LANGS.some(x=>x[0]==c)?c:'',saved=s=>{try{return isLang(self[s].getItem('lang'))}catch{return ''}},keepLang=(s,c)=>{try{self[s].setItem('lang',c)}catch{}}
 const langFile=c=>get(`lang/${c}.json`).catch(()=>0).then(r=>r.ok?r:fetch(`lang/${c}.json`,{cache:'force-cache'})).then(r=>{if(!r.ok)throw 0;return r.json()})
 let WL=''   // the wanted language; LG is the one on the page, English when the file does not load

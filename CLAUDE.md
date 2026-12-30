@@ -9,6 +9,8 @@ Static website with about 340,000 links to music, in 13 language versions. Four 
 | `/plucky/` | `plucky/` | The Plucky Jukebox: plucked strings |
 | `/windy/` | `windy/` | The Windy Jukebox: wind instruments |
 
+The new version of these pages stands beside them, at `/new/all/`, `/new/squeezebox/`, `/new/plucky/` and `/new/windy/`; see "The new version". Each current page has a notice (`.newv`) with a link to it.
+
 `all/` only forwards to `/`: the joint page stood there until 29 December 2026, and the accordion page stood at `/`.
 Live: https://music-jukebox.gtschlckx.be/ (GitHub Pages, branch `main`, folder `/`). A push to `main` is live within minutes.
 The file `CNAME` holds the site's own address: do not remove it. The address kevindc89.github.io/squeezebox-jukebox redirects to it. Until 28 December 2026 the site stood at squeezebox-jukebox.gtschlckx.be. If the address changes again, also change it in the `index.html` files of `squeezebox/`, `plucky/` and `windy/` (`og:url`, `og:image`, `setLang()`), in `all/index.html`, in `tools/build_all.py`, here, in `README.md` and in the `publish-site` skill.
@@ -42,6 +44,18 @@ There is no framework, and no build step apart from the joint page. The `index.h
 - The instrument names (`D`, `R`, `F`) and the playing terms (`terms.json`) of the three pages are joined there, in a group per family. Change them on the page they belong to and run `build_all.py`. General playing terms must stand on all three pages.
 - The search bar stands below the picture, as on the other pages, on a line of its own.
 - The menu Instrument has a choice per family (`b0`, `b1`, `b2`) above the instruments of each page.
+
+## The new version
+
+- `new/` is generated: `python3 tools/build_new.py` makes the four pages from the current ones, with the parts in `tools/new/`: `head.html` (the page), `style.css`, `extra.js` (player, saved recordings, links, suggestions while typing, comparing, variety), `load.js` and `join.js` (loading), `texts.json` (new texts with their translations). Do not edit `new/` by hand. The current pages must stay.
+- It has no recordings of its own: it loads `tracks.json`, `people.json`, `lang/` and the rest from the current pages. Only `start.json` is extra: the first screen, the piece of the day and the often recorded pieces. Run `build_new.py --start` after a change to the recordings, and without `--start` after a change to a current page, a label or a translation. The script stops with a message when it no longer finds a piece of a page.
+- Test with `python3 tools/test_new.py` (all four pages, all languages; a name such as `plucky` tests one).
+- The pictures are those of the current pages, complete on a computer and a strip on a phone until opened. Their folds, strings, keys and lights choose the same groups as the filter Style.
+- The YouTube player loads only after a press on play, from youtube-nocookie.com. YouTube asks for a player of at least 200 by 200 pixels with nothing on top of it.
+- Saved and recently played recordings, the size of the picture and hidden recordings stay in the browser (`localStorage`).
+- Every search, piece, person, album and random list has its own address (`addr()`, `apply()`), by name and not by position, so that links keep working.
+- "50 random tracks" and Shuffle stay within the chosen labels and filters and mix performers, composers, pieces, albums and styles as much as possible (`spread()`).
+- The new pages carry `noindex` as long as the current pages are the main ones.
 
 ## Files
 
