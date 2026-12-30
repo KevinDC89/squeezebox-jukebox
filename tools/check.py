@@ -56,7 +56,7 @@ else:
     expect(lab["GRP"][-1][0] == "Recommended", 'the last fold must be "Recommended"')
 expect(len(lab["TYP"]) == len(set(lab["TYP"])), "a form is listed twice in DAN")
 forms = load("forms.json")
-terms = load("terms.json")
+terms = load("terms.json") if PAGE != "all" else [t for p in ("squeezebox", "plucky", "windy") for t in json.loads((TOP / p / "terms.json").read_text(encoding="utf-8"))]
 expect(all(len(t) == 6 and t[2] in "tcdamobrw" for t in terms), "terms.json: wrong row")
 expect(all(len(f) == 8 and isinstance(f[7], dict) and -1 <= f[6] < len(lab["TYP"]) for f in forms), "forms.json: wrong row")
 

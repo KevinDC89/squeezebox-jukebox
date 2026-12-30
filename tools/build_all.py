@@ -175,10 +175,8 @@ rep(text("Bach on a bayan"), own("Bellows, strings and breath: three jukeboxes, 
 between('<p><span id="tot">', "</p>", '<p><span id="tot">' + count + "</span>" + own("<0/> recordings to search at once, for everyone who can’t choose between squeezing, plucking and blowing.")[4:])
 # the search bar comes first on this page, with a button that goes to the results
 bar = re.search(r'<input id="q"[^>]*>', h)[0]
-rep(bar, "")
-rep('<p id="try" class="try"></p>', "")
-i = h.index("</p>", h.index('<p><span id="tot">')) + 4
-h = h[:i] + f'\n<div class="bar find">{bar}<button id="find">{text("Search everything")}</button></div>\n<p id="try" class="try"></p>' + h[i:]
+# The search bar stands below the picture, as on the other pages, but on a line of its own and with a button
+rep('<div class="bar">' + bar, f'<div class="bar find">{bar}<button id="find">{text("Search everything")}</button></div>\n<div class="bar">')
 rep("$('lot').onclick=lucky", "$('lot').onclick=lucky\n$('find').onclick=()=>{document.querySelector('.now').scrollIntoView();$('where').focus({preventScroll:true})}\n$('q').addEventListener('keydown',e=>{if(e.key=='Enter'&&!e.isComposing){e.preventDefault();$('find').onclick()}})")
 rep(*swap("Do YouTube", -2, "Press a light on the jukebox, or type a tune, a player or the name of an instrument in your own language."))
 between('<ul class="intro">', "</ul>", '<ul class="intro">\n' + "\n".join("<li>" + re.sub(r"<(/?)0>", r"<\1b>", own(k)) + "</li>" for k in TEXTS if re.match("<0>(Bellows|Plucked|Winds)", k)))
@@ -195,12 +193,70 @@ for start in ("<p><b>Recommended.</b>", "<p><b>Competition recordings.</b>"):
 rep("' ['+LG+']'", "' ['+LG+', all]'")
 rep("localStorage.getItem('gone')", "localStorage.getItem('gone-all')")
 rep("localStorage.setItem('gone',", "localStorage.setItem('gone-all',")
-# the page with instrument names is about the first family; the others are one click away
-i = h.index('<nav class="jump" aria-label="Go to">')
-h = h[:i] + f"<p>{own('The names of plucked strings and wind instruments have pages of their own:')} " + ", ".join(
-    f'<a class="nmx" href="{p}/#names">{n}</a>' for p, n in BOXES[1:]) + "</p>\n" + h[i:]
-rep("document.querySelectorAll('.sib a')", "document.querySelectorAll('.sib a,.nmx')")
-rep("</style></head><body>", ".nmx{color:inherit;font-weight:600}</style></head><body>")
+# ---------- one terminology: the instrument names and the playing terms of the three pages together
+FAM = [re.sub(r"\s*[:：]\s*$", "", re.match("<0>(.*?)</0>", k)[1]) for k in TEXTS if re.match("<0>(Bellows|Plucked|Winds)", k)]
+for n, k in zip(FAM, [k for k in TEXTS if re.match("<0>(Bellows|Plucked|Winds)", k)]):
+    for lang in zh_done:
+        words[lang][n] = re.sub(r"\s*[:：]\s*$", "", re.match("<0>(.*?)</0>", TEXTS[k][lang])[1])
+# D [instrument, description, names per language, family]. The other two pages have one Portuguese, which gets the last place in L
+langs_ = lambda x, name, first: json.JSONDecoder().raw_decode(x[re.search(rf'\b{name}=(?=\["{first}")', x).end():])[0]
+D, R, F = [], [], []
+for b, page_ in enumerate(html):
+    codes = langs_(page_, "C", "nl")
+    place = [langs_(html[0], "C", "nl").index(c) if c in langs_(html[0], "C", "nl") else 16 for c in codes]
+    for row in table(page_, "D"):
+        cells = [""] * 17
+        for at_, names_ in zip(place, row[2]):
+            cells[at_] = names_
+        D.append([row[0], row[1], cells, b])
+    R += [r[:3] for r in table(page_, "R")]
+    F += [f for f in table(page_, "F") if f[0] not in {g[0] for g in F}]
+L, C = langs_(html[0], "L", "Dutch") + ["Portuguese"], langs_(html[0], "C", "nl") + ["pt"]
+terms = [data(f"{p}/terms.json") for p, _ in BOXES]
+general = [t for t in terms[2] if t[2] != "b"]
+assert all({t[0] for t in x if t[2] != "b"} == {t[0] for t in general} for x in terms), "a general term is missing on one of the pages"
+number = str(len(general) + sum(t[2] == "b" for x in terms for t in x))
+kinds = ["On accordion and harmonica", "On plucked strings", "On wind instruments"]
+for lang in zh_done:
+    for key in ([x for d in D for x in d[:2]] + [x for r in R for x in (r[0], r[2])] + [x for f in F for v in f[1] for x in v] + kinds
+                + [t[4] for x in terms for t in x] + [t[0] for x in terms for t in x if t[5]]):
+        if key not in words[lang] and not re.fullmatch(r"[A-Z]{2}(,[A-Z]{2})*", key):
+            found = next((w[lang][key] for w in box_words if key in w[lang]), None)
+            if found:
+                words[lang][key] = found
+between("{const D=[[", "\n", "{const " + ",".join(f"{k}={short(v)}" for k, v in (("D", D), ("R", R), ("L", L), ("C", C), ("F", F), ("FAM", FAM))))
+rep("// HM: position in L", "// The three pages in one: D also has the family (FAM), and place 16 in L is the Portuguese of the two other pages.\n// HM: position in L")
+between("RL.push(()=>{const h=HM[LG]", "$('nreg').innerHTML", """const RG=c=>{if(!/^[A-Z]{2}(,[A-Z]{2})*$/.test(c))return T(c);try{const n=new Intl.DisplayNames([loc()],{type:"region"});return c.split(",").map(x=>n.of(x)).join(", ")}catch{return c}}
+const ORD=[0,1,2,3,4,5,6,7,8,9,16,10,11,12,13,14,15],own=d=>d[2][HM[LG]]?HM[LG]:16
+RL.push(()=>{
+document.querySelector('.jump').innerHTML=FAM.map((n,f)=>`<a href="#fam${f}">${T(n)}</a>`).join('')+`<a href="#streek">${T('Regional names')}</a><a href="#zelfde">${T('Same word, other instrument')}</a>`
+$('nlist').innerHTML=FAM.map((n,f)=>`<h2 id="fam${f}">${T(n)}</h2><nav class="jumps" aria-label="${T(n)}">${D.map((d,i)=>d[3]==f?`<a href="#i${i}">${T(d[0])}</a>`:'').join('')}</nav>`+D.map((d,i)=>d[3]!=f?'':`<section class="ins" id="i${i}"><h3>${T(d[0])}</h3><p>${T(d[1])}</p><dl>${[own(d),...ORD.filter(k=>k!=own(d))].map(k=>d[2][k]?`<div><dt>${LNM(C[k],L[k])}</dt><dd>${nb(d[2][k],C[k])}</dd></div>`:'').join('')}</dl></section>`).join('')).join('')
+""")
+rep("`<tr><th scope=\"row\">${T(a)}</th><td>${nb(b)}</td>", "`<tr><th scope=\"row\">${RG(a)}</th><td>${nb(b)}</td>")
+rep("`<div><dt>${T(a)}</dt><dd>${T(b)}</dd></div>`).join('')}</dl></section>`).join('')})", "`<div><dt>${RG(a)}</dt><dd>${T(b)}</dd></div>`).join('')}</dl></section>`).join('')})")
+GO = "const a=e.target.closest('a');if(a){e.preventDefault();$(a.hash.slice(1)).scrollIntoView()}}"
+rep("document.querySelector('.jump').onclick=e=>{" + GO, "$('names').addEventListener('click',e=>{" + GO.replace("'a'", "'.jump a,.jumps a'") + ")")
+rep("</style></head><body>", ".nm h2{scroll-margin-top:8px}.jumps{display:flex;flex-wrap:wrap;gap:0 18px;margin:6px 0 10px}.jumps a{color:var(--link);display:inline-flex;align-items:center;min-height:44px;text-underline-offset:4px}</style></head><body>")
+rep(text("One family, a hundred names"), own("Three families, more than a thousand names"))
+rep(text("What accordions and their relatives are called"), own("What instruments are called in many languages, what they are used for, and where the same word means something else. Click a name to hear the instrument."))
+for b, starts in ((1, ("Related instruments", "The harpsichord belongs")), (2, ("Related instruments",))):
+    for start in starts:
+        key = next(k for k in box_words[b]["nl"] if k.startswith(start))
+        for lang in zh_done:
+            words[lang][key] = box_words[b][lang][key]
+        i = h.index("<p>", h.index(text("The Chinese names for bandoneon")) - 5)
+        h = h[:i] + f"<p>{key}</p>\n" + h[i:]
+i = h.index("</p>", h.index(text("The Chinese names for bandoneon"))) + 5
+h = h[:i] + f"<p>{own('The names of plucked strings and winds were not checked one by one, and regional spellings differ.')}</p>\n" + h[i:]
+# the playing terms: the general ones, and those of each family
+rep('"b":"On accordion and harmonica"', '"b":"On accordion and harmonica","p":"On plucked strings","h":"On wind instruments"')
+old, new = swap("130 words", -1, "Bellows, plucked strings and winds each have some of their own.")
+rep(old, new.replace("130", number))
+old, line = swap("What do allegretto", -2, "A separate page explains {n} terms, from tempo to playing techniques on bellows, strings and winds.")
+rep(sentences(old)[1], sentences(line)[1].replace("{n}", number))
+for lang in zh_done:
+    for key, mark in ((new, "130"), (line, "{n}")):
+        words[lang][key.replace(mark, number)] = words[lang].pop(key).replace(mark, number)
 
 # lists
 between("const INS=[", "\n", "const INS=[" + ",".join("'" + x.replace("'", "\\'") + "'" for x in INS) + "]")
@@ -256,7 +312,7 @@ for lang in zh_done:
 rep("get('composers.json')", "allComposers()")
 rep("await(await allComposers()).json()", "await allComposers()")
 rep("get('forms.json')", "get('squeezebox/forms.json')")
-rep("get('terms.json')", "get('squeezebox/terms.json')")
+rep("await(await get('terms.json')).json()", "await allTerms()")
 rep("get('links.json')", "get('squeezebox/links.json')")
 between("    const [r,u]=await Promise.all([get('tracks.json')", "    typs()\n", """    await join()
     if($('com').length<3)$('com').insertAdjacentHTML('beforeend',[...KC].sort((a,b)=>last1(a)<last1(b)?-1:1).map(n=>`<option>${esc(n)}</option>`).join(''))
@@ -282,6 +338,8 @@ const join=async()=>{const R=await Promise.all(BOX.flatMap(p=>['tracks.json','pe
 const joinAlbums=async()=>{const J=await Promise.all(BOX.map(p=>get(p+'albums.json').then(r=>r.json()))),a=[],at=new Map(),N=J.map(j=>j.a.map(x=>{const k=x[1]||plain(x[0])+'|'+x[2];if(!at.has(k)){at.set(k,a.length);a.push(x)}return at.get(k)}))
   AL={a,t:ROWS.map(([b,n])=>{const k=J[b].t[n];return k<0?-1:N[b][k]})}}
 // composers by period: the longest list, that of the Squeezebox Jukebox, with the composers and links that only another page has
+// The playing terms of the three pages: the general ones once, and those for one family in a group of their own (b, p, h)
+const allTerms=async()=>{const A=await Promise.all(BOX.map(p=>get(p+'terms.json').then(r=>r.json())));return [...A[2].filter(x=>x[2]!='b'),...A.flatMap((L,i)=>L.filter(x=>x[2]=='b').map(x=>[x[0],x[1],'bph'[i],...x.slice(3)]))]}
 const allComposers=async()=>{const [C,...O]=await Promise.all(BOX.map(p=>get(p+'composers.json').then(r=>r.json()))),M=new Map(C.p.flatMap(p=>p[3]).map(x=>[x[0]+x[1],x]))
   for(const o of O)for(const p of o.p)for(const x of p[3]){const y=M.get(x[0]+x[1]);if(y)y[4]||=x[4];else{const q=C.p.find(z=>z[0]==p[0])[3],i=q.findIndex(z=>+z[1]>+x[1]);q.splice(i<0?q.length:i,0,x);M.set(x[0]+x[1],x)}}
   return C}
@@ -305,7 +363,7 @@ rep("#folds button[aria-pressed=true]{flex-grow:2;background:linear-gradient(90d
 # texts of the Squeezebox Jukebox that this page does not have
 flat = lambda x: re.sub(r"\s+", " ", re.sub(r"<[^>]+>", "", x)).strip()
 page, code = flat(h[:h.index("<script>")].replace("&amp;", "&")), h[h.index("<script>"):]
-elsewhere = {f[5] for f in data("squeezebox/forms.json")} | {t[4] for t in data("squeezebox/terms.json")}
+elsewhere = {f[5] for f in data("squeezebox/forms.json")} | {t[4] for x in terms for t in x}
 for key in [k for k in words["nl"] if len(k) > 60 and k not in elsewhere and flat(k) not in page and k not in code]:
     for lang in zh_done:
         words[lang].pop(key, None)

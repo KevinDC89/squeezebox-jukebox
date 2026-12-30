@@ -39,6 +39,8 @@ There is no framework, and no build step apart from the joint page. The `index.h
 - It has no data files: it loads those of the three pages and joins them in the browser (`join()`, `joinAlbums()`, `allComposers()`). New recordings appear there without any work.
 - Run `build_all.py` after a change to an `index.html`, to `INS`, `STY`, `GRP` or `DAN`, or to a translation on any of the three pages, then `check.py --page all` and `test_site.py --page all`. The script stops with a message when it no longer finds a piece of the page, or when a new style has no group: add that style to `PUT` or its group to `GROUPS`.
 - A recording that stands on two pages is shown once, with the labels and instruments of both. Pieces with the same title and composer are each other's "other versions" across the three pages.
+- The instrument names (`D`, `R`, `F`) and the playing terms (`terms.json`) of the three pages are joined there, in a group per family. Change them on the page they belong to and run `build_all.py`. General playing terms must stand on all three pages.
+- The search bar stands below the picture, as on the other pages, on a line of its own.
 - The menu Instrument has a choice per family (`b0`, `b1`, `b2`) above the instruments of each page.
 
 ## Files
