@@ -742,7 +742,7 @@ const join=async()=>{const R=await Promise.all(BOX.flatMap(p=>['tracks.json','pe
     for(const r of H.r)if(r[3]>=0)for(const m of r[1])C[r[3]].set(m,(C[r[3]].get(m)||0)+1)
     const piece=H.w.map((n,i)=>{const c=[...C[i]].sort((x,y)=>y[1]-x[1])[0],m=c?H.n[c[0]]:'';let k=plain(n.replace(` (${m})`,''))+'|'+(m?plain(m):b+' '+i);while(used.has(k))k+='+';used.add(k);if(!W.has(k)){W.set(k,WK.length);WK.push(n)}return W.get(k)})
     A.forEach(([id,t,a,i,s,c,y],n)=>{const [f0,m0,l,w0,g0,arr]=H.r[n],w=w0<0?-1:piece[w0],f=f0?f0.map(x=>H.n[x]):[a],m=m0.map(x=>H.n[x]),g=g0.map(x=>H.n[x]);s=s.map(x=>SM[b][x]);i+=IO[b]
-      const words=[t,a,...f,...m,...g].concat([a,...f,...m,...g].map(n=>H.o?.[n]||''),INS[i],s.map(x=>STY[x]),y.map(x=>TYP[x])).join(' '),o=seen.get(id)
+      const words=[t,a,...f,...m,...g].concat([a,...f,...m,...g].map(n=>H.o?.[n]||''),INS[i],s.map(x=>STY[x]),y.map(x=>TYP[x]),WK[w]).join(' '),o=seen.get(id)
       if(o){o.s=[...new Set([...o.s,...s])];o.by=b;if(o.i!=i)o.j=i;o.k+=' '+plain(words);if(o.w<0)o.w=w;if(!o.m.length)o.m=m;return}
       const q={x:b?null:H.v?.[n],g,b:arr,id,t,a,i,s,c,y,f,m,l,w,v:norm(f[0]||a),bx:b,at:[b,n],r:(n+.5)/A.length,k:plain(words),z:plain(a+' '+t).replaceAll(' ','')};seen.set(id,q);L.push(q)})}
   L.sort((a,b)=>a.r-b.r);L.forEach((t,n)=>t.r=n+1);ROWS=L.map(t=>t.at);all=L}

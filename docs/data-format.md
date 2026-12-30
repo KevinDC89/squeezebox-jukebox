@@ -23,7 +23,7 @@ One row per track: `[id, title, artist, instrument, [styles], kind, [forms]]`
 | Key | Meaning |
 |---|---|
 | `n` | all names of people and groups |
-| `w` | titles of pieces that link "other versions" |
+| `w` | titles of pieces that link "other versions"; the search reads them too |
 | `r` | one row per track, in the same order as `tracks.json` |
 | `c` | positions in `n` of the composers in the Composer menu |
 | `o` | words of other spellings, for the search only: `{name: "words"}`; made by `tools/same_names.py` |

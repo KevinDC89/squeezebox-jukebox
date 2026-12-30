@@ -796,7 +796,7 @@ const start=async(d={})=>{
     const [r,u]=await Promise.all([get('tracks.json'),get('people.json')]);if(!r.ok||!u.ok)throw 0
     const H=await u.json();WK=H.w;KC=new Set(H.c.map(x=>H.n[x]))
     if($('com').length<3)$('com').insertAdjacentHTML('beforeend',[...KC].map(n=>`<option>${esc(n)}</option>`).join(''))
-    all=(await r.json()).map(([id,t,a,i,s,c,y],n)=>{const [f0,m0,l,w,g0,b]=H.r[n],f=f0?f0.map(x=>H.n[x]):[a],m=m0.map(x=>H.n[x]),g=g0.map(x=>H.n[x]);return {x:H.v?.[n],g,b,id,t,a,i,s,c,y,f,m,l,w,v:norm(f[0]||a),r:n+1,k:plain([t,a,...f,...m,...[a,...f,...m,...g].map(n=>H.o?.[n]||''),...g,INS[i],...s.map(x=>STY[x]),...y.map(x=>TYP[x])].join(' ')),z:plain(a+' '+t).replaceAll(' ','')}})
+    all=(await r.json()).map(([id,t,a,i,s,c,y],n)=>{const [f0,m0,l,w,g0,b]=H.r[n],f=f0?f0.map(x=>H.n[x]):[a],m=m0.map(x=>H.n[x]),g=g0.map(x=>H.n[x]);return {x:H.v?.[n],g,b,id,t,a,i,s,c,y,f,m,l,w,v:norm(f[0]||a),r:n+1,k:plain([t,a,...f,...m,...[a,...f,...m,...g].map(n=>H.o?.[n]||''),...g,INS[i],...s.map(x=>STY[x]),...y.map(x=>TYP[x]),WK[w]].join(' ')),z:plain(a+' '+t).replaceAll(' ','')}})
     typs()
     for(const t of all)if(yt(t))PV.set(vid(t),(PV.get(vid(t))||0)+1)
     for(const t of all)if(t.w>=0)BY.has(t.w)?BY.get(t.w).push(t):BY.set(t.w,[t])
