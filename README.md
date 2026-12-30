@@ -2,8 +2,8 @@
 
 [The Music Jukebox](https://music-jukebox.gtschlckx.be/) is a free, searchable collection of links to recordings on YouTube, Spotify and Deezer. It searches three pages at once, which also work on their own:
 
-- [The Squeezebox Jukebox](https://music-jukebox.gtschlckx.be/squeezebox/): a collection of 233,041 links to recordings of accordion, bandoneon, bayan, melodeon, concertina, sanfona, harmonica, melodica, harmonium, sheng and khaen, with pipe organ and hurdy-gurdy.
-- [The Plucky Jukebox](https://music-jukebox.gtschlckx.be/plucky/): 42,217 recordings of guitar, lute, theorbo, mandolin, banjo, harp, harpsichord, oud, kora, sitar, pipa, koto and other plucked strings.
+- [The Squeezebox Jukebox](https://music-jukebox.gtschlckx.be/squeezebox/): a collection of 232,970 links to recordings of accordion, bandoneon, bayan, melodeon, concertina, sanfona, harmonica, melodica, harmonium, sheng and khaen, with pipe organ and hurdy-gurdy.
+- [The Plucky Jukebox](https://music-jukebox.gtschlckx.be/plucky/): 41,978 recordings of guitar, lute, theorbo, mandolin, banjo, harp, harpsichord, oud, kora, sitar, pipa, koto and other plucked strings.
 - [The Windy Jukebox](https://music-jukebox.gtschlckx.be/windy/): 68,715 recordings of clarinet, oboe, flute, recorder, bassoon, saxophone, trumpet, trombone, horn, bagpipes, duduk, shakuhachi and other wind instruments.
 
 The site is static: no server and no build step. A self-hosted [GoatCounter](https://www.goatcounter.com) counts visits. The music itself stays on YouTube, Spotify or Deezer.
