@@ -117,7 +117,7 @@ li i.no{display:block;width:fit-content;margin:3px 0 5px!important;white-space:n
 </style>
 <main>
 <div class="w tools" role="group" aria-labelledby="fh">
-<div class="fh"><strong id="fh">Filters</strong><button id="nofil" disabled>Clear filters</button><button id="prevs" hidden>Previous search</button><p id="multi">Choose more than one dance, composer or instrument to see tracks with any of them. For dances and composers you can switch from Or to And (+): then every choice must match.</p><div id="mixf" role="group" aria-label="How to combine the labels and filters" hidden><span>Labels and filters</span><button data-l="0">And (+)</button><button data-l="2" hidden>Per filter</button><button data-l="1">Or</button></div><div id="altf" hidden></div><p id="fitn" role="status" hidden>The lists of dances, composers and instruments now show only what fits your other choices.</p></div>
+<div class="fh"><strong id="fh">Filters</strong><button id="nofil" disabled>Clear filters</button><button id="prevs" hidden>Previous search</button><p id="multi">Choose more than one dance, composer or instrument to see tracks with any of them. For dances and composers you can switch from Or to And (+): then every choice must match.</p><div id="mixf" role="group" aria-label="How to combine the labels and filters"><span>Labels and filters</span><button data-l="0">And (+)</button><button data-l="2">Per filter</button><button data-l="1">Or</button></div><div id="altf" hidden></div><p id="fitn" role="status" hidden>The lists of dances, composers and instruments now show only what fits your other choices.</p></div>
 <div class="fd"><div><label for="dan">Dance or form</label><button data-c="dan" aria-label="Clear Dance or form" hidden>Clear</button></div><select id="dan"><option value="">All dances and forms</option></select></div>
 <div class="fd"><div><label for="com">Composer</label><button data-c="com" aria-label="Clear Composer" hidden>Clear</button></div><select id="com"><option value="">All composers</option><option value="any">Any well-known composer</option></select></div>
 <div class="fd"><div><label for="ins">Instrument</label><button data-c="ins" aria-label="Clear Instrument" hidden>Clear</button></div><select id="ins"><option value="">All instruments</option></select></div>
@@ -404,7 +404,7 @@ function calc(){
   const D=[0,1,2,3].map(k=>G.filter(x=>dim(x)==k)),ok=(t,k)=>!D[k].length||(every&&k!=1?D[k].every(x=>t.s.includes(x)):D[k].some(x=>t.s.includes(x)))
   NOW=[fix,t=>[0,1,2,3].every(k=>ok(t,k)),PD]
   cnt=STY.map(()=>0);view=[]
-  for(const t of base){const f=[0,1,2,3].filter(k=>!ok(t,k));if(loose||alt){let any=false,both=true,n=0;KN.forEach((k,i)=>{const p=i?PD[i-1]:G.length;if(!p)return;const v=i?p(t):!f.length;if(loose||alt[k])any||=v;else{n++;both&&=v}});if(any||n&&both)view.push(t);for(const x of t.s)cnt[x]++;continue}if(!f.length)view.push(t);if(f.length<2)for(const x of t.s)if(!f.length||dim(x)==f[0])cnt[x]++}
+  for(const t of base){const f=[0,1,2,3].filter(k=>!ok(t,k));if(loose||alt){let any=false,both=true,n=0;KN.forEach((k,i)=>{const p=i?PD[i-1]:G.length;if(!p)return;const v=i?p(t):!f.length;if(loose||alt[k])any||=v;else{n++;both&&=v}});if(any||n&&both||!G.length&&!PR.length)view.push(t);for(const x of t.s)cnt[x]++;continue}if(!f.length)view.push(t);if(f.length<2)for(const x of t.s)if(!f.length||dim(x)==f[0])cnt[x]++}
   if(lot.length){const S=new Set(lot);view=(document.getElementById('ord')?.value?all.filter(t=>S.has(t)):lot).filter(t=>!gone.has(t.id))}   // lot: the fifty random tracks, or empty
   if(ver>=0)view=(BY.get(ver)||[]).filter(t=>!gone.has(t.id))
   if(who)view=by(who.r)
@@ -440,14 +440,13 @@ const others=t=>t.w<0?0:BY.get(t.w).filter(x=>x.v!=t.v&&!gone.has(x.id)).length
 let plus={};const MULTI=['dan','com','ins'],was={}
 const vals=id=>{const v=$(id).value;return v===''?[]:[...(plus[id]?.v===v?plus[id].x:[]),v]}
 const nameOf=(id,v)=>id=='dan'?T(TYP[v]):id=='ins'?T(INS[v]):v=='any'?T('Well-known composers'):v
-// loose: a track needs only one of labels, dance, composer and instrument. It switches itself off when fewer than two of these are in use.
-const kinds=()=>[sel.size,...MULTI.map(i=>$(i).value)].filter(Boolean).length
-const how=id=>plus[id]?.a&&vals(id).length>1?'every':'some',joint=id=>how(id)=='every'?' + ':T(' or ')
-const add=id=>{const v=$(id).value,a=(was[id]||[]).length>1&&!!plus[id]?.a;plus[id]=v===''||v=='any'?null:{v,a,x:(was[id]||[]).filter(x=>x!==v&&x!='any')}}
+// loose: a track needs only one of labels, dance, composer and instrument. The buttons are always visible, so that they can be found and set beforehand.
+const all2=id=>!!plus[id]?.a&&plus[id].v===$(id).value,how=id=>all2(id)&&vals(id).length>1?'every':'some',joint=id=>how(id)=='every'?' + ':T(' or ')
+const add=id=>{const v=$(id).value,a=!!plus[id]?.a&&plus[id].v===was[id]?.at(-1);plus[id]=v===''||v=='any'?null:{v,a,x:(was[id]||[]).filter(x=>x!==v&&x!='any')}}
 const drop=(id,v)=>{const l=vals(id).filter(x=>x!==v),n=l.pop()??'';$(id).value=n;plus[id]={v:n,x:l,a:!!plus[id]?.a}}
-const chips=()=>{for(const id of MULTI){const l=vals(id),c=$(id+'c');was[id]=l;c.setAttribute('aria-label',document.querySelector(`label[for=${id}]`).textContent);c.hidden=l.length<2;c.innerHTML=l.length<2?'':(id=='ins'?'':`<span class="aa" role="group" aria-label="${T('How to combine the choices')}"><button data-a="1" aria-pressed="${how(id)=='every'}">${T('And (+)')}</button><button data-a="0" aria-pressed="${how(id)=='some'}">${T('Or')}</button></span>`)+l.map(v=>`<button data-v="${esc(v)}" aria-label="${esc(T('Remove {x}',{x:nameOf(id,v)}))}">${esc(nameOf(id,v))} <span aria-hidden="true">×</span></button>`).join('')}}
+const chips=()=>{for(const id of MULTI){const l=vals(id),c=$(id+'c');was[id]=l;c.setAttribute('aria-label',document.querySelector(`label[for=${id}]`).textContent);c.hidden=!l.length||/^(any|sure)$/.test(l[0])||id=='ins'&&l.length<2;c.innerHTML=c.hidden?'':(id=='ins'?'':`<span class="aa" role="group" aria-label="${T('How to combine the choices')}"><button data-a="1" aria-pressed="${all2(id)}">${T('And (+)')}</button><button data-a="0" aria-pressed="${!all2(id)}">${T('Or')}</button></span>`)+(l.length<2?[]:l).map(v=>`<button data-v="${esc(v)}" aria-label="${esc(T('Remove {x}',{x:nameOf(id,v)}))}">${esc(nameOf(id,v))} <span aria-hidden="true">×</span></button>`).join('')}}
 for(const id of MULTI){const c=document.createElement('div');c.id=id+'c';c.className='ch';c.hidden=true;c.setAttribute('role','group');$(id).parentNode.append(c)
-  c.onclick=e=>{const a=e.target.closest('[data-a]')?.dataset.a;if(a){plus[id].a=a=='1';reset();c.querySelector(`[data-a="${a}"]`).focus({preventScroll:true});return}const b=e.target.closest('[data-v]');if(!b)return;keep();drop(id,b.dataset.v);reset();(c.querySelector('[data-v]')||$(id)).focus({preventScroll:true})}}
+  c.onclick=e=>{const a=e.target.closest('[data-a]')?.dataset.a;if(a){const l=vals(id);plus[id]={v:l.pop(),x:l,a:a=='1'};reset();c.querySelector(`[data-a="${a}"]`).focus({preventScroll:true});return}const b=e.target.closest('[data-v]');if(!b)return;keep();drop(id,b.dataset.v);reset();(c.querySelector('[data-v]')||$(id)).focus({preventScroll:true})}}
 
 const label=()=>who?`${who.n} (${T(ROLE[who.r])})`:ver>=0?T('Versions of “{x}”',{x:WK[ver]}):lot.length?T('Random tracks'):[...((W=>{if(!loose&&!alt)return W;const A=W.filter((x,i)=>x&&!loose&&!alt[KN[i]]),O=W.filter((x,i)=>x&&(loose||alt[KN[i]]));return [[A.length>1&&O.length?`(${A.join(' + ')})`:A.join(' + '),...O].filter(Boolean).join(T(' or '))]})([sty(),vals('dan').map(v=>nameOf('dan',v)).join(joint('dan')),vals('com').map(v=>nameOf('com',v)).join(joint('com')),vals('ins').map(v=>nameOf('ins',v)).join(T(' or '))])),$('arr').value&&($('arr').value=='all'?T('arrangements'):T('named arrangers')),$('q').value.trim()+[...new Set(terms($('q').value).flatMap(x=>x.m?x.m.i:[]))].map((x,n)=>(n?T(' or '):' = ')+T(INS[x]).replace(/ ?[(（].*/,'')).join('')].filter(Boolean).join(', ')
 // One record: a row of the list, also shown in the suggestion form when a link is listed already
@@ -510,7 +509,6 @@ const most=L=>{const c=new Map();for(const x of L)c.set(x,(c.get(x)||0)+1);const
 const alline=()=>{const [n,,y]=AL?.a[who.i]||[who.n],by1=view.length?most(view.map(t=>t.f[0]||t.a)):'';return `<span><b>${esc(n)}</b>${[by1,y].filter(Boolean).map(x=>', '+esc(x)).join('')}</span>`}
 function draw(){
   svFit()
-  if(kinds()<2)loose=false;if(kinds()<3)alt=null
   calc();const real=NOW,left=single&&ver<0&&(who?who.r!='a':!lot.length)?view.length-(view=once(view)).length:0;onceNote(left);lkline();page=Math.max(0,Math.min(page,Math.ceil(view.length/50)-1))
   const a=page*50,cut=view.slice(a,a+50)
   $('where').textContent=view.length?T('{x}: {a}–{b} of {n}',{a:nf(a+1),b:nf(a+cut.length),n:nf(view.length),x:label()||T('All tracks')}):T('No tracks match')
@@ -529,8 +527,8 @@ function draw(){
   $('subs').innerHTML=show.map(g=>`<div><b>${esc(T(GRP[g][0]))}</b>${ids(g).map(i=>`<button data-v="${i}" aria-pressed="${sel.has(i)}"${cnt[i]?'':' class="z"'}>${esc(T(STY[i]))} <span>${nf(cnt[i])}</span></button>`).join('')}</div>`).join('')
   $('wide').textContent=T(wide?'Hide the overview':'Show all periods and styles');$('wide').setAttribute('aria-expanded',wide)
   $('every').hidden=!wide&&!sel.size;$('every').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',(b.dataset.e=='1')==every))
-  $('mixf').hidden=kinds()<2;$('mixf').querySelectorAll('[data-l]').forEach(b=>{b.hidden=b.dataset.l=='2'&&kinds()<3;b.setAttribute('aria-pressed',b.dataset.l==(alt?2:+loose))})
-  $('altf').hidden=!alt;$('altf').innerHTML=!alt?'':KN.filter(k=>k=='sel'?sel.size:$(k).value).map(k=>{const n=esc(k=='sel'?T('Labels'):document.querySelector(`label[for=${k}]`).textContent);return `<span class="aa" role="group" aria-label="${n}"><b>${n}</b><button data-k="${k}" data-o="0" aria-pressed="${!alt[k]}">${T('And (+)')}</button><button data-k="${k}" data-o="1" aria-pressed="${!!alt[k]}">${T('Or')}</button></span>`}).join('')+`<p>${T('Filters set to And (+) must match together. A filter set to Or is enough on its own.')}</p>`
+  $('mixf').querySelectorAll('[data-l]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.l==(alt?2:+loose)))
+  $('altf').hidden=!alt;$('altf').innerHTML=!alt?'':KN.map(k=>{const n=esc(k=='sel'?T('Labels'):document.querySelector(`label[for=${k}]`).textContent);return `<span class="aa" role="group" aria-label="${n}"><b>${n}</b><button data-k="${k}" data-o="0" aria-pressed="${!alt[k]}">${T('And (+)')}</button><button data-k="${k}" data-o="1" aria-pressed="${!!alt[k]}">${T('Or')}</button></span>`}).join('')+`<p>${T('Filters set to And (+) must match together. A filter set to Or is enough on its own.')}</p>`
   chips();$('nofil').disabled=!['ins','typ','dan','com','arr'].some(i=>$(i).value);document.querySelectorAll('[data-c]').forEach(b=>b.hidden=!$(b.dataset.c).value);$('nosty').disabled=!sel.size;$('none').disabled=$('nil').disabled=!lot.length&&!sel.size&&ver<0&&!who&&!['q','ins','typ','dan','com','arr'].some(i=>$(i)?.value)
   $('tot').textContent=nf(all.length);$('cur').textContent=T('({n} tracks)',{n:nf(view.length)})
   $('msg').innerHTML=gone.size?`<span>${T('{n} hidden.',{n:nf(gone.size)})}</span>${last?`<button id="undo">${T('Undo last')}</button>`:''}<button id="back">${T('Restore all')}</button>`:''
@@ -557,11 +555,11 @@ const showPast=()=>{const o=past.at(-1);$('prevs').hidden=!o;$('prevs').title=o?
 document.addEventListener('click',e=>{if(e.target.closest?.('#none,#nosty,#nofil,#open,[data-c]'))keep()},true)
 {let was='';$('q').addEventListener('input',()=>{const v=$('q').value;if(!v&&was.length>1)keep(was);was=v})}
 $('prevs').onclick=()=>{const o=past.pop();if(!o)return;$('q').value=o.q;FL.forEach((i,k)=>$(i).value=o.f[k]);plus=o.mo;sel=new Set(o.s);({every,loose,alt,lot,ver,who,from,page}=o);draw();showPast();$('where').focus({preventScroll:true})}
-$('nofil').onclick=()=>{['ins','typ','dan','com','arr'].forEach(i=>$(i).value='');reset();$('dan').focus({preventScroll:true})}
+$('nofil').onclick=()=>{['ins','typ','dan','com','arr'].forEach(i=>$(i).value='');loose=false;alt=null;reset();$('dan').focus({preventScroll:true})}
 document.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{const c=$(b.dataset.c);c.value='';reset();c.focus({preventScroll:true})})
 $('nosty').onclick=()=>{sel.clear();every=false;reset();$('q').focus({preventScroll:true})}
 $('nil').onclick=()=>$('none').click()
-$('none').onclick=()=>{['q','ins','typ','dan','com','arr'].forEach(i=>$(i)&&($(i).value=''));sel.clear();every=false;reset();const t=document.querySelector('.tools');if(t.getBoundingClientRect().top<0)t.scrollIntoView();$('where').focus({preventScroll:true})}
+$('none').onclick=()=>{['q','ins','typ','dan','com','arr'].forEach(i=>$(i)&&($(i).value=''));sel.clear();every=loose=false;alt=null;reset();const t=document.querySelector('.tools');if(t.getBoundingClientRect().top<0)t.scrollIntoView();$('where').focus({preventScroll:true})}
 const turn=n=>{page+=n;draw();document.querySelector('.tools').scrollIntoView()}
 $('prev').onclick=()=>turn(-1);$('next').onclick=()=>turn(1)
 $('mix').onclick=()=>{if(lot.length&&ver<0&&!who)return lucky();seed=1+Math.floor(Math.random()*2e9);page=0;draw()}
@@ -571,7 +569,7 @@ $('list').onclick=$('sugs').onclick=e=>{const w=e.target.dataset?.w,x=e.target.d
 const open=(d,li)=>{const f=who||ver>=0;who={r:d.p,n:d.n,i:+d.i,id:f?who?.id:li?.querySelector('[data-x]').dataset.x,r0:f?who?.r0:d.p};if(!f)from=page;ver=-1;page=0;draw();document.querySelector('.tools').scrollIntoView();$('all').focus({preventScroll:true})}
 for(const x of ['list','sugs'])$(x).addEventListener('click',e=>{const b=e.target.closest('[data-p]');if(b)open(b.dataset,b.closest('li'))})
 $('roles').onclick=e=>{const b=e.target.closest('[data-p]');if(b)open(b.dataset)}
-$('miss').onclick=e=>{if(e.target.id=='open'){['ins','dan','typ','com','arr'].forEach(i=>$(i).value='');sel.clear();every=false;reset()}}
+$('miss').onclick=e=>{if(e.target.id=='open'){['ins','dan','typ','com','arr'].forEach(i=>$(i).value='');sel.clear();every=loose=false;alt=null;reset()}}
 $('msg').onclick=e=>{if(e.target.id=='undo')gone.delete(last);else if(e.target.id=='back')gone.clear();else return;last=null;save();draw()}
 
 
@@ -762,7 +760,7 @@ $('form2').onclick=()=>$('toforms').onclick()
 $('comp2').onclick=()=>$('tocomp').onclick()
 document.querySelectorAll('.back').forEach(b=>b.onclick=()=>{show(false);$('tonames').focus()})
 document.querySelector('.jump').onclick=e=>{const a=e.target.closest('a');if(a){e.preventDefault();$(a.hash.slice(1)).scrollIntoView()}}
-$('names').addEventListener('click',e=>{const b=e.target.closest('[data-n]');if(!b)return;show(false);for(const i of ['ins','typ','dan','com','arr'])$(i).value='';sel.clear();every=false;$('q').value=b.dataset.n;reset();$('where').scrollIntoView({block:'center'})})}
+$('names').addEventListener('click',e=>{const b=e.target.closest('[data-n]');if(!b)return;show(false);for(const i of ['ins','typ','dan','com','arr'])$(i).value='';sel.clear();every=loose=false;alt=null;$('q').value=b.dataset.n;reset();$('where').scrollIntoView({block:'center'})})}
 
 // ===== Page: composers by period (composers.json) =====
 {const X={"born":"b. ","dec":"Born in the ","des":"s","c":"composers","f":"with recordings","wk":"Works, treatises and collections","wh":["Work or collection","Date","Type","Place","Composer"],"none":"Nothing found.","unk":"abbreviated name or uncertain dates","ty":{"H":"manuscript","D":"print","T":"treatise or theory","A":"anonymous repertoire","V":"collection"},"rec":"recordings","rec1":"recording","err":"The composers did not load. Reload the page to try again.","vs":"to","noy":"without a usable birth year are only in the list."},num=n=>nf(n)
@@ -799,7 +797,7 @@ document.querySelector('.cback').onclick=()=>{cshow(false);$('tocomp').focus()}
 $('cq').oninput=()=>C&&comps()
 $('comps').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!C)return;const d=b.dataset
   if('cp' in d){per=d.cp;comps();document.querySelector(`[data-cp="${per}"]`).focus()}else if(d.cv){cv=d.cv;comps()}else if(b.id=='conly'){only=!only;comps()}
-  else if(d.cn){cshow(false);for(const i of ['ins','typ','dan','arr'])$(i).value='';$('q').value='';sel.clear();every=false;seed=0;plus={};if(![...$('com').options].some(o=>o.value==d.cn))$('com').insertAdjacentHTML('beforeend',`<option>${esc(d.cn)}</option>`);$('com').value=d.cn;reset();$('where').scrollIntoView({block:'center'})}})}
+  else if(d.cn){cshow(false);for(const i of ['ins','typ','dan','arr'])$(i).value='';$('q').value='';sel.clear();every=loose=false;alt=null;seed=0;plus={};if(![...$('com').options].some(o=>o.value==d.cn))$('com').insertAdjacentHTML('beforeend',`<option>${esc(d.cn)}</option>`);$('com').value=d.cn;reset();$('where').scrollIntoView({block:'center'})}})}
 
 // ===== Page: dances and forms (forms.json) =====
 {const X={"k":{"d":"Dances","s":"Songs","f":"Forms","g":"Genres"},"one":{"d":"dance","s":"song","f":"form","g":"genre"},"all":"All","only":"Only with recordings","rec":"recordings","rec1":"recording","of":"kinds","none":"Nothing found.","err":"The explanations did not load. Reload the page to try again.","loc":"en"};let F=null,kind='',only=false;const cnt=new Map(),num=n=>nf(n),reg=x=>x.split(/( and (?:the )?|; also | \(|\))/).map((p,i)=>i%2?({' (':' (',')':')'})[p]??T(p.startsWith(' and')?' and ':p):T(p)).join(''),met=x=>x.replace(/ or | and |changing|free|varies/g,w=>T(w)),als=x=>x.replace(/^also /,()=>T('also')+' ').replace(' or ',()=>T(' or '))
@@ -824,7 +822,7 @@ $('fq').oninput=()=>F&&forms()
 for(const x of ['list','sugs'])$(x).addEventListener('click',e=>{const f=e.target.dataset?.f;if(f)fopen(f)})
 $('forms').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!F)return;const d=b.dataset
   if('fk' in d){kind=d.fk;forms();document.querySelector(`[data-fk="${kind}"]`).focus()}else if(b.id=='fonly'){only=!only;forms()}
-  else if(d.ff){fshow(false);for(const i of ['ins','typ','com','arr'])$(i).value='';$('q').value='';sel.clear();every=false;seed=0;plus={};$('dan').value=d.ff;reset();$('where').scrollIntoView({block:'center'})}})}
+  else if(d.ff){fshow(false);for(const i of ['ins','typ','com','arr'])$(i).value='';$('q').value='';sel.clear();every=loose=false;alt=null;seed=0;plus={};$('dan').value=d.ff;reset();$('where').scrollIntoView({block:'center'})}})}
 // ===== Page: tempo and playing terms (terms.json) =====
 // terms.json: [term, abbreviation or sign, group, beats per minute, explanation, 1 if the term itself is translated]. OT: the same in other languages.
 {const TG={"t":"Tempo","c":"Changes of tempo","d":"Loudness","a":"Articulation","m":"Character","o":"Ornaments","b":"On plucked strings","r":"Repeats and route","w":"Small words"},OT=[["Lento","Lent","Langsam","Медленно"],["Andante","Allant","Gehend","Неторопливо"],["Moderato","Modéré","Mäßig","Умеренно"],["Allegro","Vite","Schnell","Скоро"],["Vivace","Vif","Lebhaft","Живо"],["Presto","Très vite","Sehr schnell","Очень быстро"],["Accelerando","En accélérant","Schneller werdend","Ускоряя"],["Ritardando","En ralentissant","Langsamer werdend","Замедляя"],["Ritenuto","Retenu","Zurückhaltend","Сдерживая"],["A tempo","Au mouvement","Im Tempo","В темпе"],["Crescendo","En augmentant","Lauter werdend","Усиливая"],["Diminuendo","En diminuant","Leiser werdend","Затихая"],["Cantabile","Chantant","Gesangvoll","Певуче"],["Dolce","Doux","Zart","Нежно"],["Tranquillo","Calme","Ruhig","Спокойно"],["Energico","Énergique","Kräftig","Энергично"]];let M=null,kind='',at=0
