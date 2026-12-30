@@ -19,6 +19,7 @@ class Quiet(http.server.SimpleHTTPRequestHandler):
 
 
 server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), functools.partial(Quiet, directory=str(TOP)))
+server.handle_error = lambda *a: None  # a page that is left while its data load
 threading.Thread(target=server.serve_forever, daemon=True).start()
 home = f"http://127.0.0.1:{server.server_port}/"
 url, words = home + (FOLDER[PAGE] and FOLDER[PAGE] + "/"), SETTINGS["test"]
@@ -139,6 +140,29 @@ with sync_playwright() as p:
         page.set_viewport_size({"width": 360, "height": 800})
         need(page.evaluate("document.documentElement.scrollWidth<=innerWidth"), "home is too wide at 360px")
         print(lang, "|", page.title(), "|", where())
+
+    # The language goes along to the other jukeboxes, whatever happens: a click before the page is ready, a language file that does not
+    # load, a new choice followed by the back button. The browser itself is English here.
+    waiting = []
+    for k, case in enumerate(("a click at once", "a language file that fails", "back after a new choice")):
+        tab = p.chromium.launch().new_context(locale="en-GB").new_page()
+        tab.route(lambda u: not u.startswith(home), lambda r: r.abort())
+        if k == 1: tab.route(url + "lang/nl.json*", lambda r: r.abort())
+        if k == 0: tab.route(url + "lang/nl.json*", lambda r: waiting.append(r))  # no answer until the click
+        tab.goto(url + "?lang=nl", wait_until="domcontentloaded")
+        if k: tab.wait_for_function("document.querySelectorAll('#list li').length>5", timeout=120000)
+        tab.locator(".sib a").nth(k).click(); tab.wait_for_url(lambda u: u.split("?")[0] != url, wait_until="domcontentloaded")
+        while waiting: waiting.pop().abort()
+        nl = "document.documentElement.lang=='nl'&&document.querySelector('#lang').value=='nl'"
+        try:
+            tab.wait_for_function(nl, timeout=30000)
+            if k == 2:
+                tab.select_option("#lang", "fr"); tab.wait_for_function(nl.replace("nl", "fr")); tab.go_back(wait_until="domcontentloaded")
+                tab.wait_for_function(nl.replace("nl", "fr"), timeout=30000)
+                if not all(x.endswith("?lang=fr") for x in tab.locator(".sib a").evaluate_all("l=>l.map(a=>a.href)")): raise Exception
+        except Exception:
+            problems.append(f"the language is lost between two pages: {case}, {tab.url}")
+        tab.context.browser.close()
 
 for x in problems: print("PROBLEM:", x)
 print("all fine" if not problems else f"{len(problems)} problems")

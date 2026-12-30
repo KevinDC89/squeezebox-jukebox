@@ -704,11 +704,19 @@ $('lang').innerHTML=LANGS.map(([c,n])=>`<option value="${c}">${n}</option>`).joi
 let LQ=0
 // The "await 0" lets the rest of this script run first; without it the English start skipped parts of the page
 // The canonical address makes the visitor counter count every language as its own page, also when it was chosen automatically
-const setLang=async c=>{const n=++LQ;$('canon').href='https://music-jukebox.gtschlckx.be/plucky/?lang='+c;let d={};if(c!='en')try{const r=await get(`lang/${c}.json`);if(!r.ok)throw 0;d=await r.json()}catch{c='en'}
-  await 0;if(n!=LQ)return;TR=d;LG=c;$('lang').value=c;paint();document.querySelectorAll('.sib a').forEach(a=>a.search='?lang='+c)}
-$('lang').onchange=()=>{const c=$('lang').value;try{localStorage.setItem('lang',c)}catch{}history.replaceState(null,'','?lang='+c);setLang(c)}
-const first=()=>{let c=new URLSearchParams(location.search).get('lang')||'';if(LANGS.some(x=>x[0]==c))return c;try{c=localStorage.getItem('lang')||''}catch{}if(LANGS.some(x=>x[0]==c))return c
+// The other jukeboxes open in the same language: the links get it at once, before its file has loaded, and also when that fails
+const carry=c=>document.querySelectorAll('.sib a').forEach(a=>a.search='?lang='+c)
+const isLang=c=>LANGS.some(x=>x[0]==c)?c:'',saved=s=>{try{return isLang(self[s].getItem('lang'))}catch{return ''}},keepLang=(s,c)=>{try{self[s].setItem('lang',c)}catch{}}
+const langFile=c=>get(`lang/${c}.json`).catch(()=>0).then(r=>r.ok?r:fetch(`lang/${c}.json`,{cache:'force-cache'})).then(r=>{if(!r.ok)throw 0;return r.json()})
+let WL=''   // the wanted language; LG is the one on the page, English when the file does not load
+const setLang=async c=>{const n=++LQ;WL=c;$('canon').href='https://music-jukebox.gtschlckx.be/plucky/?lang='+c;carry(c);keepLang('sessionStorage',c);let d={};if(c!='en')try{d=await langFile(c)}catch{c='en'}
+  await 0;if(n!=LQ)return;TR=d;LG=c;$('lang').value=c;paint();carry(WL)}
+$('lang').onchange=()=>{const c=$('lang').value;keepLang('localStorage',c);history.replaceState(null,'','?lang='+c);setLang(c)}
+// ?lang= in the address, otherwise the last choice, otherwise the language of the browser. After the back button: the language of a moment ago
+const first=()=>{const u=isLang(new URLSearchParams(location.search).get('lang')),s=performance.getEntriesByType('navigation')[0]?.type=='back_forward'?saved('sessionStorage'):'',c=s||u||saved('localStorage')
+  if(s&&s!=u)history.replaceState(null,'','?lang='+s+location.hash);if(u&&!saved('localStorage'))keepLang('localStorage',u);if(c)return c
   for(const l of navigator.languages||[navigator.language||'en']){const x=l.toLowerCase(),k=/^zh-(tw|hk|mo|hant)/.test(x)?'tw':x=='pt-br'?'br':x.slice(0,2);if(LANGS.some(y=>y[0]==k))return k}return 'en'}
+addEventListener('pageshow',e=>{const c=e.persisted&&saved('sessionStorage');if(c&&c!=WL){history.replaceState(null,'','?lang='+c+location.hash);setLang(c)}})
 // Joins tracks.json and people.json by position; see CLAUDE.md for both formats
 const start=async(d={})=>{
   const LP=setLang(d.lang||first())

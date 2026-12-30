@@ -30,7 +30,7 @@ There is no framework, and no build step apart from the joint page. The `index.h
 - The script is the same on the three pages, apart from the picture at the top. A change to a function or a shared text belongs in all three `index.html` files, and in the `lang/` folders of all three.
 - The picture at the top sounds when touched: keys, bass buttons and folds on the accordion, the strings on the Plucky Jukebox, the drawn instrument on the Windy Jukebox. The first touch switches the sound on, the button `#snd` switches it off.
 - The Plucky and Windy Jukebox have no "Accordion not confirmed" and no "Recommended" group; their picture has 14 strings or keys, so `GRP` needs exactly 14 groups.
-- The links at the top (`.sib`) take the chosen language along. A recording with accordion and guitar or clarinet may be listed on two pages.
+- The links at the top (`.sib`) take the chosen language along. `carry()` sets it at once, before the language file has loaded, and keeps the wanted language (`WL`) when that file fails; after the back button the language of a moment ago (`sessionStorage`) counts, not the one in the address. `localStorage` only holds a choice in the menu, or the first language someone came in with. `test_site.py` tries all this. A recording with accordion and guitar or clarinet may be listed on two pages.
 - After a change to shared tools or texts, run `check.py` and `test_site.py` for all three pages.
 
 ## The joint page

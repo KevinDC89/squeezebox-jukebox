@@ -199,7 +199,7 @@ rep("localStorage.setItem('gone',", "localStorage.setItem('gone-all',")
 i = h.index('<nav class="jump" aria-label="Go to">')
 h = h[:i] + f"<p>{own('The names of plucked strings and wind instruments have pages of their own:')} " + ", ".join(
     f'<a class="nmx" href="{p}/#names">{n}</a>' for p, n in BOXES[1:]) + "</p>\n" + h[i:]
-rep(".forEach(a=>a.search='?lang='+c)}", ".forEach(a=>a.search='?lang='+c);document.querySelectorAll('.nmx').forEach(a=>a.search='?lang='+c)}")
+rep("document.querySelectorAll('.sib a')", "document.querySelectorAll('.sib a,.nmx')")
 rep("</style></head><body>", ".nmx{color:inherit;font-weight:600}</style></head><body>")
 
 # lists
