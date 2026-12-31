@@ -14,4 +14,4 @@ The commands work on the Squeezebox Jukebox. For a sister page add `--page pluck
 - "Video unavailable": `python3 tools/regions.py ID` tells whether YouTube blocks it in some countries or everywhere. Add `--write` to save that; the page then opens a search for visitors in those countries. Withdrawn everywhere: look for the same recording on another release first.
 - Removing: `python3 tools/edit_track.py ID --remove --write`. It keeps both files and `v` in step. Never delete rows by hand, and confirm the list with the maintainer first.
 
-Finish with `python3 tools/check.py`.
+Finish with `python3 tools/check.py` and `python3 tools/build_new.py --start`.

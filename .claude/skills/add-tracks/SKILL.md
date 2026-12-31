@@ -23,6 +23,6 @@ The maintainer may paste suggestions from visitors (`suggestion: youtu.be/... | 
 5. `python3 tools/add_tracks.py new.json` shows the result. Look closely at "new names": a different spelling of an existing person splits their list in two (join them with `tools/same_names.py`, see `correct-credits`). Then repeat with `--write`.
 6. For album tracks: `python3 tools/albums.py --write` looks up the album titles.
 7. `python3 tools/regions.py --last N --write` (N = the number of new tracks) looks up in which countries they do not play.
-8. `python3 tools/check.py`, then report how many were added, what was left out and why. Push only when asked.
+8. `python3 tools/check.py` and `python3 tools/build_new.py --start` (first screen and piece of the day of the new version), then report how many were added, what was left out and why. Push only when asked.
 
 Add what was asked. If the search finds much more, say how many and ask first.
