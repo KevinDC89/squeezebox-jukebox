@@ -47,3 +47,7 @@ dialog{color:var(--ink);background:var(--bg);border:0;padding:0}dialog::backdrop
 .top .pw{display:block;padding-block:0 12px}.top #lang option{background:var(--bg);color:var(--ink)}
 @media(max-width:999px){.top #lang{max-width:122px;padding:6px 4px 6px 8px}.top h1{white-space:normal;font-size:clamp(21px,6vw,34px)}}@media(min-width:1000px){.box{--h:26px;--in:26px}}
 @WINDY@@media(min-width:1000px) and (max-width:1339px){.top .w:not(.pw){grid-template-columns:minmax(0,1fr) auto}.top h1{grid-column:1}.top #lang{grid-column:2;justify-self:end}.find{grid-row:3;grid-column:1}.acts{grid-row:3;grid-column:2}}
+/* tablet: more room for the video. Lying down the column beside the list, upright the small player at the bottom */
+@media(min-width:1000px){.pon .cols{grid-template-columns:290px minmax(0,1fr) 500px}}
+@media(min-width:1000px) and (max-width:1339px){.pon .cols{grid-template-columns:236px minmax(0,1fr) clamp(410px,38.5vw,500px)}.pon #filt :is(#mixf,#every)>button{padding-inline:9px}.pon #filt .fh{flex-wrap:wrap}.pon #filt .fh strong{flex:1 0 auto}.pon #grps span{overflow-wrap:anywhere;hyphens:auto}.pon #filt strong{font-size:21px;line-height:1.1}.pon #filt :has(>h3){flex-wrap:wrap}.pon #filt h3{flex:1 0 auto}}
+@media(min-width:600px) and (max-width:999px){#pl.mini{height:236px;grid-template-columns:420px minmax(0,1fr)}#pl.mini #pv{height:236px}#pl.mini #pt{max-height:none}body.mini{padding-bottom:300px}}
