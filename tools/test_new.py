@@ -47,6 +47,8 @@ with sync_playwright() as p:
         x.click("#ppl"); need(x.evaluate("LOG.at(-1)[0]") == "pause", "pause")
         x.evaluate("EV.onError({data:150})"); need(x.is_visible("#pno a"), "no message for a video that does not play here")
         x.click("#pnx"); need(x.is_hidden("#pno"), "the message stays")
+        n = x.evaluate("LOG.length"); x.evaluate("EV.onError({data:150});EV.onError({data:150})"); x.wait_for_timeout(6500)
+        need(x.evaluate("LOG.length") == n and x.is_visible("#pno a"), "runs on through the list when nothing plays"); x.click("#pnx")
         x.click("#psv"); x.click("#pmin"); need(x.evaluate("document.querySelector('#pv').offsetWidth>=200&&document.querySelector('#pv').offsetHeight>=200"), "the small video is under 200 by 200")
         x.click("#pstop"); need(x.is_hidden("#pl"), "stop")
         x.click("#list .hb >> nth=0"); x.click(".dock [data-w=saved]"); x.wait_for_timeout(200); need(rows() == 2, "saved: " + where())

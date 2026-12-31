@@ -41,7 +41,7 @@ const saved2=r=>{if(!full)return tell(T('One moment, the list is still loading.'
 $('tosaved').onclick=()=>saved2('s');$('torecent').onclick=()=>saved2('h')
 const love=id=>{const on=!FAV.includes(id);FAV=on?[id,...FAV]:FAV.filter(x=>x!=id);put('saved',FAV);for(const b of document.querySelectorAll(`[data-h="${CSS.escape(id)}"]`))b.setAttribute('aria-pressed',on);psave();tell(on?T('Saved in this browser.'):T('No longer saved.'))}
 // ===== Player: the video plays in the page; YouTube is loaded only after the first press on play =====
-let Q=[],qi=-1,yp=null,ready=false,blocked=false,wait=0
+let Q=[],qi=-1,yp=null,ready=false,blocked=false,wait=0,bad=0
 const cur=()=>Q[qi],rest=()=>view.slice(page*50,page*50+50).filter(plays)
 const nameT=t=>t.f.filter(Boolean).join(', ')||'-'
 const psave=()=>$('psv').setAttribute('aria-pressed',!!cur()&&FAV.includes(cur().id))
@@ -55,7 +55,7 @@ const run=async()=>{const t=cur();if(!t)return;clearTimeout(wait);$('pno').hidde
   if(blocked)return stopped(T('This page cannot show YouTube videos here.'),t)
   if(ready)return yp.loadVideoById({videoId:vid(t),startSeconds:at0(t)})
   if(yp)return
-  try{yp=1;await api();const now=cur();yp=new YT.Player('yt',{host:'https://www.youtube-nocookie.com',width:'100%',height:'100%',videoId:vid(now),playerVars:{autoplay:1,playsinline:1,rel:0,start:at0(now),hl:pg()},events:{onReady:()=>{ready=true;if(cur()!=now)run();else yp.playVideo()},onStateChange:e=>{if(e.data==0)step(1)},onError:()=>{const x=cur();stopped(T('This video does not play outside YouTube.'),x);wait=setTimeout(()=>cur()==x&&step(1),6000)}}})}
+  try{yp=1;await api();const now=cur();yp=new YT.Player('yt',{host:'https://www.youtube-nocookie.com',width:'100%',height:'100%',videoId:vid(now),playerVars:{autoplay:1,playsinline:1,rel:0,start:at0(now),hl:pg()},events:{onReady:()=>{ready=true;if(cur()!=now)run();else yp.playVideo()},onStateChange:e=>{if(e.data==1)bad=0;if(e.data==0)step(1)},onError:()=>{const x=cur();clearTimeout(wait);if(!x)return;/* three in a row: YouTube plays nothing here, so do not run through the whole list */if(++bad>2){bad=0;return stopped(T('This page cannot show YouTube videos here.'),x)}stopped(T('This video does not play outside YouTube.'),x);wait=setTimeout(()=>cur()==x&&step(1),6000)}}})}
   catch{blocked=true;yp=null;stopped(T('This page cannot show YouTube videos here.'),cur())}}
 const step=n=>{if(qi+n<0||qi+n>=Q.length)return;qi+=n;run()}
 const playL=(L,t)=>{L=one(L);if(!L.length)return tell(T('There are no YouTube tracks in this selection.'));Q=L;qi=Math.max(0,t?L.findIndex(x=>x==t):0);if(!desk.matches&&$('pl').hidden)$('pl').classList.remove('mini');run()}
