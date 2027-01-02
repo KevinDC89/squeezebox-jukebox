@@ -1,4 +1,4 @@
-"""Shared helpers for the maintenance tools. The lists in index.html are the only source of labels.
+"""Shared helpers for the maintenance tools. The lists in tools/pages/ are the only source of labels.
 
 Every tool works on the Squeezebox Jukebox. Add --page plucky or --page windy to work on that page instead.
 --page all is the Music Jukebox on the main address, which joins the three (made by build_all.py, no data of its own).
@@ -19,6 +19,8 @@ if PAGE not in SETTINGS:
     sys.exit("--page must be one of: " + ", ".join(p for p in SETTINGS if p))
 SETTINGS = SETTINGS[PAGE]
 ROOT = TOP / FOLDER[PAGE]
+source = lambda name: TOP / "tools/pages" / f"{name}.html.txt"  # the page from which the public one in new/ is made
+SOURCE = source(FOLDER[PAGE] or "all")
 LANGS = "nl fr de it es pt br ru zh tw ja ko".split()  # English lives in index.html
 
 
@@ -35,7 +37,7 @@ def joined():
     """The data of the three pages in one list, as join() in index.html of the joint page makes it (needed for the checks only)."""
     if JOINED:
         return JOINED
-    html = (TOP / "index.html").read_text(encoding="utf-8")
+    html = source("all").read_text(encoding="utf-8")
     offset, place = json.loads(re.search(r"IO=(\[.*?\])", html)[1]), json.loads(re.search(r"SM=(\[\[.*?\]\])", html)[1])
     rows, seen, works, at, names, number, top, other, sheets, linked = [], {}, [], {}, [], {}, [], {}, [], {}
     pos = lambda n: number.setdefault(n, len(number))
@@ -92,11 +94,11 @@ def save(name, data):
 
 
 def page():
-    return (ROOT / "index.html").read_text(encoding="utf-8")
+    return SOURCE.read_text(encoding="utf-8")
 
 
 def js_list(name, html=None):
-    """Reads `const NAME=[...]` (or an object after `NAME=`) from index.html."""
+    """Reads `const NAME=[...]` (or an object after `NAME=`) from the page in tools/pages/."""
     html = html or page()
     if name == "INS":  # single-quoted list
         body = re.search(r"const INS=\[(.*?)\]\n", html)[1]

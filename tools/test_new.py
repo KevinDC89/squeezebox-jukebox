@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Tries the new version of the four pages (new/) in a real browser: player, saving, links, back button, filters, languages.
+"""Tries the four pages of the site (new/) and the forwarding of old addresses in a real browser: player, saving, links, back button, filters, languages.
 
   python3 tools/test_new.py            needs playwright; YouTube itself is replaced by a stand-in
 """
@@ -89,5 +89,13 @@ with sync_playwright() as p:
             print(name, lang, x.inner_text("h1"), "|", x.inner_text("#where")); x.context.close()
         x = visit(f"new/{name}/?lang=en", 1280, 900)
         need(x.is_visible("#filt") and x.is_visible(".box") and x.is_visible("#often"), "computer"); x.click("#grps [data-s='1']"); x.click("#p50"); x.wait_for_timeout(300); need(x.is_visible("#pl") and not x.errors, "player on a computer"); x.context.close()
+    # the addresses of before: on to the page in new/, with language and choices
+    if not sys.argv[1:] or "all" in sys.argv:
+        for old, to in (("", "all"), ("all/", "all"), ("squeezebox/", "squeezebox"), ("plucky/", "plucky"), ("windy/", "windy")):
+            x = b.new_context(viewport={"width": 390, "height": 844}).new_page(); x.route(lambda u: not u.startswith(BASE), lambda r: r.abort())
+            x.goto(BASE + old + "?lang=nl#ins=3"); x.wait_for_url("**/new/**", timeout=30000); x.wait_for_function(READY, timeout=120000); x.wait_for_timeout(1000)
+            if not x.url.startswith(BASE + f"new/{to}/?lang=nl") or x.input_value("#ins") != "3" or x.evaluate("document.documentElement.lang") != "nl" or x.locator('meta[name="robots"]').count():
+                bad.append(f"/{old} does not forward well: {x.url}")
+            print("/" + old, "->", x.url.replace(BASE, "/")); x.context.close()
 print("all fine" if not bad else "\n".join(bad))
 sys.exit(bool(bad))

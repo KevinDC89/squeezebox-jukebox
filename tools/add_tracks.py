@@ -23,7 +23,7 @@ for the second, "ptkuDvL1y0w.3@95" for a third piece that starts at 95 seconds.
                                           a new title, or the id of a listed version
 """
 import json, re, sys
-from common import ROOT, TOP, labels, load, page, plain, save
+from common import SOURCE, TOP, labels, load, page, plain, save
 from same_names import table
 
 KINDS = {"video": 0, "album": 1, "spotify": 2, "deezer": 3}
@@ -116,7 +116,7 @@ def main():
     save("tracks.json", tracks)
     save("people.json", people)
     save("albums.json", albums)
-    for path in (ROOT / "index.html", TOP / "README.md"):
+    for path in (SOURCE, TOP / "README.md"):
         path.write_text(path.read_text(encoding="utf-8").replace(f"{before:,}", f"{len(tracks):,}"), encoding="utf-8")
     print("Written. Now run: python3 tools/check.py")
 

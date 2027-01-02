@@ -19,7 +19,7 @@ The maintainer may paste suggestions from visitors (`suggestion: youtu.be/... | 
    - Performances at a competition get the label "Competition recordings". For young players in a video of a school, teacher or parent, give the piece and the composer, `"performers": []`, and no name or age in the title.
    - Look for other recordings of the same piece (`python3 tools/lookup.py --search`) and link them with `piece`: the list shows every piece once, so unlinked versions appear as doubles.
    - Give a track with winds, plucked strings or other bellows and free reeds that label. Add "With other instruments" only when more instruments play along that you do not know or that these three labels do not cover.
-4. Write `new.json` outside the repository, in the format described at the top of `tools/add_tracks.py`. Use label names exactly as in `index.html` (`INS`, `STY`, `DAN`) and people's names exactly as in `people.json`.
+4. Write `new.json` outside the repository, in the format described at the top of `tools/add_tracks.py`. Use label names exactly as in `tools/pages/` (`INS`, `STY`, `DAN`) and people's names exactly as in `people.json`.
 5. `python3 tools/add_tracks.py new.json` shows the result. Look closely at "new names": a different spelling of an existing person splits their list in two (join them with `tools/same_names.py`, see `correct-credits`). Then repeat with `--write`.
 6. For album tracks: `python3 tools/albums.py --write` looks up the album titles.
 7. `python3 tools/regions.py --last N --write` (N = the number of new tracks) looks up in which countries they do not play.

@@ -13,7 +13,7 @@ One row per track: `[id, title, artist, instrument, [styles], kind, [forms]]`
 | id | YouTube video id (11 characters), Spotify track id (22 characters) or Deezer track id (digits). A video with several pieces has one row per piece: `VIDEO`, `VIDEO.2`, `VIDEO.3@95`. The number after the dot is the piece, the number after `@` the start in seconds; a first piece that starts late is `VIDEO.1@40` |
 | title | as published, never translated |
 | artist | artist of the release, or the channel name for videos |
-| instrument | position in `INS` in `index.html`; 8 = "Accordion not confirmed" |
+| instrument | position in `INS` in the page (`tools/pages/`); 8 = "Accordion not confirmed" |
 | styles | positions in `STY` |
 | kind | 0 YouTube video, 1 YouTube album track, 2 Spotify only, 3 Deezer only. YouTube comes first: use 2 or 3 only when there is no YouTube version |
 | forms | positions in `TYP` (all `DAN` groups joined); a specific form is stored together with its general form (`KID`) |
@@ -60,7 +60,7 @@ One object: `{name: [same, titles, imslp, more]}`; `more` may be left out. The n
 - `same`: Wikipedia languages, separated by spaces, whose article has exactly this name as its title: `"en nl de fr"`.
 - `titles`: other titles by language: `{"ru": "Бах, Иоганн Себастьян"}`. Languages: en, nl, de, fr, es, it, pt, ru, zh, ja, ko.
 - `imslp`: the name of the IMSLP category, such as `"Bach, Johann Sebastian"`, or 0.
-- `more`: page numbers on other music sites, by the letter used in `MORE` in `index.html`: `{"g": "45192", "t": "26"}`. g Grove, m MGG, c ChoralWiki, l LiederNet, b BRAHMS (IRCAM), t Todotango, a Dicionário Cravo Albin, s The Session, h Swedish Musical Heritage. Only for people without a Wikipedia page: o own website (full address), d Discogs, i MusicBrainz.
+- `more`: page numbers on other music sites, by the letter used in `MORE` in the page (`tools/pages/`): `{"g": "45192", "t": "26"}`. g Grove, m MGG, c ChoralWiki, l LiederNet, b BRAHMS (IRCAM), t Todotango, a Dicionário Cravo Albin, s The Session, h Swedish Musical Heritage. Only for people without a Wikipedia page: o own website (full address), d Discogs, i MusicBrainz.
 
 A composer who is not in the file gets a search on Wikipedia and Discogs.
 
@@ -68,11 +68,11 @@ The same file is used on the three pages. Sources: Wikidata and Wikipedia (CC0 d
 
 ## forms.json
 
-One row per dance or form: `[name, other names, kind, region, metre, explanation, position in TYP or -1, {language: Wikipedia title}]`, with kind d dance, s song, f form, g genre. Name, region and explanation are translated through `lang/*.json`. A form that exists here must also be in `XPL` in `index.html` to be clickable under a track. The last column gives the title of the Wikipedia article per language (`br` uses `pt`, `tw` uses `zh`); check that an article is about the music and not about something else with the same name. Without an article in the page language, the page links to English, or else to the first language listed.
+One row per dance or form: `[name, other names, kind, region, metre, explanation, position in TYP or -1, {language: Wikipedia title}]`, with kind d dance, s song, f form, g genre. Name, region and explanation are translated through `lang/*.json`. A form that exists here must also be in `XPL` in the page (`tools/pages/`) to be clickable under a track. The last column gives the title of the Wikipedia article per language (`br` uses `pt`, `tw` uses `zh`); check that an article is about the music and not about something else with the same name. Without an article in the page language, the page links to English, or else to the first language listed.
 
 ## terms.json
 
-One row per term: `[term, abbreviation or sign, group, beats per minute, explanation, 1 if the term itself is translated]`. Groups: t tempo, c changes of tempo, d loudness, a articulation, m character, o ornaments, b on accordion and harmonica, r repeats and route, w small words. Explanations are translated through `lang/*.json`; Italian terms stay as they are. The table with French, German and Russian terms is `OT` in `index.html`.
+One row per term: `[term, abbreviation or sign, group, beats per minute, explanation, 1 if the term itself is translated]`. Groups: t tempo, c changes of tempo, d loudness, a articulation, m character, o ornaments, b on accordion and harmonica, r repeats and route, w small words. Explanations are translated through `lang/*.json`; Italian terms stay as they are. The table with French, German and Russian terms is `OT` in the page (`tools/pages/`).
 
 ## lang/xx.json
 
@@ -83,4 +83,4 @@ One row per term: `[term, abbreviation or sign, group, beats per minute, explana
 
 ## lang/search.json
 
-Generated: `[word, [styles], [forms], [composers]]`. Instrument names in other languages are in `NAMES` in `index.html`; composer names in other scripts in `tools/data/composer-names.txt`.
+Generated: `[word, [styles], [forms], [composers]]`. Instrument names in other languages are in `NAMES` in the page (`tools/pages/`); composer names in other scripts in `tools/data/composer-names.txt`.

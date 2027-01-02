@@ -1091,20 +1091,6 @@
 "nl": "Tekening kleiner",
 "tw": "縮小圖片"
 },
-"Previous version of this page": {
-"fr": "Version précédente de cette page",
-"de": "Vorherige Version dieser Seite",
-"it": "Versione precedente di questa pagina",
-"es": "Versión anterior de esta página",
-"pt": "Versão anterior desta página",
-"br": "Versão anterior desta página",
-"ru": "Прежняя версия этой страницы",
-"zh": "此页面的旧版",
-"ja": "このページの以前の版",
-"ko": "이 페이지의 이전 버전",
-"nl": "Vorige versie van deze pagina",
-"tw": "此頁面的舊版"
-},
 "<0>Clear</0> above a list resets that one list. <1>Clear filters</1> resets all the lists. <2>Clear styles</2> switches off every style. <3>Clear all</3>, at the top and in the bar that stays on screen while you scroll, does all of this and empties the search bar. Your sort order, shuffle and hidden tracks stay as they are.": {
 "nl": "<0>Wis</0> boven een lijst maakt alleen die lijst leeg. <1>Wis filters</1> maakt alle lijsten leeg. <2>Wis stijlen</2> zet alle stijlen uit. <3>Wis alles</3>, bovenaan en in de balk die bij het scrollen in beeld blijft, doet dat allemaal en maakt ook de zoekbalk leeg. Je sortering, shuffle en verborgen nummers blijven zoals ze zijn.",
 "fr": "<0>Effacer</0>, au-dessus d’une liste, vide cette seule liste. <1>Effacer les filtres</1> vide toutes les listes. <2>Effacer les styles</2> désactive tous les styles. <3>Tout effacer</3>, en haut de la page et dans la barre qui reste visible, fait tout cela et vide aussi la recherche. Le tri, la lecture aléatoire et les morceaux masqués ne changent pas.",

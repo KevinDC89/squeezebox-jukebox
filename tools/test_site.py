@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Opens the site in a real browser and tries every language at desktop and phone width.
+"""Opens the pages in tools/pages/, from which the site is made, in a real browser and tries every language at desktop and phone width.
 
   python3 tools/test_site.py            all languages
   python3 tools/test_site.py nl fr      only these
@@ -10,12 +10,19 @@ Needs: pip install playwright && playwright install chromium
 import functools, http.server, re, sys, threading
 from urllib.parse import unquote
 from playwright.sync_api import sync_playwright
-from common import FOLDER, LANGS, PAGE, SETTINGS, TOP, js_list, load, plain
+from common import FOLDER, LANGS, PAGE, SETTINGS, TOP, js_list, load, plain, source
 from same_names import table
 
 
 class Quiet(http.server.SimpleHTTPRequestHandler):
     def log_message(self, *a): pass
+
+    def translate_path(self, path):  # the pages in tools/pages/, at the addresses where they stood until 2 January 2027
+        place = path.split("?")[0].split("#")[0].strip("/")
+        return str(source(place or "all")) if place in ("", "squeezebox", "plucky", "windy") else super().translate_path(path)
+
+    def guess_type(self, path):
+        return "text/html; charset=utf-8" if str(path).endswith(".html.txt") else super().guess_type(path)
 
 
 server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), functools.partial(Quiet, directory=str(TOP)))

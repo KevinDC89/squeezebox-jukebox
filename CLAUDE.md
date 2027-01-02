@@ -2,32 +2,31 @@
 
 Static website with about 340,000 links to music, in 13 language versions. Four pages:
 
-| Address | Folder | Page |
-|---|---|---|
-| `/` | the root | The Music Jukebox: searches the three pages below at once. Generated, see "The joint page" |
-| `/squeezebox/` | `squeezebox/` | The Squeezebox Jukebox: accordion and other free reeds, pipe organ, hurdy-gurdy |
-| `/plucky/` | `plucky/` | The Plucky Jukebox: plucked strings |
-| `/windy/` | `windy/` | The Windy Jukebox: wind instruments |
+| Address | Made from | Data | Page |
+|---|---|---|---|
+| `/new/all/` | `tools/pages/all.html.txt` | of the three below | The Music Jukebox: searches the three pages below at once. Generated twice, see "The joint page" |
+| `/new/squeezebox/` | `tools/pages/squeezebox.html.txt` | `squeezebox/` | The Squeezebox Jukebox: accordion and other free reeds, pipe organ, hurdy-gurdy |
+| `/new/plucky/` | `tools/pages/plucky.html.txt` | `plucky/` | The Plucky Jukebox: plucked strings |
+| `/new/windy/` | `tools/pages/windy.html.txt` | `windy/` | The Windy Jukebox: wind instruments |
 
-The new version of these pages stands beside them, at `/new/all/`, `/new/squeezebox/`, `/new/plucky/` and `/new/windy/`; see "The new version". Each current page has a notice (`.newv`) with a link to it.
+Since 2 January 2027 only these pages are on the site. The earlier version of each page stood at `/`, `/squeezebox/`, `/plucky/` and `/windy/`. Those addresses (and `/all/`) now forward to the page in `new/`, with the language and the choices in the address; `build_new.py` makes these forwarding pages (`forward()`), do not edit them by hand. The earlier pages are kept in `tools/pages/`, because the pages on the site are made from them. In this file "the three `index.html` files" means the three pages in `tools/pages/`.
 
-`all/` only forwards to `/`: the joint page stood there until 29 December 2026, and the accordion page stood at `/`.
 Live: https://music-jukebox.gtschlckx.be/ (GitHub Pages, branch `main`, folder `/`). A push to `main` is live within minutes.
-The file `CNAME` holds the site's own address: do not remove it. The address kevindc89.github.io/squeezebox-jukebox redirects to it. Until 28 December 2026 the site stood at squeezebox-jukebox.gtschlckx.be. If the address changes again, also change it in the `index.html` files of `squeezebox/`, `plucky/` and `windy/` (`og:url`, `og:image`, `setLang()`), in `all/index.html`, in `tools/build_all.py`, here, in `README.md` and in the `publish-site` skill.
+The file `CNAME` holds the site's own address: do not remove it. The address kevindc89.github.io/squeezebox-jukebox redirects to it. Until 28 December 2026 the site stood at squeezebox-jukebox.gtschlckx.be. If the address changes again, also change it in the pages in `tools/pages/` (`og:url`, `og:image`, `setLang()`), in `tools/build_all.py` and `tools/build_new.py`, here, in `README.md` and in the `publish-site` skill.
 
-There is no framework, and no build step apart from the joint page. The `index.html` in each of the three folders holds all HTML, CSS and JavaScript of that page and is edited directly. The Python scripts in `tools/` only maintain the data; the site does not need them. The maintainer works in the browser and does not run Python: run the tools for them.
+There is no framework. Each of the three pages in `tools/pages/` holds all HTML, CSS and JavaScript of that page; edit it there, then run `build_all.py` and `build_new.py`. What is only in the version on the site (player, saved recordings, layout) stands in `tools/new/`. The Python scripts in `tools/` only maintain the data; the site does not need them. The maintainer works in the browser and does not run Python: run the tools for them.
 
 ## Workflow
 
 1. Make the change (see the skills in `.claude/skills/`).
 2. `python3 tools/check.py` must say "all fine".
-3. After a change to `index.html` or `lang/`: `python3 tools/test_site.py` (real browser, all languages, desktop and phone).
+3. After a change to a page or `lang/`: `python3 tools/build_all.py`, `python3 tools/build_new.py` and `python3 tools/test_new.py` (the pages on the site and the forwarding, real browser, all languages). `python3 tools/test_site.py` tries the pages in `tools/pages/` themselves, at the addresses where they stood.
 4. Show the maintainer what changes. Pushing to `main` changes the public site, so push only when they asked for it.
 5. After the push, open the live site. Browsers and GitHub cache files for about 10 minutes; add `?v=2` to a file's address to see the new one. `index.html` loads its data files with `get()`, which checks for a newer version each time: use it for new files too.
 
 ## The three pages
 
-- Each page has its own `index.html`, data files, `lang/`, `preview.jpg` and `icon.svg`, in the same formats. `fonts/`, `tools/`, `docs/` and the licences are shared.
+- Each page has its own page in `tools/pages/`, and in its own folder the data files, `lang/`, `preview.jpg` and `icon.svg`, in the same formats. `fonts/`, `tools/`, `docs/` and the licences are shared.
 - All tools work on the Squeezebox Jukebox by default; add `--page plucky` or `--page windy` for the other two. What differs per page (search words, names in Taiwan, words for the browser test) is in `tools/data/pages.json`.
 - The script is the same on the three pages, apart from the picture at the top. A change to a function or a shared text belongs in all three `index.html` files, and in the `lang/` folders of all three.
 - The picture at the top sounds when touched: keys, bass buttons and folds on the accordion, the strings on the Plucky Jukebox, the drawn instrument on the Windy Jukebox. The first touch switches the sound on, the button `#snd` switches it off.
@@ -37,7 +36,7 @@ There is no framework, and no build step apart from the joint page. The `index.h
 
 ## The joint page
 
-- `index.html`, `lang/`, `icon.svg` and `preview.jpg` in the root are the joint page. `index.html` and `lang/` are generated by `python3 tools/build_all.py` from the three `index.html` files and their `lang/` folders. Do not edit them by hand; the two pictures are made by hand. Its own texts are in `tools/data/all-texts.json`.
+- `tools/pages/all.html.txt`, and `lang/`, `icon.svg` and `preview.jpg` in the root, are the joint page. The page and `lang/` are generated by `python3 tools/build_all.py` from the three `index.html` files and their `lang/` folders. Do not edit them by hand; the two pictures are made by hand. Its own texts are in `tools/data/all-texts.json`.
 - It has no data files: it loads those of the three pages and joins them in the browser (`join()`, `joinAlbums()`, `allComposers()`). New recordings appear there without any work.
 - Run `build_all.py` after a change to an `index.html`, to `INS`, `STY`, `GRP` or `DAN`, or to a translation on any of the three pages, then `check.py --page all` and `test_site.py --page all`. The script stops with a message when it no longer finds a piece of the page, or when a new style has no group: add that style to `PUT` or its group to `GROUPS`.
 - A recording that stands on two pages is shown once, with the labels and instruments of both. Pieces with the same title and composer are each other's "other versions" across the three pages.
@@ -45,17 +44,16 @@ There is no framework, and no build step apart from the joint page. The `index.h
 - The search bar stands below the picture, as on the other pages, on a line of its own.
 - The menu Instrument has a choice per family (`b0`, `b1`, `b2`) above the instruments of each page.
 
-## The new version
+## The pages on the site (`new/`)
 
-- `new/` is generated: `python3 tools/build_new.py` makes the four pages from the current ones, with the parts in `tools/new/`: `head.html` (the page), `style.css`, `extra.js` (player, saved recordings, links, suggestions while typing, comparing, variety), `load.js` and `join.js` (loading), `texts.json` (new texts with their translations). Do not edit `new/` by hand. The current pages must stay.
-- It has no recordings of its own: it loads `tracks.json`, `people.json`, `lang/` and the rest from the current pages. Only `start.json` is extra: the first screen, the piece of the day and the often recorded pieces. Run `build_new.py --start` after a change to the recordings, and without `--start` after a change to a current page, a label or a translation. The script stops with a message when it no longer finds a piece of a page.
+- `new/` is generated: `python3 tools/build_new.py` makes the four pages from those in `tools/pages/`, with the parts in `tools/new/`: `head.html` (the page), `style.css`, `extra.js` (player, saved recordings, links, suggestions while typing, comparing, variety), `load.js` and `join.js` (loading), `texts.json` (new texts with their translations). Do not edit `new/` by hand.
+- It has no recordings of its own: it loads `tracks.json`, `people.json`, `lang/` and the rest from `squeezebox/`, `plucky/`, `windy/` and the root. Only `start.json` is extra: the first screen, the piece of the day and the often recorded pieces. Run `build_new.py --start` after a change to the recordings, and without `--start` after a change in `tools/pages/`, to a label or a translation. The script stops with a message when it no longer finds a piece of a page.
 - Test with `python3 tools/test_new.py` (all four pages, all languages; a name such as `plucky` tests one).
-- The pictures are those of the current pages, complete on a computer and a strip on a phone until opened. Their folds, strings, keys and lights choose the same groups as the filter Style.
+- The pictures are those of the earlier pages, complete on a computer and a strip on a phone until opened. Their folds, strings, keys and lights choose the same groups as the filter Style.
 - The YouTube player loads only after a press on play, from youtube-nocookie.com. YouTube asks for a player of at least 200 by 200 pixels with nothing on top of it.
 - Saved and recently played recordings, the size of the picture and hidden recordings stay in the browser (`localStorage`).
 - Every search, piece, person, album and random list has its own address (`addr()`, `apply()`), by name and not by position, so that links keep working.
 - "50 random tracks" and Shuffle stay within the chosen labels and filters and mix performers, composers, pieces, albums and styles as much as possible (`spread()`).
-- The new pages carry `noindex` as long as the current pages are the main ones.
 
 ## Files
 
@@ -63,7 +61,7 @@ The files of one page, in `squeezebox/`, `plucky/` and `windy/`:
 
 | File | What it is | How to change it |
 |---|---|---|
-| `index.html` | the page; the lists `INS`, `STY`, `GRP`, `DAN` hold all labels | by hand |
+| `tools/pages/NAME.html.txt` | the page; the lists `INS`, `STY`, `GRP`, `DAN` hold all labels | by hand |
 | `tracks.json`, `people.json` | tracks and credits, **same order row by row** | only with `tools/add_tracks.py` and `tools/edit_track.py` |
 | `tools/data/same_names.json` | other spellings of names; one file for the three pages | `tools/same_names.py --join` |
 | `albums.json` | album titles; `t` has one number per row of `tracks.json`, **in the same order** | `tools/albums.py`, `add_tracks.py`, `edit_track.py` |
@@ -89,7 +87,7 @@ Exact formats: [docs/data-format.md](docs/data-format.md).
 
 ## Visitor counter
 
-The last script in `index.html` loads GoatCounter from `stats.gtschlckx.be`, the maintainer's own server. Keep it when you edit the page. If that server is down, the site still works, only without counting. `setLang()` sets the `canonical` link to `/?lang=xx`, `/squeezebox/?lang=xx`, `/plucky/?lang=xx` or `/windy/?lang=xx`, so each language is counted as its own page, by the language in which the visitor opens the site. It is the only outside script; do not add others unasked.
+The last script in `index.html` loads GoatCounter from `stats.gtschlckx.be`, the maintainer's own server. Keep it when you edit the page. If that server is down, the site still works, only without counting. `setLang()` sets the `canonical` link to `/new/all/?lang=xx`, `/new/squeezebox/?lang=xx`, `/new/plucky/?lang=xx` or `/new/windy/?lang=xx` (until 2 January 2027 the same without `/new`, and `/` for the joint page), so each language is counted as its own page, by the language in which the visitor opens the site. It is the only outside script; do not add others unasked.
 
 ## Suggestions from visitors
 
