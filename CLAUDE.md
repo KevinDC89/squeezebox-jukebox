@@ -97,6 +97,10 @@ The form `#suggest` sends each link as an event named `suggestion: LINK` to the 
 
 Among the versions of a piece every recording has a button "Not the same piece?" (`nov()`). It asks first and then sends an event named `not this piece: LINK`, with the id, the title and the name of the piece as title. The list itself does not change. When the maintainer pastes such an event, compare the two pieces (title, composer, performer, official credits). If the report is right, take the recording out with `python3 tools/edit_track.py ID --piece "" --write` (empty: no other versions), or give it its own piece, and see whether the same mistake stands elsewhere in that group.
 
+## Sheet music
+
+Every recording has a button "Find sheet music" (`shb()`, `shw()`, `shl()`). It opens search words made from the title and composer, which a visitor can change or extend with the arranger, and links that search for them elsewhere: partitions-accordeon.com (accordion family only, `ACC`), IMSLP (composers with a page there, and older music without a known composer), ChoralWiki (composers with a page there, early music, choral forms), MuseScore, Poppiano (where IMSLP does not apply), Sheet Music Plus and all-sheetmusic.com. They are searches: whether a score exists is not checked. Several of these sites ask robots to stay away from their search pages, so do not load those with scripts. A new site goes in `shl()` on the three pages.
+
 ## Licences
 
 Code: GPL-3.0-or-later (`LICENSE`). Data, texts, translations and pictures: CC BY-SA 4.0 (`LICENSE-DATA`). The README says what falls under which. Only add code or text from others when its licence allows this, and credit it.

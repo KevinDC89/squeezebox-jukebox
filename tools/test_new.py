@@ -57,6 +57,8 @@ with sync_playwright() as p:
         x.click(".dock [data-w=search]"); x.evaluate("document.querySelector('#list [data-w]')?.click()"); x.wait_for_timeout(400)
         if x.locator(".nv").count(): x.click(".nv button >> nth=0"); need(x.locator(".nv button[data-b='2']").count() == 1, "reporting a version does not ask first"); x.click(".nv button[data-b='0']")
         else: need(False, "no button for a recording of another piece")
+        x.click("#list .shb >> nth=0"); x.wait_for_selector("#list .shp"); x.fill("#list .shp input", "qwzxvk polka")
+        need(x.evaluate("[...document.querySelectorAll('#list .shl a')].filter(a=>/qwzxvk(%20|\\+)polka$/.test(a.href)).length") >= 4, "the sheet music links do not follow the search words"); x.click("#list .shb >> nth=0"); need(not x.locator("#list .shp").count(), "sheet music does not close")
         x.click("#all"); x.fill("#q", "qwzxvk polka"); x.wait_for_timeout(700)
         need(x.evaluate("[...document.querySelectorAll('#miss .aw a')].filter(a=>a.checkVisibility()&&a.href.endsWith('qwzxvk%20polka')).length") == 4, "no links to search elsewhere without results")
         x.fill("#q", "bach"); x.wait_for_timeout(700); x.keyboard.press("Escape")

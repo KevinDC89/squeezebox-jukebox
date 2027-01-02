@@ -78,6 +78,8 @@ with sync_playwright() as p:
         page.fill("#comq", words["composer"]); need(page.locator("#coml li").count() > 0, "no suggestions for a composer")
         page.press("#comq", "Escape"); page.click("#none")
         page.select_option("#com", "Johann Sebastian Bach"); page.wait_for_selector("#clk a")
+        page.click("#list .shb >> nth=0"); page.wait_for_selector("#list .shp"); sheets = page.locator("#list .shl a").evaluate_all("l=>l.map(a=>a.href)")
+        need("Bach" in page.input_value("#list .shp input") and any("imslp.org" in u for u in sheets) and len(sheets) >= 4, f"sheet music: {sheets}"); page.click("#list .shb >> nth=0")
         bach = page.locator("#clk a").evaluate_all("l=>l.map(a=>a.href)"); wiki = {"br": "pt", "tw": "zh"}.get(lang, lang)
         need(len(bach) > 4 and f"//{wiki}.wikipedia.org/" in bach[0] and bach[1].endswith("Category:Bach%2C_Johann_Sebastian") and any("doi.org/10.1093/gmo" in x for x in bach), f"the links for Bach are wrong: {bach}")
         need(page.locator("#msl li").count() > 11, "the list of other music sites is missing")
