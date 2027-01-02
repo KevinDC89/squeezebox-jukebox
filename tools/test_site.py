@@ -51,6 +51,8 @@ with sync_playwright() as p:
         need(page.locator("#list li").count(), f"searching for {words['search']} gives nothing")
         page.click("#oncen button"); need(page.locator("#list li").count() >= words["least"], f"searching for {words['search']} gives too little")
         page.click("#oncen button"); need(where() == found, "Show each piece once does not return to the search")
+        page.evaluate("document.querySelector('#list [data-w]').click()"); page.wait_for_timeout(300)
+        need(page.locator("#list > li").count() == page.locator(".nv").count() > 1, "no button for a recording of another piece"); page.click(".nv button >> nth=0"); need(page.locator(".nv button[data-b='2']").count() == 1, "reporting a version does not ask first"); page.click(".nv button[data-b='0']"); page.click("#all")
         page.fill("#q", "qwzxvk polka"); page.wait_for_timeout(300)
         need(page.evaluate("[...document.querySelectorAll('#miss .aw a')].filter(a=>a.checkVisibility()&&a.href.endsWith('qwzxvk%20polka')).length") == 4, "no links to search elsewhere without results")
         page.fill("#q", other[0]); need(other[1] in page.inner_text("#list"), f"searching for {other[0]} does not find {other[1]}")
